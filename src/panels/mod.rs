@@ -13,6 +13,7 @@ use crate::ui::painter::Painter;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum PanelId {
     Music,
+    Lofi,
     Ai,
     Calendar,
     Mail,
@@ -34,6 +35,7 @@ impl PanelId {
     pub fn config_name(self) -> &'static str {
         match self {
             PanelId::Music => "music",
+            PanelId::Lofi => "lofi",
             PanelId::Ai => "ai",
             PanelId::Calendar => "calendar",
             PanelId::Mail => "mail",
@@ -55,6 +57,7 @@ impl PanelId {
     pub fn from_config_name(s: &str) -> Option<PanelId> {
         match s.to_ascii_lowercase().as_str() {
             "music" => Some(PanelId::Music),
+            "lofi" => Some(PanelId::Lofi),
             "ai" => Some(PanelId::Ai),
             "calendar" => Some(PanelId::Calendar),
             "mail" => Some(PanelId::Mail),
@@ -78,6 +81,7 @@ impl PanelId {
     pub fn title(self) -> &'static str {
         match self {
             PanelId::Music => k!("Music"),
+            PanelId::Lofi => k!("Lofi"),
             PanelId::Ai => k!("AI"),
             PanelId::Calendar => k!("Calendar"),
             PanelId::Mail => k!("Mail"),
@@ -100,6 +104,7 @@ impl PanelId {
     pub fn glyph(self) -> char {
         match self {
             PanelId::Music => '\u{E8D6}',
+            PanelId::Lofi => '\u{E7F6}',
             PanelId::Ai => '\u{E99A}',
             PanelId::Calendar => '\u{E787}',
             PanelId::Mail => '\u{E715}',

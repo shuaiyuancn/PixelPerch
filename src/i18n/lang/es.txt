@@ -722,3 +722,12 @@ No	No
 Run gws auth login to sign in.	Ejecuta gws auth login para iniciar sesión.
 Yes	Sí
 {} unread	{} sin leer
+Lofi	Lofi
+Mood	Ambiente
+Focus	Enfoque
+Chill	Relajado
+Sleepy	Sueño
+Ambience	Sonido ambiente
+Vinyl crackle	Crujido de vinilo
+Press play to start	Pulsa reproducir para empezar
+Audio device lost. Press play to retry.	Dispositivo de audio perdido. Pulsa reproducir para reintentar.

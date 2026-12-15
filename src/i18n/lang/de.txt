@@ -722,3 +722,12 @@ No	Nein
 Run gws auth login to sign in.	Führe gws auth login aus, um dich anzumelden.
 Yes	Ja
 {} unread	{} ungelesen
+Lofi	Lofi
+Mood	Stimmung
+Focus	Fokus
+Chill	Entspannt
+Sleepy	Schläfrig
+Ambience	Atmosphäre
+Vinyl crackle	Vinyl-Knistern
+Press play to start	Zum Starten Wiedergabe drücken
+Audio device lost. Press play to retry.	Audiogerät verloren. Zum erneuten Versuch Wiedergabe drücken.

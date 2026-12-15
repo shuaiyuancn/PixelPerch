@@ -722,3 +722,12 @@ No	아니요
 Run gws auth login to sign in.	로그인하려면 gws auth login을 실행하세요.
 Yes	예
 {} unread	{}개 읽지 않음
+Lofi	로파이
+Mood	분위기
+Focus	집중
+Chill	휴식
+Sleepy	수면
+Ambience	배경음
+Vinyl crackle	LP 잡음
+Press play to start	재생을 눌러 시작
+Audio device lost. Press play to retry.	오디오 장치가 끊겼습니다. 재생을 눌러 다시 시도하세요.

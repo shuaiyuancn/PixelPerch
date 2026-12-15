@@ -23,6 +23,7 @@ All day
 Allow it in Windows Settings › Privacy & security › Notifications
 Alt+Space
 Always
+Ambience
 Animation speed
 Anime
 App
@@ -34,6 +35,7 @@ Apps show up here once they play something.
 Apps, Windows settings and your files, by name
 Area
 Assistants
+Audio device lost. Press play to retry.
 Auto
 Auto-hide
 Automatic
@@ -64,6 +66,7 @@ Changing…
 Check for updates
 Checking Gmail…
 Checking the link…
+Chill
 Choose files
 City
 Clear
@@ -156,6 +159,7 @@ Fit
 Fitted to its apps, or along the whole edge like Windows' taskbar
 Floating
 Floating shape only
+Focus
 Fog
 Folder
 Folder with 1 item
@@ -254,6 +258,7 @@ Live captions
 Loading controls…
 Location
 Lock screen
+Lofi
 Look for updates
 Looking for apps on this PC…
 Looking outside…
@@ -280,6 +285,7 @@ Mobile hotspot
 Mobile hotspot isn't available on this connection
 Mono
 Mono audio
+Mood
 More Bluetooth settings
 More Wi-Fi settings
 More accessibility settings
@@ -418,6 +424,7 @@ Popup time
 Popups
 Power and battery
 Press Enter to save
+Press play to start
 Preview files with Space
 Printers and scanners
 Privacy and security
@@ -485,6 +492,7 @@ Shrink to a thin line so it never covers tabs
 Side
 Sign-in options
 Size
+Sleepy
 Snow
 Solid when closed
 Some files are still in use: {}
@@ -607,6 +615,7 @@ Updates come from the Microsoft Store
 Use PixelPerch's taskbar
 VPN
 Version {}
+Vinyl crackle
 Violet
 Voice access
 Volume

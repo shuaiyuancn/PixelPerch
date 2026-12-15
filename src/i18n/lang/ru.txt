@@ -722,3 +722,12 @@ No	Нет
 Run gws auth login to sign in.	Выполните gws auth login для входа.
 Yes	Да
 {} unread	{} непрочитано
+Lofi	Lofi
+Mood	Настроение
+Focus	Фокус
+Chill	Чилл
+Sleepy	Сон
+Ambience	Фон
+Vinyl crackle	Треск винила
+Press play to start	Нажмите воспроизведение, чтобы начать
+Audio device lost. Press play to retry.	Аудиоустройство потеряно. Нажмите воспроизведение ещё раз.

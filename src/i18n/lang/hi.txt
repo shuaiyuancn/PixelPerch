@@ -722,3 +722,12 @@ No	नहीं
 Run gws auth login to sign in.	साइन इन करने के लिए gws auth login चलाएं।
 Yes	हाँ
 {} unread	{} अपठित
+Lofi	लोफ़ी
+Mood	मूड
+Focus	फ़ोकस
+Chill	आराम
+Sleepy	नींद
+Ambience	माहौल
+Vinyl crackle	विनाइल की सरसराहट
+Press play to start	शुरू करने के लिए प्ले दबाएँ
+Audio device lost. Press play to retry.	ऑडियो डिवाइस बंद हो गया। फिर से चलाने के लिए प्ले दबाएँ।

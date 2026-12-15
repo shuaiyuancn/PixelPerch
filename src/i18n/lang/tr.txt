@@ -722,3 +722,12 @@ No	Hayır
 Run gws auth login to sign in.	Oturum açmak için gws auth login çalıştırın.
 Yes	Evet
 {} unread	{} okunmamış
+Lofi	Lofi
+Mood	Mod
+Focus	Odak
+Chill	Rahat
+Sleepy	Uyku
+Ambience	Ortam
+Vinyl crackle	Plak çıtırtısı
+Press play to start	Başlamak için oynat düğmesine basın
+Audio device lost. Press play to retry.	Ses aygıtı kayboldu. Yeniden denemek için oynat düğmesine basın.

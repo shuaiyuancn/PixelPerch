@@ -722,3 +722,12 @@ No	否
 Run gws auth login to sign in.	请运行 gws auth login 登录。
 Yes	是
 {} unread	{} 封未读
+Lofi	Lofi
+Mood	氛围
+Focus	专注
+Chill	放松
+Sleepy	助眠
+Ambience	环境音
+Vinyl crackle	黑胶底噪
+Press play to start	点击播放开始
+Audio device lost. Press play to retry.	音频设备已断开，点击播放重试。

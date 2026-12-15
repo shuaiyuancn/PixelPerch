@@ -215,15 +215,15 @@ impl Default for Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 16] = [
-    "music", "search", "ai", "calendar", "mail", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 17] = [
+    "music", "lofi", "search", "ai", "calendar", "mail", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 3;
+pub const PANELS_VERSION: u32 = 4;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 5] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mail", 3)];
+const LATER_PANELS: [(&str, u32); 6] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mail", 3), ("lofi", 4)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -321,6 +321,41 @@ pub struct MusicCfg {
     pub icons_only: bool,
     /// The time between the cover and the bars on the closed island (#57).
     pub clock: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum LofiMood {
+    #[default]
+    Focus,
+    Chill,
+    Sleepy,
+}
+
+impl LofiMood {
+    pub fn name(self) -> &'static str {
+        match self {
+            LofiMood::Focus => "focus",
+            LofiMood::Chill => "chill",
+            LofiMood::Sleepy => "sleepy",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct LofiCfg {
+    pub mood: LofiMood,
+    /// Playback volume percentage (0..=100).
+    pub volume: u32,
+    pub crackle: bool,
+    pub rain: bool,
+}
+
+impl Default for LofiCfg {
+    fn default() -> Self {
+        Self { mood: LofiMood::Focus, volume: 75, crackle: true, rain: false }
+    }
 }
 
 /// The AI tab (#27): which of the well-known assistants it shows, and the
@@ -782,6 +817,7 @@ pub struct Config {
     pub panels_version: u32,
     pub popups: PopupsCfg,
     pub music: MusicCfg,
+    pub lofi: LofiCfg,
     pub calendar: CalendarCfg,
     pub mail: MailCfg,
     pub clipboard: ClipboardCfg,
@@ -807,6 +843,7 @@ impl Default for Config {
             panels_version: 0,
             popups: PopupsCfg::default(),
             music: MusicCfg::default(),
+            lofi: LofiCfg::default(),
             calendar: CalendarCfg::default(),
             mail: MailCfg::default(),
             clipboard: ClipboardCfg::default(),
@@ -1089,17 +1126,33 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["controls", "calendar", "mail", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "mail", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "mail", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "mail", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["lofi", "controls", "calendar", "mail", "todo", "notes", "shelf", "screentime", "clipboard"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "lofi", "mail", "todo", "notes", "tools", "shelf", "screentime"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "lofi", "mail", "todo", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "lofi", "mail", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "lofi", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "tools"]);
     }
 
     #[test]
     fn mail_gws_path_is_optional_in_config() {
         assert_eq!(parse("").unwrap().mail.gws, None);
         assert_eq!(parse("[mail]\ngws = 'C:\\tools\\gws.exe'\n").unwrap().mail.gws.as_deref(), Some(r"C:\tools\gws.exe"));
+    }
+
+    #[test]
+    fn lofi_config_uses_defaults_and_rejects_unknown_keys() {
+        let d = parse("").unwrap().lofi;
+        assert_eq!(d, LofiCfg { mood: LofiMood::Focus, volume: 75, crackle: true, rain: false });
+
+        let custom = parse("[lofi]\nmood = \"sleepy\"\nvolume = 40\ncrackle = false\nrain = true").unwrap().lofi;
+        assert_eq!(custom, LofiCfg { mood: LofiMood::Sleepy, volume: 40, crackle: false, rain: true });
+
+        let partial = parse("[lofi]\nmood = \"chill\"").unwrap().lofi;
+        assert_eq!(partial, LofiCfg { mood: LofiMood::Chill, volume: 75, crackle: true, rain: false });
+
+        assert!(parse("[lofi]\nmood = \"metal\"").is_err());
+        assert!(parse("[lofi]\nunknown_key = true").is_err());
     }
 
     #[test]

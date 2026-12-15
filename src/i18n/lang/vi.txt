@@ -722,3 +722,12 @@ No	Không
 Run gws auth login to sign in.	Chạy gws auth login để đăng nhập.
 Yes	Có
 {} unread	{} chưa đọc
+Lofi	Lofi
+Mood	Tâm trạng
+Focus	Tập trung
+Chill	Thư giãn
+Sleepy	Buồn ngủ
+Ambience	Âm nền
+Vinyl crackle	Tiếng đĩa than
+Press play to start	Nhấn phát để bắt đầu
+Audio device lost. Press play to retry.	Mất thiết bị âm thanh. Nhấn phát để thử lại.

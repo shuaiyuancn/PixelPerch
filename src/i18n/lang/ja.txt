@@ -722,3 +722,12 @@ No	いいえ
 Run gws auth login to sign in.	サインインするには gws auth login を実行してください。
 Yes	はい
 {} unread	{} 件未読
+Lofi	Lofi
+Mood	ムード
+Focus	集中
+Chill	チル
+Sleepy	おやすみ
+Ambience	環境音
+Vinyl crackle	レコードノイズ
+Press play to start	再生を押して開始
+Audio device lost. Press play to retry.	オーディオデバイスが失われました。再生を押して再試行してください。
