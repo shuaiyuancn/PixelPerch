@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	닫힌 아일랜드에서 �
 Disconnected	연결 끊김
 When a network connects or disconnects	네트워크가 연결되거나 끊길 때
 Bluetooth devices disconnecting	Bluetooth 장치 연결 끊김
+Lofi	로파이
+Mood	분위기
+Focus	집중
+Chill	휴식
+Sleepy	수면
+Ambience	배경음
+Vinyl crackle	LP 잡음
+Press play to start	재생을 눌러 시작
+Audio device lost. Press play to retry.	오디오 장치가 끊겼습니다. 재생을 눌러 다시 시도하세요.

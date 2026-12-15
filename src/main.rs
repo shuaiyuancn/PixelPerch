@@ -16,6 +16,7 @@ mod config;
 mod events;
 mod kept;
 mod layout;
+mod lofi;
 mod log;
 mod monitors;
 mod music;

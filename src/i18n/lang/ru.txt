@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	На закрытом ос�
 Disconnected	Отключено
 When a network connects or disconnects	Когда сеть подключается или отключается
 Bluetooth devices disconnecting	Отключение устройств Bluetooth
+Lofi	Lofi
+Mood	Настроение
+Focus	Фокус
+Chill	Чилл
+Sleepy	Сон
+Ambience	Фон
+Vinyl crackle	Треск винила
+Press play to start	Нажмите воспроизведение, чтобы начать
+Audio device lost. Press play to retry.	Аудиоустройство потеряно. Нажмите воспроизведение ещё раз.

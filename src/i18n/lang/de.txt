@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	Auf der geschlossenen Insel
 Disconnected	Getrennt
 When a network connects or disconnects	Wenn ein Netzwerk verbunden oder getrennt wird
 Bluetooth devices disconnecting	Bluetooth-Geräte werden getrennt
+Lofi	Lofi
+Mood	Stimmung
+Focus	Fokus
+Chill	Entspannt
+Sleepy	Schläfrig
+Ambience	Atmosphäre
+Vinyl crackle	Vinyl-Knistern
+Press play to start	Zum Starten Wiedergabe drücken
+Audio device lost. Press play to retry.	Audiogerät verloren. Zum erneuten Versuch Wiedergabe drücken.

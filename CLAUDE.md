@@ -73,7 +73,7 @@ comments and order stay.
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
-| `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `music/`, `lofi/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -360,6 +360,21 @@ chrono-tz, Outlook's Windows names through Windows' ICU); `calendar/feeds.rs`
 keeps the links sealed with DPAPI in `data\calendars.json`, fetches every 30
 minutes on its own thread and holds the events in memory only. The secret link
 is never logged or shown. Settings' page is `settings/calendars.rs`.
+
+## Lofi
+
+`src/lofi/` bundles a procedural lofi engine copied from `lofi-tray`
+(`lofi/sound/`, pure Rust, no network or samples). Nothing runs and no audio
+device is opened until the user clicks Play. Then `LofiPlayer` (`lofi/audio.rs`)
+spawns one `lofi-audio` thread that renders 32 kHz stereo PCM into four
+`waveOut` buffers (`Win32::Media::Audio`) and sends tune updates or device-loss
+notices to the UI thread as `AppEvent::Lofi`. Closing the tab keeps playback
+going; pausing fades out, closes the `waveOut` device and parks the thread on a
+Win32 event at zero CPU; unplugging the output device pauses cleanly with a
+short message. While playing or paused, `LofiSmtc` (`lofi/smtc.rs`) registers
+`SystemMediaTransportControls` on the overlay `HWND` so media keys and the
+Music tab control play, pause, next and stop; stopping tears down both the
+thread and SMTC. Settings live under `[lofi]` in `config.toml`.
 
 ## Where it stands
 

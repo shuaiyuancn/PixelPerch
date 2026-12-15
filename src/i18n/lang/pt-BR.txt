@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	Na ilha fechada, entre a ca
 Disconnected	Desconectado
 When a network connects or disconnects	Quando uma rede se conecta ou se desconecta
 Bluetooth devices disconnecting	Dispositivos Bluetooth desconectando
+Lofi	Lofi
+Mood	Clima
+Focus	Foco
+Chill	Calmo
+Sleepy	Sono
+Ambience	Ambiente
+Vinyl crackle	Chiado de vinil
+Press play to start	Aperte play para começar
+Audio device lost. Press play to retry.	Dispositivo de áudio perdido. Aperte play para tentar novamente.

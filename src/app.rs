@@ -352,6 +352,7 @@ fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
 fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
     match id {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
+        PanelId::Lofi => Box::new(crate::lofi::panel::LofiPanel::new()),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
@@ -1371,6 +1372,7 @@ impl App {
                 self.push_popup(PopupKind::Wifi { name, connected });
             }
             AppEvent::Media(_)
+            | AppEvent::Lofi(_)
             | AppEvent::Lyrics { .. }
             | AppEvent::Weather { .. }
             | AppEvent::TimerEnded(_)
@@ -1491,6 +1493,7 @@ impl App {
         self.refresh_monitor();
         self.apply_visibility();
         self.update_sources();
+        self.route_to_panels(&AppEvent::ConfigChanged);
         self.redraw();
     }
 

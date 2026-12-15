@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	在收起的灵动岛上，
 Disconnected	已断开
 When a network connects or disconnects	网络连接或断开时
 Bluetooth devices disconnecting	蓝牙设备断开连接
+Lofi	Lofi
+Mood	氛围
+Focus	专注
+Chill	放松
+Sleepy	助眠
+Ambience	环境音
+Vinyl crackle	黑胶底噪
+Press play to start	点击播放开始
+Audio device lost. Press play to retry.	音频设备已断开，点击播放重试。

@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	Kapalı adada, kapak ile ç
 Disconnected	Bağlantı kesildi
 When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
 Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
+Lofi	Lofi
+Mood	Mod
+Focus	Odak
+Chill	Rahat
+Sleepy	Uyku
+Ambience	Ortam
+Vinyl crackle	Plak çıtırtısı
+Press play to start	Başlamak için oynat düğmesine basın
+Audio device lost. Press play to retry.	Ses aygıtı kayboldu. Yeniden denemek için oynat düğmesine basın.

@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	बंद आइलैं�
 Disconnected	डिस्कनेक्ट हुआ
 When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
 Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
+Lofi	लोफ़ी
+Mood	मूड
+Focus	फ़ोकस
+Chill	आराम
+Sleepy	नींद
+Ambience	माहौल
+Vinyl crackle	विनाइल की सरसराहट
+Press play to start	शुरू करने के लिए प्ले दबाएँ
+Audio device lost. Press play to retry.	ऑडियो डिवाइस बंद हो गया। फिर से चलाने के लिए प्ले दबाएँ।

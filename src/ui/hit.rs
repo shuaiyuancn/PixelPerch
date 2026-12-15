@@ -10,6 +10,7 @@ pub enum Action {
     /// Put the fetched update in place.
     Update,
     Music(crate::music::MusicAction),
+    Lofi(crate::lofi::panel::LofiAction),
     /// While dragging a seek bar: the fraction under the pointer.
     SeekPreview(f32),
     Task(crate::taskmgr::panel::TaskAction),
@@ -53,6 +54,7 @@ pub fn drag_action(base: &Action, f: f32, done: bool) -> Action {
     match base {
         Action::VolumeBar => Action::SetVolume(f),
         Action::Ctl(CtlAction::Slider(s)) => Action::Ctl(CtlAction::Slide(*s, f, done)),
+        Action::Lofi(crate::lofi::panel::LofiAction::VolumeBar) => Action::Lofi(crate::lofi::panel::LofiAction::SetVolume(f, done)),
         _ if done => Action::Music(crate::music::MusicAction::Seek(f)),
         _ => Action::SeekPreview(f),
     }
@@ -109,5 +111,8 @@ mod tests {
         let seek = Action::Music(crate::music::MusicAction::Seek(0.0));
         assert_eq!(drag_action(&seek, 0.3, false), Action::SeekPreview(0.3));
         assert_eq!(drag_action(&seek, 0.3, true), Action::Music(crate::music::MusicAction::Seek(0.3)));
+        let lofi_vol = Action::Lofi(crate::lofi::panel::LofiAction::VolumeBar);
+        assert_eq!(drag_action(&lofi_vol, 0.5, false), Action::Lofi(crate::lofi::panel::LofiAction::SetVolume(0.5, false)));
+        assert_eq!(drag_action(&lofi_vol, 0.8, true), Action::Lofi(crate::lofi::panel::LofiAction::SetVolume(0.8, true)));
     }
 }

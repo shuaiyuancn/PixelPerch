@@ -710,3 +710,12 @@ On the closed island, between the cover and the bars	Trên đảo khi đóng, gi
 Disconnected	Đã ngắt kết nối
 When a network connects or disconnects	Khi mạng được kết nối hoặc ngắt kết nối
 Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
+Lofi	Lofi
+Mood	Tâm trạng
+Focus	Tập trung
+Chill	Thư giãn
+Sleepy	Buồn ngủ
+Ambience	Âm nền
+Vinyl crackle	Tiếng đĩa than
+Press play to start	Nhấn phát để bắt đầu
+Audio device lost. Press play to retry.	Mất thiết bị âm thanh. Nhấn phát để thử lại.
