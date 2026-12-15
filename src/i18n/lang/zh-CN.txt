@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	在收起的灵动岛上，
 Disconnected	已断开
 When a network connects or disconnects	网络连接或断开时
 Bluetooth devices disconnecting	蓝牙设备断开连接
+(no subject)	(无主题)
+Checking Gmail…	正在检查 Gmail…
+Couldn't reach Gmail.	无法连接 Gmail。
+Inbox is empty	收件箱为空
+Install gws to see your mail.	请安装 gws 以查看邮件。
+Invite	邀请
+Mail	邮件
+Maybe	待定
+No	否
+Run gws auth login to sign in.	请运行 gws auth login 登录。
+Yes	是
+{} unread	{} 封未读

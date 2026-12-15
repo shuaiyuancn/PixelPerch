@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	बंद आइलैं�
 Disconnected	डिस्कनेक्ट हुआ
 When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
 Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
+(no subject)	(कोई विषय नहीं)
+Checking Gmail…	Gmail जांचा जा रहा है…
+Couldn't reach Gmail.	Gmail से संपर्क नहीं हो सका।
+Inbox is empty	इनबॉक्स खाली है
+Install gws to see your mail.	अपना मेल देखने के लिए gws इंस्टॉल करें।
+Invite	निमंत्रण
+Mail	मेल
+Maybe	शायद
+No	नहीं
+Run gws auth login to sign in.	साइन इन करने के लिए gws auth login चलाएं।
+Yes	हाँ
+{} unread	{} अपठित

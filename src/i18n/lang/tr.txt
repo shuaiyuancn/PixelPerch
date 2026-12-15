@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	Kapalı adada, kapak ile ç
 Disconnected	Bağlantı kesildi
 When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
 Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
+(no subject)	(Konu yok)
+Checking Gmail…	Gmail kontrol ediliyor…
+Couldn't reach Gmail.	Gmail'e ulaşılamadı.
+Inbox is empty	Gelen kutusu boş
+Install gws to see your mail.	Postalarınızı görmek için gws yükleyin.
+Invite	Davet
+Mail	Posta
+Maybe	Belki
+No	Hayır
+Run gws auth login to sign in.	Oturum açmak için gws auth login çalıştırın.
+Yes	Evet
+{} unread	{} okunmamış

@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	Trên đảo khi đóng, gi
 Disconnected	Đã ngắt kết nối
 When a network connects or disconnects	Khi mạng được kết nối hoặc ngắt kết nối
 Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
+(no subject)	(Không có tiêu đề)
+Checking Gmail…	Đang kiểm tra Gmail…
+Couldn't reach Gmail.	Không thể kết nối Gmail.
+Inbox is empty	Hộp thư đến trống
+Install gws to see your mail.	Cài đặt gws để xem thư của bạn.
+Invite	Lời mời
+Mail	Thư
+Maybe	Có thể
+No	Không
+Run gws auth login to sign in.	Chạy gws auth login để đăng nhập.
+Yes	Có
+{} unread	{} chưa đọc

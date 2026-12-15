@@ -73,7 +73,7 @@ comments and order stay.
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
-| `music/`, `search/`, `ai/`, `calendar/` (with reminders), `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `music/`, `search/`, `ai/`, `calendar/` (with reminders), `mail/`, `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -361,6 +361,19 @@ keeps the links sealed with DPAPI in `data\calendars.json`, fetches every 30
 minutes on its own thread and holds the events in memory only. The secret link
 is never logged or shown. Settings' page is `settings/calendars.rs`.
 
+## Mail through gws
+
+`mail/gws.rs` locates `gws.exe` (optional `[mail] gws` config key, else `PATH`
+and npm global `gws.cmd` sibling `node_modules\@googleworkspace\cli\bin\gws.exe`)
+and runs it with `CREATE_NO_WINDOW` on `net::spawn` threads, parsing stdout JSON
+only. `mail/parse.rs` parses Gmail messages, extracts RFC 5545 `UID`s from
+`text/calendar` parts or `.ics` attachments, and builds Calendar `attendees`
+patch bodies. `mail/panel.rs` fetches the latest 20 `in:inbox` messages on open
+and refreshes every 2 minutes only while open, caching parsed messages and
+invite lookups in memory in the worker loop (dropped in `on_close`) so each
+refresh lists `in:inbox` and `in:inbox is:unread` and only fetches new ids.
+Subjects, senders, addresses, and message bodies are never logged.
+
 ## Where it stands
 
 The owner's list of features is complete as of 1.1.3. They asked for no further
@@ -381,3 +394,17 @@ own (`PixelPerch.wiki.git`); when the README or a decision changes, so does it.
 - Converting while the user's own Office is open, and icons of administrator
   programs that identify themselves only by GUID.
 - Windows on ARM: the x64 build should run emulated; nobody has tried.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on this fork, shuaiyuancn/PixelPerch, never the upstream repo. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, each label named for its role. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the root, made when first needed. See `docs/agents/domain.md`.

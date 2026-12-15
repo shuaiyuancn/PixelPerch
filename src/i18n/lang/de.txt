@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	Auf der geschlossenen Insel
 Disconnected	Getrennt
 When a network connects or disconnects	Wenn ein Netzwerk verbunden oder getrennt wird
 Bluetooth devices disconnecting	Bluetooth-Geräte werden getrennt
+(no subject)	(Kein Betreff)
+Checking Gmail…	Gmail wird abgerufen…
+Couldn't reach Gmail.	Gmail ist nicht erreichbar.
+Inbox is empty	Posteingang ist leer
+Install gws to see your mail.	Installiere gws, um deine E-Mails zu sehen.
+Invite	Einladung
+Mail	E-Mail
+Maybe	Vielleicht
+No	Nein
+Run gws auth login to sign in.	Führe gws auth login aus, um dich anzumelden.
+Yes	Ja
+{} unread	{} ungelesen

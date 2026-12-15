@@ -17,6 +17,7 @@ mod events;
 mod kept;
 mod layout;
 mod log;
+mod mail;
 mod monitors;
 mod music;
 mod net;

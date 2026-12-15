@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	En la isla cerrada, entre l
 Disconnected	Desconectado
 When a network connects or disconnects	Cuando una red se conecta o se desconecta
 Bluetooth devices disconnecting	Dispositivos Bluetooth que se desconectan
+(no subject)	(Sin asunto)
+Checking Gmail…	Consultando Gmail…
+Couldn't reach Gmail.	No se pudo conectar con Gmail.
+Inbox is empty	La bandeja de entrada está vacía
+Install gws to see your mail.	Instala gws para ver tu correo.
+Invite	Invitación
+Mail	Correo
+Maybe	Quizás
+No	No
+Run gws auth login to sign in.	Ejecuta gws auth login para iniciar sesión.
+Yes	Sí
+{} unread	{} sin leer

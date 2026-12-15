@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	닫힌 아일랜드에서 �
 Disconnected	연결 끊김
 When a network connects or disconnects	네트워크가 연결되거나 끊길 때
 Bluetooth devices disconnecting	Bluetooth 장치 연결 끊김
+(no subject)	(제목 없음)
+Checking Gmail…	Gmail 확인 중…
+Couldn't reach Gmail.	Gmail에 연결할 수 없습니다.
+Inbox is empty	받은편지함이 비어 있습니다
+Install gws to see your mail.	메일을 보려면 gws를 설치하세요.
+Invite	초대
+Mail	메일
+Maybe	미정
+No	아니요
+Run gws auth login to sign in.	로그인하려면 gws auth login을 실행하세요.
+Yes	예
+{} unread	{}개 읽지 않음

@@ -710,3 +710,15 @@ On the closed island, between the cover and the bars	На закрытом ос�
 Disconnected	Отключено
 When a network connects or disconnects	Когда сеть подключается или отключается
 Bluetooth devices disconnecting	Отключение устройств Bluetooth
+(no subject)	(Без темы)
+Checking Gmail…	Проверка Gmail…
+Couldn't reach Gmail.	Не удалось подключиться к Gmail.
+Inbox is empty	Входящих нет
+Install gws to see your mail.	Установите gws, чтобы видеть почту.
+Invite	Приглашение
+Mail	Почта
+Maybe	Возможно
+No	Нет
+Run gws auth login to sign in.	Выполните gws auth login для входа.
+Yes	Да
+{} unread	{} непрочитано
