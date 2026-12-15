@@ -90,8 +90,6 @@ pub enum AppEvent {
     Shelf(crate::shelf::News),
     /// The open tab is done (something was opened from it).
     CloseIsland,
-    /// What looking for an update has found.
-    Update(crate::update::Status),
     /// Notifications were set up from their tab, or not.
     Identity(crate::setup::identity::Outcome),
     /// An app added, changed or removed a tray icon.

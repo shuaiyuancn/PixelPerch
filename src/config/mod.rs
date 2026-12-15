@@ -128,8 +128,9 @@ fn deserialize_scale<'de, D: Deserializer<'de>>(d: D) -> Result<u16, D::Error> {
 #[serde(default, deny_unknown_fields)]
 pub struct General {
     pub start_with_windows: bool,
-    /// Look for new versions on GitHub.
-    pub updates: bool,
+    /// Ignored quietly so old config files keep loading.
+    #[serde(rename = "updates")]
+    _updates: DroppedSection,
     /// The tray (notification area) icon. Off: the commands it offers stay on
     /// the dock's right-click menu.
     pub show_tray_icon: bool,
@@ -149,7 +150,7 @@ impl Default for General {
     fn default() -> Self {
         Self {
             start_with_windows: true,
-            updates: true,
+            _updates: DroppedSection,
             show_tray_icon: true,
             follow: FollowMode::Follow,
             fixed_monitor: None,
@@ -1118,6 +1119,13 @@ foo = 1
 "#;
         let cfg = parse(toml).expect("old config with dropped tabs and sections loads without error");
         assert_eq!(crate::panels::panel_order(&cfg.panels), vec![crate::panels::PanelId::Lofi]);
+    }
+
+    #[test]
+    fn old_general_updates_key_is_ignored_quietly() {
+        let cfg = parse("[general]\nupdates = true\n").expect("config with [general] updates = true loads without error");
+        assert_eq!(cfg, Config::default());
+        assert!(parse("[general]\nupdates = false\n").is_ok());
     }
 
     #[test]

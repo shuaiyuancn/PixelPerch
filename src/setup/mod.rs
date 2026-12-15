@@ -1,6 +1,6 @@
 //! Setting PixelPerch up on a PC. There is one program: released as
 //! PixelPerch-Setup.exe it opens a window that puts a copy of itself where
-//! the user wants it; that copy is the app, and can update and remove itself.
+//! the user wants it; that copy is the app, and can remove itself.
 
 pub mod identity;
 pub mod install;
@@ -13,9 +13,12 @@ use windows::Win32::System::LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, SetDef
 
 use crate::log;
 
-/// Replace the app in the folder that follows, without a window.
-pub const UPDATE: &str = "--update";
-/// The same for a first install.
+/// The upstream project's page (crediting the original author).
+pub const PAGE: &str = "https://github.com/Rover1218/PixelPerch";
+/// Where people can support the original project.
+pub const SPONSOR: &str = "https://github.com/sponsors/Rover1218";
+
+/// Install to the folder that follows, without a window.
 pub const INSTALL_TO: &str = "--install-to";
 /// From Windows' list of apps.
 pub const UNINSTALL: &str = "--uninstall";
@@ -29,7 +32,6 @@ pub const UNTRUST: &str = "--untrust";
 pub enum Job {
     Install,
     InstallTo(PathBuf),
-    Update(PathBuf),
     Uninstall,
     UninstallFrom(PathBuf),
     Trust(bool),
@@ -42,7 +44,6 @@ pub fn job(exe: &Path, args: &[String]) -> Option<Job> {
     }
     let folder = || args.get(1).map(PathBuf::from).filter(|p| p.is_absolute());
     match args.first().map(String::as_str) {
-        Some(UPDATE) => folder().map(Job::Update),
         Some(INSTALL_TO) => folder().map(Job::InstallTo),
         Some(UNINSTALL) => Some(Job::Uninstall),
         Some(UNINSTALL_FROM) => folder().map(Job::UninstallFrom),
@@ -70,7 +71,6 @@ pub fn run(job: Job) -> i32 {
         Job::Install => window::show(window::Page::install()),
         Job::UninstallFrom(dir) => window::show(window::Page::remove(dir)),
         Job::InstallTo(dir) => install::install(&dir, false).map(|_| ()),
-        Job::Update(dir) => install::update(&dir),
         Job::Uninstall => install::leave_and_uninstall(),
         Job::Trust(on) => identity::trust(on).map_err(|e| e.to_string()),
     };
@@ -103,8 +103,8 @@ mod tests {
     #[test]
     #[cfg_attr(feature = "store", ignore = "the Store sets it up")]
     fn folders_must_be_whole_paths() {
-        assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[UPDATE, r"D:\P"]), Some(Job::Update(r"D:\P".into())));
-        assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[UPDATE]), None);
+        assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[INSTALL_TO, r"D:\P"]), Some(Job::InstallTo(r"D:\P".into())));
+        assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[INSTALL_TO]), None);
         assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[UNINSTALL_FROM, "P"]), None);
         assert_eq!(asked(r"C:\T\PixelPerch-Setup.exe", &[TRUST]), Some(Job::Trust(true)));
     }

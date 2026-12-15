@@ -169,27 +169,6 @@ pub fn install(dir: &Path, notifications: bool) -> Result<Option<Outcome>, Strin
     Ok(known)
 }
 
-/// Takes the place of the app in `dir` and starts it. If that can't be done,
-/// the old one starts again.
-pub fn update(dir: &Path) -> Result<(), String> {
-    if !dir.join(EXE).is_file() {
-        return Err(tr("there is no app to update").into());
-    }
-    let done = this_as(true).and_then(|program| {
-        stage(&program, dir).map_err(|e| e.to_string())?;
-        quit_running()?;
-        swap(dir).map_err(|e| e.to_string())?;
-        // Copies that were only unpacked aren't in Windows' list.
-        if installed().is_some_and(|d| d == dir) {
-            let _ = list(dir, program.len()).inspect_err(|e| log::debug(&format!("setup: {e}")));
-        }
-        identity::refresh(dir);
-        Ok(())
-    });
-    start(dir)?;
-    done
-}
-
 /// Starts the app, as the user and not as an administrator.
 fn start(dir: &Path) -> Result<(), String> {
     let exe = dir.join(EXE);
@@ -221,7 +200,7 @@ fn list(dir: &Path, size: usize) -> windows::core::Result<()> {
     write("DisplayIcon", &exe.to_string_lossy())?;
     write("InstallLocation", &dir.to_string_lossy())?;
     write("UninstallString", &format!("\"{}\" {}", exe.display(), super::UNINSTALL))?;
-    write("URLInfoAbout", crate::update::PAGE)?;
+    write("URLInfoAbout", super::PAGE)?;
     write_number("EstimatedSize", (size / 1024) as u32)?;
     write_number("NoModify", 1)?;
     write_number("NoRepair", 1)

@@ -37,7 +37,6 @@ mod render;
 mod search;
 mod taskmgr;
 mod ui;
-mod update;
 mod wallpaper;
 mod window;
 

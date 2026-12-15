@@ -5,22 +5,31 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate PixelPerch, Windows, or names of other products.
+(no subject)	(कोई विषय नहीं)
 1 event	1 इवेंट
+1 session	1 सत्र
+5h limit	5 घंटे की सीमा
+7d limit	7 दिन की सीमा
 A note before events	इवेंट से पहले रिमाइंडर
 A thin strip at the end of the dock	डॉक के अंत में एक पतली पट्टी
+About	परिचय
 Accent colour	एक्सेंट रंग
+Add a reminder, e.g. Meeting 15:30	रिमाइंडर जोड़ें, जैसे मीटिंग 15:30
 Add a time, like 6pm or tomorrow	समय जोड़ें, जैसे 6pm या tomorrow
 All apps	सभी ऐप्स
 All day	पूरे दिन
 Allow it in Windows Settings › Privacy & security › Notifications	इसे Windows सेटिंग्स › गोपनीयता और सुरक्षा › सूचनाएँ में अनुमति दें
 Always	हमेशा
+Ambience	माहौल
 Animation speed	एनिमेशन गति
 Appearance	रूप
 Apps on each screen	हर स्क्रीन पर ऐप्स
+Audio device lost. Press play to retry.	ऑडियो डिवाइस बंद हो गया। फिर से चलाने के लिए प्ले दबाएँ।
 Auto-hide	स्वतः छिपाएँ
 Behaviour	व्यवहार
 Black	काला
 Bluetooth devices	Bluetooth डिवाइस
+Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
 Bottom	नीचे
 Brightness	चमक
 Busy	व्यस्त
@@ -29,8 +38,14 @@ Calm	शांत
 Can't be read	पढ़ा नहीं जा सकता
 Caps Lock	Caps Lock
 Change	बदलें
-Check for updates	अपडेट की जाँच करें
+Checking Gmail…	Gmail जांचा जा रहा है…
 Checking the link…	लिंक जाँचा जा रहा है…
+Chill	आराम
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code में पहले से एक स्टेटस लाइन सेट है।
+Claude Code's settings.json couldn't be read.	Claude Code की settings.json पढ़ी नहीं जा सकी।
+Claude waiting	Claude प्रतीक्षा में
 Clear	साफ़ करें
 Clear all	सभी साफ़ करें
 Clear all?	सभी साफ़ करें?
@@ -46,27 +61,41 @@ Closed corners	बंद होने पर कोने
 Closed height	बंद होने पर ऊँचाई
 Closed width	बंद होने पर चौड़ाई
 Colours of the island	आइलैंड के रंग
+Connect Claude Code	Claude Code जोड़ें
+Connect a microphone to start transcribing.	ट्रांसक्रिप्शन शुरू करने के लिए माइक्रोफ़ोन कनेक्ट करें।
+Connect again to update PixelPerch's path in Claude Code.	Claude Code में PixelPerch का पथ अपडेट करने के लिए फिर से जोड़ें।
 Connected	कनेक्ट है
 Copy	कॉपी करें
 Copy the ICS link, then press Paste link.	ICS लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy the link, then press Paste link.	लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 Copy “Secret address in iCal format”, then press Paste link.	“Secret address in iCal format” कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
+Could not save the transcript file.	ट्रांसक्रिप्ट फ़ाइल सहेजी नहीं जा सकी।
+Couldn't reach Gmail.	Gmail से संपर्क नहीं हो सका।
+Couldn't update Claude Code's settings.	Claude Code की सेटिंग्स अपडेट नहीं हो सकीं।
 Counts an app's new notifications on its icon	ऐप के आइकन पर उसकी नई सूचनाओं की गिनती दिखाता है
 Data & about	डेटा और परिचय
 Data folder	डेटा फ़ोल्डर
 Delete it?	हटाएँ?
 Delete settings and history too	सेटिंग्स और इतिहास भी हटाएँ
+Desktop PCs only	सिर्फ़ डेस्कटॉप PC
 Disconnect	डिस्कनेक्ट करें
+Disconnected	डिस्कनेक्ट हुआ
+Done	पूर्ण
+Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
 Drag all	सभी खींचें
 Drop files here	फ़ाइलें यहाँ छोड़ें
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
 Empty pill	खाली कैप्सूल
+End task	कार्य समाप्त करें
 Events from the calendars you use	आपके कैलेंडर के इवेंट
 Every screen	हर स्क्रीन
 File shelf	फ़ाइल शेल्फ़
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
+Fit	फ़िट
+Fitted to its apps, or along the whole edge like Windows' taskbar	ऐप्स जितना, या Windows टास्कबार की तरह पूरे किनारे पर
 Floating	तैरता हुआ
 Floating shape only	केवल तैरते आकार के लिए
+Focus	फ़ोकस
 Folder	फ़ोल्डर
 Folder with 1 item	1 आइटम वाला फ़ोल्डर
 Folder with 10,000 items or more	10,000 या अधिक आइटम वाला फ़ोल्डर
@@ -75,11 +104,16 @@ Follow mouse	माउस के साथ
 Forest	वन
 Found 1 event in {} ✓	{} में 1 इवेंट मिला ✓
 Found {} events in {} ✓	{1} में {0} इवेंट मिले ✓
+Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
+Full width	पूरी चौड़ाई
+GEMINI_API_KEY is not set	GEMINI_API_KEY सेट नहीं है
 Games and videos get the whole screen	गेम और वीडियो को पूरी स्क्रीन मिलती है
 Gap from edge	किनारे से दूरी
 Gap from top	ऊपर से दूरी
+Gemini rejected the API key.	Gemini ने API कुंजी अस्वीकार कर दी।
+Gemini transcription request failed.	Gemini ट्रांसक्रिप्शन अनुरोध विफल रहा।
+Gemini transcription timed out.	Gemini ट्रांसक्रिप्शन का समय समाप्त हो गया।
 General	सामान्य
-GitHub couldn't be asked	GitHub से पूछा नहीं जा सका
 Glass	ग्लास
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook या Todoist, उनके गुप्त लिंक से
 Graphite	ग्रेफ़ाइट
@@ -102,45 +136,71 @@ Icon zoom	आइकन ज़ूम
 Icons grow under the pointer	पॉइंटर के नीचे आइकन बड़े होते हैं
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Explorer और डेस्कटॉप में; तीर कुंजियों से आगे बढ़ें, Space या Esc से बंद करें
 In {} days	{} दिन में
+Inbox is empty	इनबॉक्स खाली है
 Install	इंस्टॉल करें
-Install and restart	इंस्टॉल करें और पुनः प्रारंभ करें
-Install update	अपडेट इंस्टॉल करें
+Install gws to see your mail.	अपना मेल देखने के लिए gws इंस्टॉल करें।
 Installing. Windows asks for your permission for notifications…	इंस्टॉल हो रहा है। Windows सूचनाओं के लिए आपकी अनुमति माँगेगा…
 Installing…	इंस्टॉल हो रहा है…
+Invite	निमंत्रण
 Island	आइलैंड
 It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
 It couldn't be started: {}	प्रारंभ नहीं किया जा सका: {}
 It is in {}	यह {} में है
 It starts with Windows, for this account only.	यह केवल इस खाते के लिए Windows के साथ शुरू होता है।
+Its level; a click opens the volume, the wheel over it turns it	आवाज़ का स्तर दिखाता है; क्लिक से वॉल्यूम खुलता है, ऊपर व्हील घुमाने से बदलता है
 Its settings and history are gone too.	इसकी सेटिंग्स और इतिहास भी हटा दिए गए।
 Its settings are kept for the next time.	इसकी सेटिंग्स अगली बार के लिए रखी गई हैं।
 Keep on the shelf	शेल्फ़ पर रखें
 Keep pill	कैप्सूल रखें
+Keep room for the island	आइलैंड के लिए जगह छोड़ें
+Keyboard language	कीबोर्ड भाषा
 Language	भाषा
 Left	बाएँ
+Length	लंबाई
 Light	हल्का
-Look for updates	अपडेट देखें
-Looking…	खोजा जा रहा है…
+Line on Show desktop	डेस्कटॉप दिखाएँ पर लाइन
+Listen	सुनें
+Listening	सुन रहा है
+Listening is off	सुनना बंद है
+Lofi	लोफ़ी
+Mail	मेल
 Main screen	मुख्य स्क्रीन
+Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
+Maybe	शायद
+Mic blocked	माइक अवरुद्ध
 Microphone	माइक्रोफ़ोन
+Microphone access is blocked in Windows Privacy settings.	Windows गोपनीयता सेटिंग्स में माइक्रोफ़ोन एक्सेस अवरुद्ध है।
+Microphone blocked	माइक्रोफ़ोन अवरुद्ध
 Microphone in use	माइक्रोफ़ोन उपयोग में है
 Microphone is muted	माइक्रोफ़ोन म्यूट है
 Microphone mute	माइक्रोफ़ोन म्यूट
 Microphone on the dock	डॉक पर माइक्रोफ़ोन
 Mirror Windows notifications in the island	आइलैंड में Windows सूचनाएँ दिखाएँ
+Mono	मोनो
+Mood	मूड
 More apps	अधिक ऐप्स
 Move	ले जाएँ
 Music	संगीत
 Muted	म्यूट
 Muted apps	म्यूट किए गए ऐप्स
 Needs a password: opening Windows' Wi-Fi list	पासवर्ड चाहिए: Windows की Wi-Fi सूची खोली जा रही है
+Network on the dock	डॉक पर नेटवर्क
+Network speed always shown	नेटवर्क स्पीड हमेशा दिखाएँ
+Never	कभी नहीं
 New note	नया नोट
 New notifications drop down from the island	नई सूचनाएँ आइलैंड से नीचे आती हैं
 New notifications from your apps show up here	आपके ऐप्स की नई सूचनाएँ यहाँ दिखती हैं
 Next: {}	अगला: {}
+No	नहीं
+No API key	कोई API कुंजी नहीं
+No active sessions	कोई सक्रिय सत्र नहीं
+No microphone	कोई माइक्रोफ़ोन नहीं
+No microphone found	कोई माइक्रोफ़ोन नहीं मिला
 No more fit	और जगह नहीं
+No transcript lines yet today	आज अभी तक कोई ट्रांसक्रिप्ट पंक्ति नहीं
 None. Use the bell-off button on a notification to mute its app.	कोई नहीं। किसी ऐप को म्यूट करने के लिए उसकी सूचना पर घंटी-बंद बटन का उपयोग करें।
 Normal	सामान्य
+Not connected	कनेक्ट नहीं है
 Not read yet	अभी पढ़ा नहीं गया
 Not set up	सेट अप नहीं है
 Not supported on this Windows build	इस Windows बिल्ड पर समर्थित नहीं
@@ -159,8 +219,8 @@ Notifications: set up	सूचनाएँ: सेट अप हैं
 Ocean	समुद्र
 Of the words in the island, the dock and Settings	आइलैंड, डॉक और सेटिंग्स में दिखने वाले शब्दों की
 Off	बंद
+Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
 On	चालू
-On GitHub, every 10 minutes; they are installed when you say so	GitHub पर, हर 10 मिनट में; आपके कहने पर इंस्टॉल होते हैं
 On the island, 10 minutes before each one starts	आइलैंड पर, हर इवेंट शुरू होने से 10 मिनट पहले
 On the left, under “Settings for my calendars”, pick a calendar.	बाईं ओर, “Settings for my calendars” के नीचे एक कैलेंडर चुनें।
 One moment	एक क्षण
@@ -176,15 +236,20 @@ Open config file	कॉन्फ़िग फ़ाइल खोलें
 Open corners	खुलने पर कोने
 Open data folder	डेटा फ़ोल्डर खोलें
 Open height	खुलने पर ऊँचाई
+Open transcripts folder	ट्रांसक्रिप्ट फ़ोल्डर खोलें
 Open width	खुलने पर चौड़ाई
 Open {}	{} खोलें
 Opens Windows' search	Windows खोज खोलता है
 Over maximised windows	अधिकतम विंडो पर
 Paste link	लिंक पेस्ट करें
+Pause	रोकें
 Pause notch	नॉच रोकें
+Pause until 8:00 tomorrow	कल सुबह 8:00 तक रोकें
 Paused	रुका हुआ
+Paused until 8:00	8:00 तक रुका हुआ
 Permission wasn't given	अनुमति नहीं दी गई
 Pin to taskbar	टास्कबार पर पिन करें
+Pinned device unplugged; using system default.	पिन किया गया डिवाइस हटा हुआ है; सिस्टम डिफ़ॉल्ट उपयोग हो रहा है।
 PixelPerch Settings	PixelPerch सेटिंग्स
 PixelPerch Setup	PixelPerch सेटअप
 PixelPerch is removed	PixelPerch हटा दिया गया
@@ -192,14 +257,19 @@ PixelPerch is running	PixelPerch चल रहा है
 PixelPerch is still in use: {}	PixelPerch अभी भी उपयोग में है: {}
 PixelPerch is still running and couldn't be closed: {}	PixelPerch अभी भी चल रहा है और बंद नहीं हो सका: {}
 PixelPerch isn't in that folder any more	PixelPerch अब उस फ़ोल्डर में नहीं है
+PixelPerch moved	PixelPerch का स्थान बदल गया
 PixelPerch needs Windows 11.	PixelPerch के लिए Windows 11 चाहिए।
 PixelPerch's own dock	PixelPerch का अपना डॉक
+Pop up when Windows' banners are off	Windows के बैनर बंद होने पर भी सूचनाएँ दिखाएँ
 Popup time	पॉपअप समय
 Popups	पॉपअप
+Press play to start	शुरू करने के लिए प्ले दबाएँ
 Preview files with Space	Space से फ़ाइलों का पूर्वावलोकन
 Project page	प्रोजेक्ट पेज
 Push the pointer against the edge to bring the dock back	डॉक वापस लाने के लिए पॉइंटर को किनारे पर ले जाएँ
 Quick	तेज़
+Quick settings	त्वरित सेटिंग्स
+Quick settings button	त्वरित सेटिंग्स बटन
 Quit	बाहर निकलें
 Rain	बारिश
 Reminder	रिमाइंडर
@@ -209,8 +279,10 @@ Remove PixelPerch from this PC?	इस PC से PixelPerch हटाएँ?
 Removing. Windows may ask for your permission…	हटाया जा रहा है। Windows आपकी अनुमति माँग सकता है…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
 Restart	पुनः प्रारंभ करें
+Resume	फिर से शुरू करें
 Right	दाएँ
 Rose	गुलाबी
+Run gws auth login to sign in.	साइन इन करने के लिए gws auth login चलाएं।
 Same as Windows	Windows के समान
 Saved just now	अभी सहेजा गया
 Saved {} ago	{} पहले सहेजा गया
@@ -218,8 +290,12 @@ Say Yes when Windows asks	Windows पूछे तो हाँ चुनें
 Scales the island, dock and Settings together	आइलैंड, डॉक और सेटिंग्स का आकार एक साथ बदलता है
 Screen	स्क्रीन
 Screens	स्क्रीन
+Scroll over the dock to turn the volume	वॉल्यूम बदलने के लिए डॉक पर स्क्रॉल करें
 Search	खोज
 Search on the dock	डॉक पर खोज
+See live sessions, alerts and usage from Claude Code hooks.	Claude Code हुक्स से लाइव सत्र, अलर्ट और उपयोग देखें।
+Set GEMINI_API_KEY in your environment to transcribe.	ट्रांसक्राइब करने के लिए अपने एनवायरनमेंट में GEMINI_API_KEY सेट करें।
+Set the GEMINI_API_KEY environment variable to start transcribing.	ट्रांसक्रिप्शन शुरू करने के लिए GEMINI_API_KEY एनवायरनमेंट वेरिएबल सेट करें।
 Set up	सेट अप करें
 Setting up	सेट अप हो रहा है
 Settings	सेटिंग्स
@@ -233,19 +309,32 @@ Show hidden icons	छिपे हुए आइकन दिखाएँ
 Show notch	नॉच दिखाएँ
 Show notifications	सूचनाएँ दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
+Shown when you have more than one; a click switches	एक से ज़्यादा कीबोर्ड भाषाएँ होने पर दिखता है। भाषा बदलने के लिए क्लिक करें
 Shows when it's muted or in use; a click opens its settings	माइक्रोफ़ोन म्यूट या इस्तेमाल में होने पर दिखता है। इसकी सेटिंग्स खोलने के लिए क्लिक करें
 Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
 Side	किनारा
 Size	आकार
+Sleepy	नींद
 Solid when closed	बंद होने पर ठोस
 Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
+Song title on the closed island	बंद आइलैंड पर गाने का नाम
 Sound	ध्वनि
+Sound on the dock	डॉक पर ध्वनि
 Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
+Speaker	स्पीकर
 Speakers	स्पीकर
+Speech heard	आवाज़ सुनी गई
+Speech will appear here as it is transcribed.	आवाज़ ट्रांसक्राइब होते ही यहाँ दिखाई देगी।
 Start	प्रारंभ
+Start a session in Claude Code to see it here.	यहाँ देखने के लिए Claude Code में एक सत्र शुरू करें।
+Start button	स्टार्ट बटन
+Start on the dock	डॉक पर Start
 Start with Windows	Windows के साथ प्रारंभ करें
-Startup, updates and where the island shows	स्टार्टअप, अपडेट और आइलैंड कहाँ दिखे
+Startup and where the island shows	स्टार्टअप और आइलैंड कहाँ दिखाई दे
 Sunset	सूर्यास्त
+Support PixelPerch	PixelPerch का समर्थन करें
+Switch it on to transcribe your mic and speakers.	अपना माइक और स्पीकर ट्रांसक्राइब करने के लिए इसे चालू करें।
+System default	सिस्टम डिफ़ॉल्ट
 Tabs	टैब
 Task Manager	कार्य प्रबंधक
 Taskbar	टास्कबार
@@ -255,32 +344,34 @@ That didn't work	वह काम नहीं किया
 That isn't a calendar link: copy the link first, then press Paste link.	यह कैलेंडर लिंक नहीं है: पहले लिंक कॉपी करें, फिर लिंक पेस्ट करें दबाएँ।
 That link gives a web page, not a calendar: copy the secret (iCal) address.	वह लिंक कैलेंडर नहीं, वेब पेज देता है: गुप्त (iCal) पता कॉपी करें।
 That time is over	वह समय बीत चुका है
+The Windows logo in your accent colour, or in Windows' blue	Windows लोगो आपके एक्सेंट रंग में या Windows के नीले रंग में
+The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
 The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
 The link didn't answer: check the internet connection, or copy it again.	लिंक ने जवाब नहीं दिया: इंटरनेट कनेक्शन जाँचें या इसे फिर से कॉपी करें।
 The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
 The shelf is full	शेल्फ़ भर गया है
-The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
-The update is being fetched again	अपडेट फिर से लाया जा रहा है
 The window couldn't be opened.	विंडो खोली नहीं जा सकी।
 Theme	थीम
 Theme, shape and size of the island	आइलैंड की थीम, आकृति और आकार
 Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
-There is no update	कोई अपडेट नहीं है
 These never pop up	इन ऐप्स की सूचनाएँ आइलैंड पर पॉप अप नहीं होंगी
 Thin line	पतली लाइन
 Thin line thickness	पतली लाइन की मोटाई
+Thin line while music plays	संगीत चलते समय पतली लाइन
 This file can't be read: {}	यह फ़ाइल पढ़ी नहीं जा सकती: {}
 This file isn't whole ({} names)	यह फ़ाइल पूरी नहीं है ({} नाम)
-This is PixelPerch {}	यह PixelPerch {} है
-This is the newest	यह नवीनतम है
 Time's up	समय समाप्त
 To drag out again anywhere	कहीं भी फिर से बाहर खींचने के लिए
 Today	आज
+Today's transcript	आज का ट्रांसक्रिप्ट
 Tomorrow	कल
 Top	ऊपर
+Transcribes mic and speakers via Gemini once switched on.	चालू होने पर Gemini के ज़रिए माइक और स्पीकर को ट्रांसक्राइब करता है।
+Transcript	ट्रांसक्रिप्ट
 Try again	फिर से प्रयास करें
 Turn auto-hide off	स्वतः छिपाना बंद करें
 Turn auto-hide on	स्वतः छिपाना चालू करें
+Turn off an app's banners in Windows to see it only here	सूचनाएँ सिर्फ़ आइलैंड पर देखने के लिए Windows में उस ऐप के बैनर बंद करें
 Turn on location for desktop apps to see networks	नेटवर्क देखने के लिए डेस्कटॉप ऐप्स के लिए स्थान चालू करें
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Publish a calendar” के नीचे, एक कैलेंडर और “Can view all details” चुनें, फिर Publish दबाएँ।
 Unpin from taskbar	टास्कबार से अनपिन करें
@@ -288,38 +379,49 @@ Unread badges	अपठित बैज
 Until {}	{} तक
 Untitled window	बिना शीर्षक की विंडो
 Up to 8 calendars can be followed.	अधिकतम 8 कैलेंडर फ़ॉलो किए जा सकते हैं।
-Update	अपडेट
-Update ready	अपडेट तैयार है
-Updated	अपडेट हो गया
-Updates	अपडेट
-Updates come from the Microsoft Store	अपडेट Microsoft Store से आते हैं
 Use PixelPerch's taskbar	PixelPerch का टास्कबार उपयोग करें
 Version {}	संस्करण {}
+Vinyl crackle	विनाइल की सरसराहट
 Violet	बैंगनी
 Volume	वॉल्यूम
+Volume with the wheel	व्हील से वॉल्यूम
+Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
+Waiting for you	आपकी प्रतीक्षा में
 Wallpaper	वॉलपेपर
 What drops down from the island	आइलैंड से क्या नीचे आता है
 What the closed island shows	बंद आइलैंड क्या दिखाता है
+When a Claude Code session needs your input	जब Claude Code सत्र को आपके इनपुट की आवश्यकता हो
+When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
 When nothing is playing	जब कुछ नहीं चल रहा हो
 Where PixelPerch goes	PixelPerch कहाँ इंस्टॉल हो
 Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
 Which tabs the open island has	खुले आइलैंड में कौन-से टैब हों
 Wi-Fi	Wi-Fi
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल कनेक्शन की गति देखने के लिए क्लिक करें
+Wider while music plays, with the title and artist beside the cover	संगीत चलते समय चौड़ा, कवर के पास गाने का नाम और कलाकार के साथ
 Windows asks for your permission once	Windows एक बार आपकी अनुमति माँगता है
 Windows asks once; PixelPerch then restarts	Windows एक बार पूछता है; फिर PixelPerch पुनः प्रारंभ होता है
 Windows behind don't show through; music colours still do	पीछे की विंडो नहीं झलकतीं; संगीत के रंग फिर भी दिखते हैं
+Windows blue	Windows नीला
 Windows couldn't join {}	Windows {} से कनेक्ट नहीं हो सका
 Windows couldn't list Wi-Fi networks	Windows Wi-Fi नेटवर्क की सूची नहीं बना सका
 Windows didn't take the certificate	Windows ने प्रमाणपत्र स्वीकार नहीं किया
+Windows go under the dock	विंडो डॉक के नीचे तक जाएँ
 Windows notifications in the island	आइलैंड में Windows सूचनाएँ
 Windows refused the change	Windows ने बदलाव अस्वीकार किया
 Windows refused the change ({})	Windows ने बदलाव अस्वीकार किया ({})
 Windows' folder wasn't found	Windows का फ़ोल्डर नहीं मिला
+Wired	केबल
+With Auto-hide off: maximised windows fill the screen	स्वतः छिपाएँ बंद होने पर: अधिकतम विंडो पूरी स्क्रीन भरती हैं
 With Auto-hide on	स्वतः छिपाएँ चालू होने पर
 With more than one screen	एक से अधिक स्क्रीन होने पर
+Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
+Without it, the strip lights up only under the pointer	इसके बिना पट्टी सिर्फ़ पॉइंटर के नीचे चमकती है
+Working	कार्यरत
 Write something down…	कुछ लिखें…
 W{}	सप्ताह {}
+Yes	हाँ
 Yesterday	बीता कल
 You're all caught up	आपने सब देख लिया
 Your calendars	आपके कैलेंडर
@@ -327,138 +429,17 @@ Your {} minute timer	आपका {} मिनट का टाइमर
 not on this PC yet	अभी इस PC पर नहीं
 now	अभी
 permission wasn't given	अनुमति नहीं दी गई
-there is no app to update	अपडेट करने के लिए कोई ऐप नहीं
 {} bytes	{} बाइट
 {} days ago	{} दिन पहले
 {} events	{} इवेंट
 {} is out of range	{} रेंज से बाहर है
-{} is ready	{} तैयार है
 {} more, scroll here	{} और, यहाँ स्क्रॉल करें
 {} on the shelf	शेल्फ़ पर {}
+{} sessions	{} सत्र
+{} unread	{} अपठित
+{} waiting	{} प्रतीक्षा में
 {} — {} windows	{} — {} विंडो
-{}: open the island and click Update	{}: आइलैंड खोलें और अपडेट पर क्लिक करें
+{}% · resets in {}	{}% · {} में रीसेट
 {}d	{}दि
 {}h	{}घं
 {}m	{}मि
-Thin line while music plays	संगीत चलते समय पतली लाइन
-The closed island stays a thin line; hover it to see the music	बंद आइलैंड पतली लाइन ही रहता है; संगीत देखने के लिए पॉइंटर ले जाएँ
-Song title on the closed island	बंद आइलैंड पर गाने का नाम
-Wider while music plays, with the title and artist beside the cover	संगीत चलते समय चौड़ा, कवर के पास गाने का नाम और कलाकार के साथ
-Windows go under the dock	विंडो डॉक के नीचे तक जाएँ
-With Auto-hide off: maximised windows fill the screen	स्वतः छिपाएँ बंद होने पर: अधिकतम विंडो पूरी स्क्रीन भरती हैं
-Line on Show desktop	डेस्कटॉप दिखाएँ पर लाइन
-Without it, the strip lights up only under the pointer	इसके बिना पट्टी सिर्फ़ पॉइंटर के नीचे चमकती है
-Volume with the wheel	व्हील से वॉल्यूम
-Scroll over the dock to turn the volume	वॉल्यूम बदलने के लिए डॉक पर स्क्रॉल करें
-End task	कार्य समाप्त करें
-Keyboard language	कीबोर्ड भाषा
-Shown when you have more than one; a click switches	एक से ज़्यादा कीबोर्ड भाषाएँ होने पर दिखता है। भाषा बदलने के लिए क्लिक करें
-Start button	स्टार्ट बटन
-The Windows logo in your accent colour, or in Windows' blue	Windows लोगो आपके एक्सेंट रंग में या Windows के नीले रंग में
-Windows blue	Windows नीला
-Keep room for the island	आइलैंड के लिए जगह छोड़ें
-Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
-Length	लंबाई
-Fitted to its apps, or along the whole edge like Windows' taskbar	ऐप्स जितना, या Windows टास्कबार की तरह पूरे किनारे पर
-Fit	फ़िट
-Full width	पूरी चौड़ाई
-Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
-Network on the dock	डॉक पर नेटवर्क
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल कनेक्शन की गति देखने के लिए क्लिक करें
-Network speed always shown	नेटवर्क स्पीड हमेशा दिखाएँ
-Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
-Sound on the dock	डॉक पर ध्वनि
-Its level; a click opens the volume, the wheel over it turns it	आवाज़ का स्तर दिखाता है; क्लिक से वॉल्यूम खुलता है, ऊपर व्हील घुमाने से बदलता है
-Quick settings	त्वरित सेटिंग्स
-Wired	केबल
-Not connected	कनेक्ट नहीं है
-Mono	मोनो
-Quick settings button	त्वरित सेटिंग्स बटन
-Never	कभी नहीं
-Add a reminder, e.g. Meeting 15:30	रिमाइंडर जोड़ें, जैसे मीटिंग 15:30
-Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
-Desktop PCs only	सिर्फ़ डेस्कटॉप PC
-Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
-Pop up when Windows' banners are off	Windows के बैनर बंद होने पर भी सूचनाएँ दिखाएँ
-Turn off an app's banners in Windows to see it only here	सूचनाएँ सिर्फ़ आइलैंड पर देखने के लिए Windows में उस ऐप के बैनर बंद करें
-Support PixelPerch	PixelPerch का समर्थन करें
-Start on the dock	डॉक पर Start
-Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
-Disconnected	डिस्कनेक्ट हुआ
-When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
-Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
-(no subject)	(कोई विषय नहीं)
-Checking Gmail…	Gmail जांचा जा रहा है…
-Couldn't reach Gmail.	Gmail से संपर्क नहीं हो सका।
-Inbox is empty	इनबॉक्स खाली है
-Install gws to see your mail.	अपना मेल देखने के लिए gws इंस्टॉल करें।
-Invite	निमंत्रण
-Mail	मेल
-Maybe	शायद
-No	नहीं
-Run gws auth login to sign in.	साइन इन करने के लिए gws auth login चलाएं।
-Yes	हाँ
-{} unread	{} अपठित
-Lofi	लोफ़ी
-Mood	मूड
-Focus	फ़ोकस
-Chill	आराम
-Sleepy	नींद
-Ambience	माहौल
-Vinyl crackle	विनाइल की सरसराहट
-Press play to start	शुरू करने के लिए प्ले दबाएँ
-Audio device lost. Press play to retry.	ऑडियो डिवाइस बंद हो गया। फिर से चलाने के लिए प्ले दबाएँ।
-1 session	1 सत्र
-5h limit	5 घंटे की सीमा
-7d limit	7 दिन की सीमा
-Claude	Claude
-Claude Code	Claude Code
-Claude Code already has a status line set.	Claude Code में पहले से एक स्टेटस लाइन सेट है।
-Claude Code's settings.json couldn't be read.	Claude Code की settings.json पढ़ी नहीं जा सकी।
-Claude waiting	Claude प्रतीक्षा में
-Connect Claude Code	Claude Code जोड़ें
-Connect again to update PixelPerch's path in Claude Code.	Claude Code में PixelPerch का पथ अपडेट करने के लिए फिर से जोड़ें।
-Couldn't update Claude Code's settings.	Claude Code की सेटिंग्स अपडेट नहीं हो सकीं।
-Done	पूर्ण
-No active sessions	कोई सक्रिय सत्र नहीं
-PixelPerch moved	PixelPerch का स्थान बदल गया
-See live sessions, alerts and usage from Claude Code hooks.	Claude Code हुक्स से लाइव सत्र, अलर्ट और उपयोग देखें।
-Start a session in Claude Code to see it here.	यहाँ देखने के लिए Claude Code में एक सत्र शुरू करें।
-Waiting for you	आपकी प्रतीक्षा में
-When a Claude Code session needs your input	जब Claude Code सत्र को आपके इनपुट की आवश्यकता हो
-Working	कार्यरत
-{} sessions	{} सत्र
-{} waiting	{} प्रतीक्षा में
-{}% · resets in {}	{}% · {} में रीसेट
-Connect a microphone to start transcribing.	ट्रांसक्रिप्शन शुरू करने के लिए माइक्रोफ़ोन कनेक्ट करें।
-Could not save the transcript file.	ट्रांसक्रिप्ट फ़ाइल सहेजी नहीं जा सकी।
-GEMINI_API_KEY is not set	GEMINI_API_KEY सेट नहीं है
-Gemini rejected the API key.	Gemini ने API कुंजी अस्वीकार कर दी।
-Gemini transcription request failed.	Gemini ट्रांसक्रिप्शन अनुरोध विफल रहा।
-Gemini transcription timed out.	Gemini ट्रांसक्रिप्शन का समय समाप्त हो गया।
-Listen	सुनें
-Listening	सुन रहा है
-Listening is off	सुनना बंद है
-Mic blocked	माइक अवरुद्ध
-Microphone access is blocked in Windows Privacy settings.	Windows गोपनीयता सेटिंग्स में माइक्रोफ़ोन एक्सेस अवरुद्ध है।
-Microphone blocked	माइक्रोफ़ोन अवरुद्ध
-No API key	कोई API कुंजी नहीं
-No microphone	कोई माइक्रोफ़ोन नहीं
-No microphone found	कोई माइक्रोफ़ोन नहीं मिला
-No transcript lines yet today	आज अभी तक कोई ट्रांसक्रिप्ट पंक्ति नहीं
-Open transcripts folder	ट्रांसक्रिप्ट फ़ोल्डर खोलें
-Pause	रोकें
-Pause until 8:00 tomorrow	कल सुबह 8:00 तक रोकें
-Paused until 8:00	8:00 तक रुका हुआ
-Pinned device unplugged; using system default.	पिन किया गया डिवाइस हटा हुआ है; सिस्टम डिफ़ॉल्ट उपयोग हो रहा है।
-Resume	फिर से शुरू करें
-Set GEMINI_API_KEY in your environment to transcribe.	ट्रांसक्राइब करने के लिए अपने एनवायरनमेंट में GEMINI_API_KEY सेट करें।
-Set the GEMINI_API_KEY environment variable to start transcribing.	ट्रांसक्रिप्शन शुरू करने के लिए GEMINI_API_KEY एनवायरनमेंट वेरिएबल सेट करें।
-Speaker	स्पीकर
-Speech heard	आवाज़ सुनी गई
-Speech will appear here as it is transcribed.	आवाज़ ट्रांसक्राइब होते ही यहाँ दिखाई देगी।
-Switch it on to transcribe your mic and speakers.	अपना माइक और स्पीकर ट्रांसक्राइब करने के लिए इसे चालू करें।
-System default	सिस्टम डिफ़ॉल्ट
-Today's transcript	आज का ट्रांसक्रिप्ट
-Transcribes mic and speakers via Gemini once switched on.	चालू होने पर Gemini के ज़रिए माइक और स्पीकर को ट्रांसक्राइब करता है।
-Transcript	ट्रांसक्रिप्ट

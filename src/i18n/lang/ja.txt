@@ -5,22 +5,31 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate PixelPerch, Windows, or names of other products.
+(no subject)	(件名なし)
 1 event	1 件の予定
+1 session	1 件のセッション
+5h limit	5 時間上限
+7d limit	7 日間上限
 A note before events	予定の前に通知
 A thin strip at the end of the dock	ドックの端にある細いバー
+About	このアプリについて
 Accent colour	アクセントカラー
+Add a reminder, e.g. Meeting 15:30	リマインダーを追加 (例: 会議 15:30)
 Add a time, like 6pm or tomorrow	6pm や tomorrow のように時刻を追加してください
 All apps	すべてのアプリ
 All day	終日
 Allow it in Windows Settings › Privacy & security › Notifications	Windows の設定 › プライバシーとセキュリティ › 通知 で許可してください
 Always	常に
+Ambience	環境音
 Animation speed	アニメーションの速度
 Appearance	外観
 Apps on each screen	各画面のアプリ
+Audio device lost. Press play to retry.	オーディオデバイスが失われました。再生を押して再試行してください。
 Auto-hide	自動的に隠す
 Behaviour	動作
 Black	ブラック
 Bluetooth devices	Bluetooth デバイス
+Bluetooth devices disconnecting	Bluetooth デバイスの切断
 Bottom	下
 Brightness	明るさ
 Busy	予定あり
@@ -29,8 +38,14 @@ Calm	ゆったり
 Can't be read	読み取れません
 Caps Lock	Caps Lock
 Change	変更
-Check for updates	更新の確認
+Checking Gmail…	Gmail を確認中…
 Checking the link…	リンクを確認中…
+Chill	チル
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code には既にステータスラインが設定されています。
+Claude Code's settings.json couldn't be read.	Claude Code の settings.json を読み込めませんでした。
+Claude waiting	Claude の入力待ち
 Clear	クリア
 Clear all	すべてクリア
 Clear all?	すべてクリア？
@@ -46,27 +61,41 @@ Closed corners	閉じたときの角
 Closed height	閉じたときの高さ
 Closed width	閉じたときの幅
 Colours of the island	アイランドの色
+Connect Claude Code	Claude Code に接続
+Connect a microphone to start transcribing.	文字起こしを始めるにはマイクを接続してください。
+Connect again to update PixelPerch's path in Claude Code.	Claude Code 内の PixelPerch のパスを更新するには再接続してください。
 Connected	接続済み
 Copy	コピー
 Copy the ICS link, then press Paste link.	ICS リンクをコピーして、[リンクを貼り付け] を押します。
 Copy the link, then press Paste link.	リンクをコピーして、[リンクを貼り付け] を押します。
 Copy “Secret address in iCal format”, then press Paste link.	「iCal 形式の非公開 URL」をコピーして、[リンクを貼り付け] を押します。
+Could not save the transcript file.	文字起こしファイルを保存できませんでした。
+Couldn't reach Gmail.	Gmail に接続できませんでした。
+Couldn't update Claude Code's settings.	Claude Code の設定を更新できませんでした。
 Counts an app's new notifications on its icon	アプリのアイコンに新しい通知の数を表示
 Data & about	データと情報
 Data folder	データ フォルダー
 Delete it?	削除しますか？
 Delete settings and history too	設定と履歴も削除する
+Desktop PCs only	デスクトップ PC のみ
 Disconnect	切断
+Disconnected	切断されました
+Done	完了
+Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
 Drag all	すべてドラッグ
 Drop files here	ここにファイルをドロップ
 Dynamic Island and dock	Dynamic Island とドック
 Empty pill	空のピル
+End task	タスクの終了
 Events from the calendars you use	使っているカレンダーの予定
 Every screen	すべての画面
 File shelf	ファイル シェルフ
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
+Fit	合わせる
+Fitted to its apps, or along the whole edge like Windows' taskbar	アプリに合わせるか、Windows のタスクバーのように端全体に広げます
 Floating	フローティング
 Floating shape only	フローティングのみ
+Focus	集中
 Folder	フォルダー
 Folder with 1 item	フォルダー（1 個の項目）
 Folder with 10,000 items or more	フォルダー（10,000 個以上の項目）
@@ -75,11 +104,16 @@ Follow mouse	マウスに追従
 Forest	フォレスト
 Found 1 event in {} ✓	{} で 1 件の予定が見つかりました ✓
 Found {} events in {} ✓	{1} で {0} 件の予定が見つかりました ✓
+Full over maximised windows	最大化ウィンドウ上で全幅
+Full width	全幅
+GEMINI_API_KEY is not set	GEMINI_API_KEY が未設定です
 Games and videos get the whole screen	ゲームや動画は画面全体に表示
 Gap from edge	端からの間隔
 Gap from top	上端からの間隔
+Gemini rejected the API key.	Gemini が API キーを拒否しました。
+Gemini transcription request failed.	Gemini の文字起こしリクエストに失敗しました。
+Gemini transcription timed out.	Gemini の文字起こしがタイムアウトしました。
 General	全般
-GitHub couldn't be asked	GitHub に問い合わせできませんでした
 Glass	ガラス
 Google Calendar, Outlook or Todoist, by their secret link	Google カレンダー、Outlook、Todoist を非公開リンクで追加
 Graphite	グラファイト
@@ -102,45 +136,71 @@ Icon zoom	アイコンの拡大
 Icons grow under the pointer	ポインターの下のアイコンが大きくなります
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	エクスプローラーとデスクトップで。矢印キーで次へ、Space または Esc で閉じる
 In {} days	{} 日後
+Inbox is empty	受信トレイは空です
 Install	インストール
-Install and restart	インストールして再起動
-Install update	更新をインストール
+Install gws to see your mail.	メールを見るには gws をインストールしてください。
 Installing. Windows asks for your permission for notifications…	インストール中です。Windows から通知の許可を求められます…
 Installing…	インストール中…
+Invite	招待
 Island	アイランド
 It couldn't be put in that folder: {}	そのフォルダーに配置できませんでした：{}
 It couldn't be started: {}	起動できませんでした：{}
 It is in {}	場所：{}
 It starts with Windows, for this account only.	このアカウントでのみ、Windows と一緒に起動します。
+Its level; a click opens the volume, the wheel over it turns it	音量を表示。クリックで音量を開き、上でホイールを回すと変わります
 Its settings and history are gone too.	設定と履歴も削除されました。
 Its settings are kept for the next time.	設定は次回のために残してあります。
 Keep on the shelf	シェルフに置く
 Keep pill	ピルのまま
+Keep room for the island	アイランド用のスペースを確保
+Keyboard language	キーボードの言語
 Language	言語
 Left	左
+Length	長さ
 Light	ライト
-Look for updates	更新を自動確認
-Looking…	検索中…
+Line on Show desktop	デスクトップの表示の線
+Listen	文字起こし
+Listening	聞き取り中
+Listening is off	聞き取りはオフです
+Lofi	Lofi
+Mail	メール
 Main screen	メイン画面
+Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
+Maybe	未定
+Mic blocked	マイクがブロック中
 Microphone	マイク
+Microphone access is blocked in Windows Privacy settings.	Windows のプライバシー設定でマイクへのアクセスがブロックされています。
+Microphone blocked	マイクがブロックされています
 Microphone in use	マイク使用中
 Microphone is muted	マイクはミュート中
 Microphone mute	マイクのミュート
 Microphone on the dock	ドックのマイク
 Mirror Windows notifications in the island	Windows の通知をアイランドにも表示
+Mono	モノクロ
+Mood	ムード
 More apps	その他のアプリ
 Move	移動
 Music	音楽
 Muted	ミュート
 Muted apps	ミュートしたアプリ
 Needs a password: opening Windows' Wi-Fi list	パスワードが必要です：Windows の Wi-Fi 一覧を開きます
+Network on the dock	ドックにネットワーク
+Network speed always shown	ネットワーク速度を常に表示
+Never	表示しない
 New note	新しいメモ
 New notifications drop down from the island	新しい通知がアイランドから表示されます
 New notifications from your apps show up here	アプリからの新しい通知がここに表示されます
 Next: {}	次：{}
+No	いいえ
+No API key	API キーなし
+No active sessions	アクティブなセッションはありません
+No microphone	マイクなし
+No microphone found	マイクが見つかりません
 No more fit	いっぱいです
+No transcript lines yet today	今日の文字起こしはまだありません
 None. Use the bell-off button on a notification to mute its app.	ありません。通知のベル オフ ボタンで、そのアプリをミュートできます。
 Normal	標準
+Not connected	接続されていません
 Not read yet	まだ読み込まれていません
 Not set up	未設定
 Not supported on this Windows build	この Windows ビルドではサポートされていません
@@ -159,8 +219,8 @@ Notifications: set up	通知：設定済み
 Ocean	オーシャン
 Of the words in the island, the dock and Settings	アイランド、ドック、設定の表示言語
 Off	オフ
+Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
 On	オン
-On GitHub, every 10 minutes; they are installed when you say so	GitHub で 10 分ごとに確認。インストールは指示したときだけ
 On the island, 10 minutes before each one starts	各予定の 10 分前にアイランドに表示
 On the left, under “Settings for my calendars”, pick a calendar.	左側の「マイカレンダーの設定」でカレンダーを選びます。
 One moment	お待ちください
@@ -176,15 +236,20 @@ Open config file	構成ファイルを開く
 Open corners	開いたときの角
 Open data folder	データ フォルダーを開く
 Open height	開いたときの高さ
+Open transcripts folder	文字起こしフォルダを開く
 Open width	開いたときの幅
 Open {}	{} を開く
 Opens Windows' search	Windows の検索を開きます
 Over maximised windows	ウィンドウ最大化時
 Paste link	リンクを貼り付け
+Pause	一時停止
 Pause notch	ノッチを一時停止
+Pause until 8:00 tomorrow	明日の 8:00 まで一時停止
 Paused	一時停止中
+Paused until 8:00	8:00 まで一時停止中
 Permission wasn't given	許可されませんでした
 Pin to taskbar	タスクバーにピン留めする
+Pinned device unplugged; using system default.	固定デバイスが未接続のためシステム既定を使用中。
 PixelPerch Settings	PixelPerch の設定
 PixelPerch Setup	PixelPerch セットアップ
 PixelPerch is removed	PixelPerch を削除しました
@@ -192,14 +257,19 @@ PixelPerch is running	PixelPerch は実行中です
 PixelPerch is still in use: {}	PixelPerch はまだ使用中です：{}
 PixelPerch is still running and couldn't be closed: {}	PixelPerch はまだ実行中で、閉じられませんでした：{}
 PixelPerch isn't in that folder any more	PixelPerch はそのフォルダーにありません
+PixelPerch moved	PixelPerch が移動されました
 PixelPerch needs Windows 11.	PixelPerch には Windows 11 が必要です。
 PixelPerch's own dock	PixelPerch 独自のドック
+Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
 Popup time	ポップアップの表示時間
 Popups	ポップアップ
+Press play to start	再生を押して開始
 Preview files with Space	Space でファイルをプレビュー
 Project page	プロジェクト ページ
 Push the pointer against the edge to bring the dock back	ポインターを端に押し当てるとドックが戻ります
 Quick	速い
+Quick settings	クイック設定
+Quick settings button	クイック設定ボタン
 Quit	終了
 Rain	雨
 Reminder	リマインダー
@@ -209,8 +279,10 @@ Remove PixelPerch from this PC?	この PC から PixelPerch を削除します�
 Removing. Windows may ask for your permission…	削除しています。Windows から許可を求められる場合があります…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	画面上部のアイランドにポインターを置くと開きます。Windows と一緒に起動します。これを含むすべての項目は設定にあります。
 Restart	再起動
+Resume	再開
 Right	右
 Rose	ローズ
+Run gws auth login to sign in.	サインインするには gws auth login を実行してください。
 Same as Windows	Windows と同じ
 Saved just now	たった今保存しました
 Saved {} ago	{}前に保存しました
@@ -218,8 +290,12 @@ Say Yes when Windows asks	Windows から確認されたら [はい] を選んで
 Scales the island, dock and Settings together	アイランド、ドック、設定をまとめて拡大・縮小します
 Screen	画面
 Screens	複数の画面
+Scroll over the dock to turn the volume	ドックの上でスクロールして音量を変えます
 Search	検索
 Search on the dock	ドックの検索
+See live sessions, alerts and usage from Claude Code hooks.	Claude Code のフックからセッション状況、通知、使用量を表示します。
+Set GEMINI_API_KEY in your environment to transcribe.	文字起こしには環境変数 GEMINI_API_KEY を設定してください。
+Set the GEMINI_API_KEY environment variable to start transcribing.	文字起こしを開始するには環境変数 GEMINI_API_KEY を設定してください。
 Set up	設定する
 Setting up	設定中
 Settings	設定
@@ -233,19 +309,32 @@ Show hidden icons	隠れているインジケーターを表示
 Show notch	ノッチを表示
 Show notifications	通知を表示
 Show tray icon	トレイアイコンを表示
+Shown when you have more than one; a click switches	キーボードの言語が複数あるときに表示し、クリックで言語を切り替えます
 Shows when it's muted or in use; a click opens its settings	マイクのミュート中や使用中に表示し、クリックでマイクの設定を開きます
 Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
 Side	位置
 Size	サイズ
+Sleepy	おやすみ
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
+Song title on the closed island	閉じたアイランドに曲名を表示
 Sound	サウンド
+Sound on the dock	ドックのサウンド
 Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
+Speaker	スピーカー
 Speakers	スピーカー
+Speech heard	音声を検出
+Speech will appear here as it is transcribed.	文字起こしされた音声がここに表示されます。
 Start	スタート
+Start a session in Claude Code to see it here.	Claude Code でセッションを開始するとここに表示されます。
+Start button	スタート ボタン
+Start on the dock	ドックにスタート
 Start with Windows	Windows と一緒に起動
-Startup, updates and where the island shows	起動、更新、アイランドの表示場所
+Startup and where the island shows	起動とアイランドの表示場所
 Sunset	サンセット
+Support PixelPerch	PixelPerch を支援
+Switch it on to transcribe your mic and speakers.	オンにするとマイクとスピーカーを文字起こしします。
+System default	システム既定
 Tabs	タブ
 Task Manager	タスク マネージャー
 Taskbar	タスクバー
@@ -255,32 +344,34 @@ That didn't work	うまくいきませんでした
 That isn't a calendar link: copy the link first, then press Paste link.	カレンダーのリンクではありません。先にリンクをコピーしてから [リンクを貼り付け] を押してください。
 That link gives a web page, not a calendar: copy the secret (iCal) address.	そのリンクはカレンダーではなく Web ページです。非公開（iCal）アドレスをコピーしてください。
 That time is over	その時刻は過ぎています
+The Windows logo in your accent colour, or in Windows' blue	Windows ロゴをアクセントカラーまたは Windows の青で表示
+The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
 The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
 The link didn't answer: check the internet connection, or copy it again.	リンクから応答がありません。インターネット接続を確認するか、もう一度コピーしてください。
 The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
 The shelf is full	シェルフがいっぱいです
-The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
-The update is being fetched again	更新を再取得しています
 The window couldn't be opened.	ウィンドウを開けませんでした。
 Theme	テーマ
 Theme, shape and size of the island	アイランドのテーマ、形状、サイズ
 Then go to another folder or app and drag them out again	その後、別のフォルダーやアプリにドラッグして取り出します
-There is no update	更新はありません
 These never pop up	これらのアプリの通知はアイランドにポップアップしません
 Thin line	細い線
 Thin line thickness	細い線の太さ
+Thin line while music plays	音楽再生中も細い線
 This file can't be read: {}	このファイルを読み取れません：{}
 This file isn't whole ({} names)	このファイルは不完全です（名前 {} 個）
-This is PixelPerch {}	PixelPerch {} です
-This is the newest	最新バージョンです
 Time's up	時間です
 To drag out again anywhere	どこにでもドラッグして取り出せます
 Today	今日
+Today's transcript	今日の文字起こし
 Tomorrow	明日
 Top	上
+Transcribes mic and speakers via Gemini once switched on.	オンにすると Gemini でマイクとスピーカーを文字起こしします。
+Transcript	文字起こし
 Try again	再試行
 Turn auto-hide off	自動的に隠すをオフ
 Turn auto-hide on	自動的に隠すをオン
+Turn off an app's banners in Windows to see it only here	通知をアイランドだけに表示するには、Windows でそのアプリの通知バナーをオフにします
 Turn on location for desktop apps to see networks	ネットワークを表示するには、デスクトップ アプリの位置情報をオンにしてください
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	「予定表を公開する」で予定表と「すべての詳細を閲覧可能」を選び、[公開] を押します。
 Unpin from taskbar	タスクバーからピン留めを外す
@@ -288,38 +379,49 @@ Unread badges	未読バッジ
 Until {}	{} まで
 Untitled window	無題のウィンドウ
 Up to 8 calendars can be followed.	フォローできるカレンダーは最大 8 個です。
-Update	更新
-Update ready	更新の準備ができました
-Updated	更新しました
-Updates	更新
-Updates come from the Microsoft Store	更新は Microsoft Store から配信されます
 Use PixelPerch's taskbar	PixelPerch のタスクバーを使う
 Version {}	バージョン {}
+Vinyl crackle	レコードノイズ
 Violet	バイオレット
 Volume	音量
+Volume with the wheel	ホイールで音量調節
+Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
+Waiting for you	入力待ち
 Wallpaper	壁紙
 What drops down from the island	アイランドから表示するもの
 What the closed island shows	閉じたアイランドに表示するもの
+When a Claude Code session needs your input	Claude Code のセッションが入力を待っているとき
+When a network connects or disconnects	ネットワークの接続時と切断時
 When nothing is playing	何も再生していないとき
 Where PixelPerch goes	PixelPerch のインストール先
 Where things are kept, and the version	データの保存場所とバージョン
 Which monitor shows the island	アイランドを表示するモニター
 Which tabs the open island has	開いたアイランドのタブ
 Wi-Fi	Wi-Fi
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi または有線の接続を表示し、クリックで通信速度を表示します
+Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
 Windows asks for your permission once	Windows から一度だけ許可を求められます
 Windows asks once; PixelPerch then restarts	Windows で一度確認された後、PixelPerch が再起動します
 Windows behind don't show through; music colours still do	背後のウィンドウは透けません。音楽の色は表示されます
+Windows blue	Windows の青
 Windows couldn't join {}	Windows は {} に接続できませんでした
 Windows couldn't list Wi-Fi networks	Windows で Wi-Fi ネットワークを一覧表示できませんでした
 Windows didn't take the certificate	Windows に証明書が受け入れられませんでした
+Windows go under the dock	ウィンドウをドックの下まで広げる
 Windows notifications in the island	アイランドに Windows の通知
 Windows refused the change	Windows に変更を拒否されました
 Windows refused the change ({})	Windows に変更を拒否されました（{}）
 Windows' folder wasn't found	Windows フォルダーが見つかりません
+Wired	有線
+With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
 With Auto-hide on	自動的に隠すがオンのとき
 With more than one screen	複数の画面があるとき
+Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
+Without it, the strip lights up only under the pointer	オフにすると、ポインターを合わせたときだけ光ります
+Working	作業中
 Write something down…	何か書き留めましょう…
 W{}	第 {} 週
+Yes	はい
 Yesterday	昨日
 You're all caught up	すべて確認済みです
 Your calendars	カレンダー
@@ -327,138 +429,17 @@ Your {} minute timer	{} 分のタイマー
 not on this PC yet	この PC にはまだありません
 now	今
 permission wasn't given	許可されませんでした
-there is no app to update	更新するアプリがありません
 {} bytes	{} バイト
 {} days ago	{} 日前
 {} events	{} 件の予定
 {} is out of range	{} は範囲外です
-{} is ready	{} の準備ができました
 {} more, scroll here	あと {} 件、ここでスクロール
 {} on the shelf	シェルフに {} 件
+{} sessions	{} 件のセッション
+{} unread	{} 件未読
+{} waiting	{} 件待機中
 {} — {} windows	{} — {} 個のウィンドウ
-{}: open the island and click Update	{}：アイランドを開いて [更新] をクリック
+{}% · resets in {}	{}% · {} 後にリセット
 {}d	{}日
 {}h	{}時間
 {}m	{}分
-Thin line while music plays	音楽再生中も細い線
-The closed island stays a thin line; hover it to see the music	閉じたアイランドは細い線のままです。ポインターを合わせると音楽が表示されます
-Song title on the closed island	閉じたアイランドに曲名を表示
-Wider while music plays, with the title and artist beside the cover	音楽の再生中は幅を広げ、ジャケットの横に曲名とアーティストを表示
-Windows go under the dock	ウィンドウをドックの下まで広げる
-With Auto-hide off: maximised windows fill the screen	自動的に隠すがオフのとき: 最大化したウィンドウが画面全体に広がります
-Line on Show desktop	デスクトップの表示の線
-Without it, the strip lights up only under the pointer	オフにすると、ポインターを合わせたときだけ光ります
-Volume with the wheel	ホイールで音量調節
-Scroll over the dock to turn the volume	ドックの上でスクロールして音量を変えます
-End task	タスクの終了
-Keyboard language	キーボードの言語
-Shown when you have more than one; a click switches	キーボードの言語が複数あるときに表示し、クリックで言語を切り替えます
-Start button	スタート ボタン
-The Windows logo in your accent colour, or in Windows' blue	Windows ロゴをアクセントカラーまたは Windows の青で表示
-Windows blue	Windows の青
-Keep room for the island	アイランド用のスペースを確保
-Maximised and snapped windows stop below it	最大化やスナップしたウィンドウはその下に収まります
-Length	長さ
-Fitted to its apps, or along the whole edge like Windows' taskbar	アプリに合わせるか、Windows のタスクバーのように端全体に広げます
-Fit	合わせる
-Full width	全幅
-Full over maximised windows	最大化ウィンドウ上で全幅
-Network on the dock	ドックにネットワーク
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi または有線の接続を表示し、クリックで通信速度を表示します
-Network speed always shown	ネットワーク速度を常に表示
-Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
-Sound on the dock	ドックのサウンド
-Its level; a click opens the volume, the wheel over it turns it	音量を表示。クリックで音量を開き、上でホイールを回すと変わります
-Quick settings	クイック設定
-Wired	有線
-Not connected	接続されていません
-Mono	モノクロ
-Quick settings button	クイック設定ボタン
-Never	表示しない
-Add a reminder, e.g. Meeting 15:30	リマインダーを追加 (例: 会議 15:30)
-Volume, Wi-Fi and more in one click	音量、Wi-Fi などをワンクリックで
-Desktop PCs only	デスクトップ PC のみ
-Without it, right-click the island for Settings and Quit	オフのときは、アイランドを右クリックして設定と終了
-Pop up when Windows' banners are off	Windows の通知バナーがオフでもポップアップを表示
-Turn off an app's banners in Windows to see it only here	通知をアイランドだけに表示するには、Windows でそのアプリの通知バナーをオフにします
-Support PixelPerch	PixelPerch を支援
-Start on the dock	ドックにスタート
-Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
-Disconnected	切断されました
-When a network connects or disconnects	ネットワークの接続時と切断時
-Bluetooth devices disconnecting	Bluetooth デバイスの切断
-(no subject)	(件名なし)
-Checking Gmail…	Gmail を確認中…
-Couldn't reach Gmail.	Gmail に接続できませんでした。
-Inbox is empty	受信トレイは空です
-Install gws to see your mail.	メールを見るには gws をインストールしてください。
-Invite	招待
-Mail	メール
-Maybe	未定
-No	いいえ
-Run gws auth login to sign in.	サインインするには gws auth login を実行してください。
-Yes	はい
-{} unread	{} 件未読
-Lofi	Lofi
-Mood	ムード
-Focus	集中
-Chill	チル
-Sleepy	おやすみ
-Ambience	環境音
-Vinyl crackle	レコードノイズ
-Press play to start	再生を押して開始
-Audio device lost. Press play to retry.	オーディオデバイスが失われました。再生を押して再試行してください。
-1 session	1 件のセッション
-5h limit	5 時間上限
-7d limit	7 日間上限
-Claude	Claude
-Claude Code	Claude Code
-Claude Code already has a status line set.	Claude Code には既にステータスラインが設定されています。
-Claude Code's settings.json couldn't be read.	Claude Code の settings.json を読み込めませんでした。
-Claude waiting	Claude の入力待ち
-Connect Claude Code	Claude Code に接続
-Connect again to update PixelPerch's path in Claude Code.	Claude Code 内の PixelPerch のパスを更新するには再接続してください。
-Couldn't update Claude Code's settings.	Claude Code の設定を更新できませんでした。
-Done	完了
-No active sessions	アクティブなセッションはありません
-PixelPerch moved	PixelPerch が移動されました
-See live sessions, alerts and usage from Claude Code hooks.	Claude Code のフックからセッション状況、通知、使用量を表示します。
-Start a session in Claude Code to see it here.	Claude Code でセッションを開始するとここに表示されます。
-Waiting for you	入力待ち
-When a Claude Code session needs your input	Claude Code のセッションが入力を待っているとき
-Working	作業中
-{} sessions	{} 件のセッション
-{} waiting	{} 件待機中
-{}% · resets in {}	{}% · {} 後にリセット
-Connect a microphone to start transcribing.	文字起こしを始めるにはマイクを接続してください。
-Could not save the transcript file.	文字起こしファイルを保存できませんでした。
-GEMINI_API_KEY is not set	GEMINI_API_KEY が未設定です
-Gemini rejected the API key.	Gemini が API キーを拒否しました。
-Gemini transcription request failed.	Gemini の文字起こしリクエストに失敗しました。
-Gemini transcription timed out.	Gemini の文字起こしがタイムアウトしました。
-Listen	文字起こし
-Listening	聞き取り中
-Listening is off	聞き取りはオフです
-Mic blocked	マイクがブロック中
-Microphone access is blocked in Windows Privacy settings.	Windows のプライバシー設定でマイクへのアクセスがブロックされています。
-Microphone blocked	マイクがブロックされています
-No API key	API キーなし
-No microphone	マイクなし
-No microphone found	マイクが見つかりません
-No transcript lines yet today	今日の文字起こしはまだありません
-Open transcripts folder	文字起こしフォルダを開く
-Pause	一時停止
-Pause until 8:00 tomorrow	明日の 8:00 まで一時停止
-Paused until 8:00	8:00 まで一時停止中
-Pinned device unplugged; using system default.	固定デバイスが未接続のためシステム既定を使用中。
-Resume	再開
-Set GEMINI_API_KEY in your environment to transcribe.	文字起こしには環境変数 GEMINI_API_KEY を設定してください。
-Set the GEMINI_API_KEY environment variable to start transcribing.	文字起こしを開始するには環境変数 GEMINI_API_KEY を設定してください。
-Speaker	スピーカー
-Speech heard	音声を検出
-Speech will appear here as it is transcribed.	文字起こしされた音声がここに表示されます。
-Switch it on to transcribe your mic and speakers.	オンにするとマイクとスピーカーを文字起こしします。
-System default	システム既定
-Today's transcript	今日の文字起こし
-Transcribes mic and speakers via Gemini once switched on.	オンにすると Gemini でマイクとスピーカーを文字起こしします。
-Transcript	文字起こし

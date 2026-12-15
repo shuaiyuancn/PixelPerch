@@ -5,9 +5,14 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate PixelPerch, Windows, or names of other products.
+(no subject)	(Konu yok)
 1 event	1 etkinlik
+1 session	1 oturum
+5h limit	5 sa limit
+7d limit	7 gün limit
 A note before events	Etkinliklerden önce hatırlatma
 A thin strip at the end of the dock	Dock'un sonunda ince bir şerit
+About	Hakkında
 Accent colour	Vurgu rengi
 Add a reminder, e.g. Meeting 15:30	Anımsatıcı ekleyin, ör. Toplantı 15:30
 Add a time, like 6pm or tomorrow	Saat ekleyin, ör. 18:00 veya “tomorrow”
@@ -15,13 +20,16 @@ All apps	Tüm uygulamalar
 All day	Tüm gün
 Allow it in Windows Settings › Privacy & security › Notifications	Windows Ayarları › Gizlilik ve güvenlik › Bildirimler bölümünden izin verin
 Always	Her zaman
+Ambience	Ortam
 Animation speed	Animasyon hızı
 Appearance	Görünüm
 Apps on each screen	Her ekrandaki uygulamalar
+Audio device lost. Press play to retry.	Ses aygıtı kayboldu. Yeniden denemek için oynat düğmesine basın.
 Auto-hide	Otomatik gizle
 Behaviour	Davranış
 Black	Siyah
 Bluetooth devices	Bluetooth cihazları
+Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
 Bottom	Alt
 Brightness	Parlaklık
 Busy	Meşgul
@@ -30,8 +38,14 @@ Calm	Sakin
 Can't be read	Okunamıyor
 Caps Lock	Caps Lock
 Change	Değiştir
-Check for updates	Güncellemeleri denetle
+Checking Gmail…	Gmail kontrol ediliyor…
 Checking the link…	Bağlantı denetleniyor…
+Chill	Rahat
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code için zaten bir durum satırı ayarlı.
+Claude Code's settings.json couldn't be read.	Claude Code settings.json dosyası okunamadı.
+Claude waiting	Claude bekliyor
 Clear	Temizle
 Clear all	Tümünü temizle
 Clear all?	Tümü temizlensin mi?
@@ -47,11 +61,17 @@ Closed corners	Köşeler (kapalı)
 Closed height	Yükseklik (kapalı)
 Closed width	Genişlik (kapalı)
 Colours of the island	Adanın renkleri
+Connect Claude Code	Claude Code'u bağla
+Connect a microphone to start transcribing.	Yazıya dökmeye başlamak için bir mikrofon bağlayın.
+Connect again to update PixelPerch's path in Claude Code.	Claude Code'daki PixelPerch yolunu güncellemek için yeniden bağlayın.
 Connected	Bağlı
 Copy	Kopyala
 Copy the ICS link, then press Paste link.	ICS bağlantısını kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Copy the link, then press Paste link.	Bağlantıyı kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
 Copy “Secret address in iCal format”, then press Paste link.	“iCal biçimindeki gizli adres”i kopyalayıp “Bağlantıyı yapıştır” düğmesine basın.
+Could not save the transcript file.	Döküm dosyası kaydedilemedi.
+Couldn't reach Gmail.	Gmail'e ulaşılamadı.
+Couldn't update Claude Code's settings.	Claude Code ayarları güncellenemedi.
 Counts an app's new notifications on its icon	Bir uygulamanın yeni bildirimlerini simgesinde sayar
 Data & about	Veriler ve hakkında
 Data folder	Veri klasörü
@@ -59,6 +79,9 @@ Delete it?	Silinsin mi?
 Delete settings and history too	Ayarları ve geçmişi de sil
 Desktop PCs only	Yalnızca masaüstü bilgisayarlar
 Disconnect	Bağlantıyı kes
+Disconnected	Bağlantı kesildi
+Done	Bitti
+Down and up beside the icon, every second	İndirme ve yükleme hızları simgenin yanında her saniye güncellenir
 Drag all	Tümünü sürükle
 Drop files here	Dosyaları buraya bırakın
 Dynamic Island and dock	Dynamic Island ve dock
@@ -72,6 +95,7 @@ Fit	Sığdır
 Fitted to its apps, or along the whole edge like Windows' taskbar	Uygulamalarına göre boyutlanır ya da Windows görev çubuğu gibi tüm kenar boyunca uzanır
 Floating	Yüzen
 Floating shape only	Yalnızca yüzen biçimde
+Focus	Odak
 Folder	Klasör
 Folder with 1 item	1 öğe içeren klasör
 Folder with 10,000 items or more	10.000 veya daha fazla öğe içeren klasör
@@ -82,11 +106,14 @@ Found 1 event in {} ✓	{} içinde 1 etkinlik bulundu ✓
 Found {} events in {} ✓	{1} içinde {0} etkinlik bulundu ✓
 Full over maximised windows	Ekranı kaplayan pencerelerde tam
 Full width	Tam genişlik
+GEMINI_API_KEY is not set	GEMINI_API_KEY ayarlı değil
 Games and videos get the whole screen	Oyunlar ve videolar tüm ekranı kullanır
 Gap from edge	Kenara uzaklık
 Gap from top	Üste uzaklık
+Gemini rejected the API key.	Gemini, API anahtarını reddetti.
+Gemini transcription request failed.	Gemini döküm isteği başarısız oldu.
+Gemini transcription timed out.	Gemini dökümü zaman aşımına uğradı.
 General	Genel
-GitHub couldn't be asked	GitHub'a ulaşılamadı
 Glass	Cam
 Google Calendar, Outlook or Todoist, by their secret link	Gizli bağlantılarıyla Google Takvim, Outlook veya Todoist
 Graphite	Grafit
@@ -109,16 +136,18 @@ Icon zoom	Simge yakınlaştırma
 Icons grow under the pointer	Simgeler işaretçinin altında büyür
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	Dosya Gezgini'nde ve masaüstünde; ok tuşlarıyla ilerlenir, Space veya Esc kapatır
 In {} days	{} gün sonra
+Inbox is empty	Gelen kutusu boş
 Install	Yükle
-Install and restart	Yükle ve yeniden başlat
-Install update	Güncellemeyi yükle
+Install gws to see your mail.	Postalarınızı görmek için gws yükleyin.
 Installing. Windows asks for your permission for notifications…	Yükleniyor. Windows bildirimler için izninizi istiyor…
 Installing…	Yükleniyor…
+Invite	Davet
 Island	Ada
 It couldn't be put in that folder: {}	O klasöre konamadı: {}
 It couldn't be started: {}	Başlatılamadı: {}
 It is in {}	Konumu: {}
 It starts with Windows, for this account only.	Yalnızca bu hesap için Windows ile başlar.
+Its level; a click opens the volume, the wheel over it turns it	Ses düzeyini gösterir; tıklayınca açılır, üzerinde tekerlek çevirince değişir
 Its settings and history are gone too.	Ayarları ve geçmişi de silindi.
 Its settings are kept for the next time.	Ayarları bir sonraki sefer için saklandı.
 Keep on the shelf	Rafta tut
@@ -130,17 +159,25 @@ Left	Sol
 Length	Uzunluk
 Light	Açık
 Line on Show desktop	“Masaüstünü göster” çizgisi
-Look for updates	Güncellemeleri ara
-Looking…	Aranıyor…
+Listen	Dinle
+Listening	Dinliyor
+Listening is off	Dinleme kapalı
+Lofi	Lofi
+Mail	Posta
 Main screen	Ana ekran
 Maximised and snapped windows stop below it	Büyütülmüş ve kenara yaslanmış pencereler adanın altında başlar
+Maybe	Belki
+Mic blocked	Mikrofon engelli
 Microphone	Mikrofon
+Microphone access is blocked in Windows Privacy settings.	Mikrofon erişimi Windows Gizlilik ayarlarında engellenmiş.
+Microphone blocked	Mikrofon engellendi
 Microphone in use	Mikrofon kullanımda
 Microphone is muted	Mikrofon sessiz
 Microphone mute	Mikrofonu sessize al
 Microphone on the dock	Dock'ta mikrofon
 Mirror Windows notifications in the island	Windows bildirimlerini adada göster
 Mono	Tek renk
+Mood	Mod
 More apps	Diğer uygulamalar
 Move	Taşı
 Music	Müzik
@@ -148,12 +185,19 @@ Muted	Sessiz
 Muted apps	Sessize alınan uygulamalar
 Needs a password: opening Windows' Wi-Fi list	Parola gerekiyor: Windows Wi-Fi listesi açılıyor
 Network on the dock	Dock'ta ağ
+Network speed always shown	Ağ hızını her zaman göster
 Never	Hiçbir zaman
 New note	Yeni not
 New notifications drop down from the island	Yeni bildirimler adadan aşağı açılır
 New notifications from your apps show up here	Uygulamalarınızdan gelen yeni bildirimler burada görünür
 Next: {}	Sıradaki: {}
+No	Hayır
+No API key	API anahtarı yok
+No active sessions	Etkin oturum yok
+No microphone	Mikrofon yok
+No microphone found	Mikrofon bulunamadı
 No more fit	Yer kalmadı
+No transcript lines yet today	Bugün henüz döküm satırı yok
 None. Use the bell-off button on a notification to mute its app.	Yok. Bir uygulamayı sessize almak için bildirimindeki üstü çizili zil düğmesini kullanın.
 Normal	Normal
 Not connected	Bağlı değil
@@ -175,8 +219,8 @@ Notifications: set up	Bildirimler: ayarlandı
 Ocean	Okyanus
 Of the words in the island, the dock and Settings	Ada, dock ve Ayarlar'daki metinlerin dili
 Off	Kapalı
+Off: the Windows key still opens Start	Kapalı: Windows tuşu Başlat'ı yine açar
 On	Açık
-On GitHub, every 10 minutes; they are installed when you say so	GitHub her 10 dakikada bir kontrol edilir. Güncellemeler onayınızla yüklenir
 On the island, 10 minutes before each one starts	Adada, her biri başlamadan 10 dakika önce
 On the left, under “Settings for my calendars”, pick a calendar.	Solda, “Takvimlerimin ayarları” altında bir takvim seçin.
 One moment	Bir saniye
@@ -192,14 +236,20 @@ Open config file	Yapılandırma dosyasını aç
 Open corners	Köşeler (açık)
 Open data folder	Veri klasörünü aç
 Open height	Yükseklik (açık)
+Open transcripts folder	Döküm klasörünü aç
 Open width	Genişlik (açık)
 Open {}	{} sayfasını aç
+Opens Windows' search	Windows aramasını açar
 Over maximised windows	Ekranı kaplayan pencerelerin üstünde
 Paste link	Bağlantıyı yapıştır
+Pause	Duraklat
 Pause notch	Çentiği duraklat
+Pause until 8:00 tomorrow	Yarın 8:00'e kadar duraklat
 Paused	Duraklatıldı
+Paused until 8:00	8:00'e kadar duraklatıldı
 Permission wasn't given	İzin verilmedi
 Pin to taskbar	Görev çubuğuna sabitle
+Pinned device unplugged; using system default.	Sabitlenen aygıt çıkarıldı; sistem varsayılanı kullanılıyor.
 PixelPerch Settings	PixelPerch Ayarları
 PixelPerch Setup	PixelPerch Kurulumu
 PixelPerch is removed	PixelPerch kaldırıldı
@@ -207,10 +257,13 @@ PixelPerch is running	PixelPerch çalışıyor
 PixelPerch is still in use: {}	PixelPerch hâlâ kullanımda: {}
 PixelPerch is still running and couldn't be closed: {}	PixelPerch hâlâ çalışıyor ve kapatılamadı: {}
 PixelPerch isn't in that folder any more	PixelPerch artık o klasörde değil
+PixelPerch moved	PixelPerch taşındı
 PixelPerch needs Windows 11.	PixelPerch için Windows 11 gerekir.
 PixelPerch's own dock	PixelPerch'ün kendi dock'u
+Pop up when Windows' banners are off	Windows bildirim bantları kapalıyken de göster
 Popup time	Açılır pencere süresi
 Popups	Açılır pencereler
+Press play to start	Başlamak için oynat düğmesine basın
 Preview files with Space	Space ile dosya önizleme
 Project page	Proje sayfası
 Push the pointer against the edge to bring the dock back	Dock'u geri getirmek için işaretçiyi kenara doğru itin
@@ -226,8 +279,10 @@ Remove PixelPerch from this PC?	PixelPerch bu bilgisayardan kaldırılsın mı?
 Removing. Windows may ask for your permission…	Kaldırılıyor. Windows izninizi isteyebilir…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Açmak için işaretçiyi ekranın üstündeki adanın üzerinde bekletin. Windows ile başlar; bu ve diğer her şey Ayarlar'dadır.
 Restart	Yeniden başlat
+Resume	Devam et
 Right	Sağ
 Rose	Gül
+Run gws auth login to sign in.	Oturum açmak için gws auth login çalıştırın.
 Same as Windows	Windows ile aynı
 Saved just now	Az önce kaydedildi
 Saved {} ago	{} önce kaydedildi
@@ -237,6 +292,10 @@ Screen	Ekran
 Screens	Ekranlar
 Scroll over the dock to turn the volume	Ses düzeyini değiştirmek için dock üzerinde kaydırın
 Search	Ara
+Search on the dock	Görev çubuğunda arama
+See live sessions, alerts and usage from Claude Code hooks.	Claude Code kancalarından canlı oturumları, uyarıları ve kullanımı görün.
+Set GEMINI_API_KEY in your environment to transcribe.	Yazıya dökmek için ortamınızda GEMINI_API_KEY ayarlayın.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Yazıya dökmeye başlamak için GEMINI_API_KEY ortam değişkenini ayarlayın.
 Set up	Ayarla
 Setting up	Ayarlanıyor
 Settings	Ayarlar
@@ -255,16 +314,27 @@ Shows when it's muted or in use; a click opens its settings	Mikrofon sessizdeyke
 Shrink to a thin line so it never covers tabs	Sekmelerin üzerini örtmemek için ince bir çizgiye dönüşür
 Side	Kenar
 Size	Boyut
+Sleepy	Uyku
 Solid when closed	Kapalıyken opak
 Some files are still in use: {}	Bazı dosyalar hâlâ kullanımda: {}
+Song title on the closed island	Kapalı adada şarkı adı
 Sound	Ses
+Sound on the dock	Görev çubuğunda ses
 Space between an island dock and the screen edge	Ada biçimli dock ile ekran kenarı arasındaki boşluk
+Speaker	Hoparlör
 Speakers	Hoparlörler
+Speech heard	Konuşma algılandı
+Speech will appear here as it is transcribed.	Konuşmalar yazıya döküldükçe burada görünecek.
 Start	Başlat
+Start a session in Claude Code to see it here.	Burada görmek için Claude Code'da bir oturum başlatın.
 Start button	Başlat düğmesi
+Start on the dock	Dock'ta Başlat
 Start with Windows	Windows ile başlat
-Startup, updates and where the island shows	Başlangıç, güncellemeler ve adanın görüneceği yer
+Startup and where the island shows	Başlangıç ve adanın görüneceği yer
 Sunset	Gün batımı
+Support PixelPerch	PixelPerch'ü destekle
+Switch it on to transcribe your mic and speakers.	Mikrofon ve hoparlörü yazıya dökmek için açın.
+System default	Sistem varsayılanı
 Tabs	Sekmeler
 Task Manager	Görev Yöneticisi
 Taskbar	Görev çubuğu
@@ -276,36 +346,32 @@ That link gives a web page, not a calendar: copy the secret (iCal) address.	Bu b
 That time is over	Bu saat geçti
 The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde veya Windows mavisinde Windows logosu
 The closed island stays a thin line; hover it to see the music	Kapalıyken ince bir çizgi görünür. Müzik bilgileri için işaretçiyi üzerine getirin
-Song title on the closed island	Kapalı adada şarkı adı
-Which tabs the open island has	Açık adadaki sekmeler
-Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
 The link didn't answer: check the internet connection, or copy it again.	Bağlantı yanıt vermedi: internet bağlantısını denetleyin veya yeniden kopyalayın.
 The notch already shows the time when nothing is playing	Hiçbir şey çalmıyorken çentik zaten saati gösterir
 The shelf is full	Raf dolu
-The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
-The update is being fetched again	Güncelleme yeniden indiriliyor
 The window couldn't be opened.	Pencere açılamadı.
 Theme	Tema
 Theme, shape and size of the island	Adanın teması, şekli ve boyutu
 Then go to another folder or app and drag them out again	Sonra başka bir klasöre veya uygulamaya gidip yeniden dışarı sürükleyin
-There is no update	Güncelleme yok
 These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
 Thin line	İnce çizgi
 Thin line thickness	İnce çizgi kalınlığı
 Thin line while music plays	Müzik çalarken ince çizgi
 This file can't be read: {}	Bu dosya okunamıyor: {}
 This file isn't whole ({} names)	Bu dosya eksik ({} ad)
-This is PixelPerch {}	Bu, PixelPerch {}
-This is the newest	En yeni sürümü kullanıyorsunuz
 Time's up	Süre doldu
 To drag out again anywhere	İstediğiniz yere yeniden sürüklemek için
 Today	Bugün
+Today's transcript	Bugünkü döküm
 Tomorrow	Yarın
 Top	Üst
+Transcribes mic and speakers via Gemini once switched on.	Açıldığında mikrofon ve hoparlörü Gemini ile yazıya döker.
+Transcript	Döküm
 Try again	Yeniden dene
 Turn auto-hide off	Otomatik gizlemeyi kapat
 Turn auto-hide on	Otomatik gizlemeyi aç
+Turn off an app's banners in Windows to see it only here	Bildirimleri yalnızca burada görmek için uygulamanın bildirim bantlarını Windows’ta kapatın
 Turn on location for desktop apps to see networks	Ağları görmek için masaüstü uygulamalarında konumu açın
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“Takvim yayımla” altında bir takvim ve “Tüm ayrıntıları görüntüleyebilir” seçeneğini seçin, ardından Yayımla'ya basın.
 Unpin from taskbar	Görev çubuğundan sabitlemeyi kaldır
@@ -313,30 +379,27 @@ Unread badges	Okunmamış rozetleri
 Until {}	{} saatine kadar
 Untitled window	Adsız pencere
 Up to 8 calendars can be followed.	En fazla 8 takvim izlenebilir.
-Update	Güncelle
-Update ready	Güncelleme hazır
-Updated	Güncellendi
-Updates	Güncellemeler
-Updates come from the Microsoft Store	Güncellemeler Microsoft Store'dan gelir
 Use PixelPerch's taskbar	PixelPerch görev çubuğunu kullan
 Version {}	Sürüm {}
+Vinyl crackle	Plak çıtırtısı
 Violet	Mor
 Volume	Ses düzeyi
 Volume with the wheel	Tekerlekle ses düzeyi
 Volume, Wi-Fi and more in one click	Ses düzeyi, Wi-Fi ve fazlası tek tıkla
+Waiting for you	Sizi bekliyor
 Wallpaper	Duvar kağıdı
 What drops down from the island	Adadan aşağı açılanlar
 What the closed island shows	Kapalı adanın gösterdiği
+When a Claude Code session needs your input	Bir Claude Code oturumu girişinizi beklediğinde
+When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
 When nothing is playing	Hiçbir şey çalmıyorken
 Where PixelPerch goes	PixelPerch yükleme konumu
 Where things are kept, and the version	Verilerin saklandığı yer ve sürüm
 Which monitor shows the island	Adanın gösterileceği monitör
+Which tabs the open island has	Açık adadaki sekmeler
 Wi-Fi	Wi-Fi
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi veya kablolu bağlantı hızını görmek için tıklayın
-Network speed always shown	Ağ hızını her zaman göster
-Down and up beside the icon, every second	İndirme ve yükleme hızları simgenin yanında her saniye güncellenir
-Sound on the dock	Görev çubuğunda ses
-Its level; a click opens the volume, the wheel over it turns it	Ses düzeyini gösterir; tıklayınca açılır, üzerinde tekerlek çevirince değişir
+Wider while music plays, with the title and artist beside the cover	Müzik çalarken daha geniş; kapağın yanında şarkı adı ve sanatçı
 Windows asks for your permission once	Windows izninizi bir kez ister
 Windows asks once; PixelPerch then restarts	Windows bir kez sorar; ardından PixelPerch yeniden başlar
 Windows behind don't show through; music colours still do	Arkadaki pencereler görünmez; müzik renkleri yine görünür
@@ -353,9 +416,12 @@ Wired	Kablolu
 With Auto-hide off: maximised windows fill the screen	Otomatik gizleme kapalıyken: ekranı kaplayan pencereler tüm ekranı doldurur
 With Auto-hide on	Otomatik gizleme açıkken
 With more than one screen	Birden fazla ekranla
+Without it, right-click the island for Settings and Quit	Kapalıyken Ayarlar ve Çıkış için adaya sağ tıklayın
 Without it, the strip lights up only under the pointer	Bu kapalıyken şerit yalnızca işaretçinin altında yanar
+Working	Çalışıyor
 Write something down…	Bir şeyler yazın…
 W{}	H{}
+Yes	Evet
 Yesterday	Dün
 You're all caught up	Yeni bildirim yok
 Your calendars	Takvimleriniz
@@ -363,102 +429,17 @@ Your {} minute timer	{} dakikalık zamanlayıcınız
 not on this PC yet	henüz bu bilgisayarda değil
 now	şimdi
 permission wasn't given	izin verilmedi
-there is no app to update	güncellenecek uygulama yok
 {} bytes	{} bayt
 {} days ago	{} gün önce
 {} events	{} etkinlik
 {} is out of range	{} kapsama alanı dışında
-{} is ready	{} hazır
 {} more, scroll here	{} tane daha, buradan kaydırın
 {} on the shelf	Rafta {}
+{} sessions	{} oturum
+{} unread	{} okunmamış
+{} waiting	{} bekliyor
 {} — {} windows	{} — {} pencere
-{}: open the island and click Update	{}: adayı açıp Güncelle'ye tıklayın
+{}% · resets in {}	{}% · {} sonra sıfırlanır
 {}d	{} g
 {}h	{} sa
 {}m	{} dk
-Without it, right-click the island for Settings and Quit	Kapalıyken Ayarlar ve Çıkış için adaya sağ tıklayın
-Pop up when Windows' banners are off	Windows bildirim bantları kapalıyken de göster
-Turn off an app's banners in Windows to see it only here	Bildirimleri yalnızca burada görmek için uygulamanın bildirim bantlarını Windows’ta kapatın
-Search on the dock	Görev çubuğunda arama
-Opens Windows' search	Windows aramasını açar
-Support PixelPerch	PixelPerch'ü destekle
-Start on the dock	Dock'ta Başlat
-Off: the Windows key still opens Start	Kapalı: Windows tuşu Başlat'ı yine açar
-Disconnected	Bağlantı kesildi
-When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
-Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
-(no subject)	(Konu yok)
-Checking Gmail…	Gmail kontrol ediliyor…
-Couldn't reach Gmail.	Gmail'e ulaşılamadı.
-Inbox is empty	Gelen kutusu boş
-Install gws to see your mail.	Postalarınızı görmek için gws yükleyin.
-Invite	Davet
-Mail	Posta
-Maybe	Belki
-No	Hayır
-Run gws auth login to sign in.	Oturum açmak için gws auth login çalıştırın.
-Yes	Evet
-{} unread	{} okunmamış
-Lofi	Lofi
-Mood	Mod
-Focus	Odak
-Chill	Rahat
-Sleepy	Uyku
-Ambience	Ortam
-Vinyl crackle	Plak çıtırtısı
-Press play to start	Başlamak için oynat düğmesine basın
-Audio device lost. Press play to retry.	Ses aygıtı kayboldu. Yeniden denemek için oynat düğmesine basın.
-1 session	1 oturum
-5h limit	5 sa limit
-7d limit	7 gün limit
-Claude	Claude
-Claude Code	Claude Code
-Claude Code already has a status line set.	Claude Code için zaten bir durum satırı ayarlı.
-Claude Code's settings.json couldn't be read.	Claude Code settings.json dosyası okunamadı.
-Claude waiting	Claude bekliyor
-Connect Claude Code	Claude Code'u bağla
-Connect again to update PixelPerch's path in Claude Code.	Claude Code'daki PixelPerch yolunu güncellemek için yeniden bağlayın.
-Couldn't update Claude Code's settings.	Claude Code ayarları güncellenemedi.
-Done	Bitti
-No active sessions	Etkin oturum yok
-PixelPerch moved	PixelPerch taşındı
-See live sessions, alerts and usage from Claude Code hooks.	Claude Code kancalarından canlı oturumları, uyarıları ve kullanımı görün.
-Start a session in Claude Code to see it here.	Burada görmek için Claude Code'da bir oturum başlatın.
-Waiting for you	Sizi bekliyor
-When a Claude Code session needs your input	Bir Claude Code oturumu girişinizi beklediğinde
-Working	Çalışıyor
-{} sessions	{} oturum
-{} waiting	{} bekliyor
-{}% · resets in {}	{}% · {} sonra sıfırlanır
-Connect a microphone to start transcribing.	Yazıya dökmeye başlamak için bir mikrofon bağlayın.
-Could not save the transcript file.	Döküm dosyası kaydedilemedi.
-GEMINI_API_KEY is not set	GEMINI_API_KEY ayarlı değil
-Gemini rejected the API key.	Gemini, API anahtarını reddetti.
-Gemini transcription request failed.	Gemini döküm isteği başarısız oldu.
-Gemini transcription timed out.	Gemini dökümü zaman aşımına uğradı.
-Listen	Dinle
-Listening	Dinliyor
-Listening is off	Dinleme kapalı
-Mic blocked	Mikrofon engelli
-Microphone access is blocked in Windows Privacy settings.	Mikrofon erişimi Windows Gizlilik ayarlarında engellenmiş.
-Microphone blocked	Mikrofon engellendi
-No API key	API anahtarı yok
-No microphone	Mikrofon yok
-No microphone found	Mikrofon bulunamadı
-No transcript lines yet today	Bugün henüz döküm satırı yok
-Open transcripts folder	Döküm klasörünü aç
-Pause	Duraklat
-Pause until 8:00 tomorrow	Yarın 8:00'e kadar duraklat
-Paused until 8:00	8:00'e kadar duraklatıldı
-Pinned device unplugged; using system default.	Sabitlenen aygıt çıkarıldı; sistem varsayılanı kullanılıyor.
-Resume	Devam et
-Set GEMINI_API_KEY in your environment to transcribe.	Yazıya dökmek için ortamınızda GEMINI_API_KEY ayarlayın.
-Set the GEMINI_API_KEY environment variable to start transcribing.	Yazıya dökmeye başlamak için GEMINI_API_KEY ortam değişkenini ayarlayın.
-Speaker	Hoparlör
-Speech heard	Konuşma algılandı
-Speech will appear here as it is transcribed.	Konuşmalar yazıya döküldükçe burada görünecek.
-Switch it on to transcribe your mic and speakers.	Mikrofon ve hoparlörü yazıya dökmek için açın.
-System default	Sistem varsayılanı
-Today's transcript	Bugünkü döküm
-Transcribes mic and speakers via Gemini once switched on.	Açıldığında mikrofon ve hoparlörü Gemini ile yazıya döker.
-Transcript	Döküm

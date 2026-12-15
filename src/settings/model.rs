@@ -28,8 +28,8 @@ pub enum Control {
     Muted,
     /// Data folder path and buttons.
     DataFolder,
-    /// The version, whether there is a newer one, and a button.
-    Updates,
+    /// The version and links to the original project.
+    About,
     /// Calendars followed by their link, and how to add one.
     Calendars,
     /// The languages as chips (`general.language`).
@@ -64,7 +64,7 @@ impl Control {
             Control::Themes
                 | Control::Muted
                 | Control::DataFolder
-                | Control::Updates
+                | Control::About
                 | Control::Calendars
                 | Control::Language
         )
@@ -117,11 +117,10 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: k!("General"),
             glyph: '\u{E713}',
-            subtitle: k!("Startup, updates and where the island shows"),
+            subtitle: k!("Startup and where the island shows"),
             colour: Rgba(0x8A, 0x8F, 0x98, 0xFF),
             rows: vec![
                 row(k!("Start with Windows"), k!("Open PixelPerch when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
-                row(k!("Look for updates"), k!("On GitHub, every 10 minutes; they are installed when you say so"), toggle("general", "updates", |c| c.general.updates)),
                 row(
                     k!("Show tray icon"),
                     k!("Without it, right-click the island for Settings and Quit"),
@@ -435,7 +434,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Muted apps"), k!("These never pop up"), Control::Muted),
             ],
         },
-        Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("Updates"), "", Control::Updates)] },
+        Page { title: k!("Data & about"), glyph: '\u{E946}', subtitle: k!("Where things are kept, and the version"), colour: Rgba(0xA0, 0x71, 0x4F, 0xFF), rows: vec![row(k!("Data folder"), k!("Settings and clipboard history live here"), Control::DataFolder), row(k!("About"), "", Control::About)] },
     ]
 }
 
@@ -543,7 +542,7 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..11, 11..12]);
+        assert_eq!(cards_of("General"), [0..2, 2..7, 7..10, 10..11]);
         // The theme cards stand alone; sizes and corners each have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..4, 4..8, 8..11]);
         let behaviour = cards_of("Behaviour");

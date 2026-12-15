@@ -35,7 +35,7 @@ replaces the taskbar with a glass dock.
 ## Contents
 
 [Install](#install) · [The island](#the-island) · [The dock](#the-dock) ·
-[File preview](#file-preview) · [Updates](#updates) · [Uninstall](#uninstall) ·
+[File preview](#file-preview) · [Uninstall](#uninstall) ·
 [What goes online](#what-goes-online) · [Your data](#your-data) ·
 [Questions](#questions) · [Build it yourself](#build-it-yourself) · [Licence](#licence)
 
@@ -87,7 +87,7 @@ altogether, as it does with most small unsigned apps.
 Download
 [PixelPerch-portable-x64.zip](https://github.com/Rover1218/PixelPerch/releases/latest/download/PixelPerch-portable-x64.zip),
 unzip it anywhere and open `pixelperch.exe` inside. It is the same app: its
-settings stay in a `data` folder beside it, and updates replace it where it is.
+settings stay in a `data` folder beside it.
 
 ## The island
 
@@ -195,18 +195,6 @@ ever stops unexpectedly, Windows' taskbar comes back by itself.
 Select a file in Explorer or on the desktop and press **Space**. The arrow keys
 go on to the next file; Space or Esc closes it.
 
-## Updates
-
-**From the Microsoft Store:** the Store updates it.
-
-**With the setup file:** PixelPerch looks for a new version here on GitHub
-every ten minutes. When there is one, an **Update** button shows in the island.
-One click puts it in place, and your settings stay. Nothing is installed without that click, and only
-updates signed with this project's own key are accepted.
-
-To look right now: **Settings, Data & about**. To switch it off: **Settings,
-General**.
-
 ## Uninstall
 
 **Windows Settings, Apps, Installed apps, PixelPerch, Uninstall.** You can keep
@@ -220,7 +208,6 @@ files is sent.
 
 | Service | When | What it gets |
 |---|---|---|
-| GitHub | only with the setup file's copy: every ten minutes, with "Look for updates" on | a request for the newest version |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Gmail and Google Calendar (through `gws`) | only while the Mail tab is open (on open and every 2 minutes), and when you click an action | inbox headers/invitations, archive/trash changes, and RSVP updates |
 | Google Gemini | only with the GitHub copy: while Listen is switched on (off at first) and speech is heard | stereo audio segments (microphone and speaker loopback) for transcription, using your own `GEMINI_API_KEY` |
@@ -273,7 +260,7 @@ cargo build --release
 ```
 
 `target\release\pixelperch.exe` is the app. Renamed to `PixelPerch-Setup.exe`
-it is the setup. How the code is put together and how releases are made is in
+it is the setup. How the code is put together is in
 [CLAUDE.md](CLAUDE.md), for people as well as for coding agents.
 
 ## Licence

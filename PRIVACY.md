@@ -32,7 +32,6 @@ are an ordinary file in both copies.
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
 | Gmail and Google Calendar (through `gws`) | only while the Mail tab is open (on open and every 2 minutes), and when you click an action | inbox headers, calendar invitations, archive/trash changes and RSVP updates |
 | Google Gemini | only the copy from GitHub: while Listen is switched on (off at first) and speech is detected | stereo audio segments for transcription, using your own `GEMINI_API_KEY` |
-| GitHub | only the copy from GitHub: every ten minutes, with "Look for updates" on | a request for the newest version |
 
 As with any website, these services see your internet address, and their own
 privacy rules apply. Nothing is sold or given to anyone else.

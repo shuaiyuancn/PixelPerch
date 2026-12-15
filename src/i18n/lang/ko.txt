@@ -5,22 +5,31 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate PixelPerch, Windows, or names of other products.
+(no subject)	(제목 없음)
 1 event	일정 1개
+1 session	세션 1개
+5h limit	5시간 한도
+7d limit	7일 한도
 A note before events	일정 전 알림
 A thin strip at the end of the dock	독 끝의 얇은 막대
+About	정보
 Accent colour	강조 색
+Add a reminder, e.g. Meeting 15:30	알림 추가 (예: 회의 15:30)
 Add a time, like 6pm or tomorrow	시간을 추가하세요(예: 6pm, tomorrow)
 All apps	모든 앱
 All day	종일
 Allow it in Windows Settings › Privacy & security › Notifications	Windows 설정 › 개인 정보 및 보안 › 알림에서 허용하세요
 Always	항상
+Ambience	배경음
 Animation speed	애니메이션 속도
 Appearance	외관
 Apps on each screen	화면별 앱
+Audio device lost. Press play to retry.	오디오 장치가 끊겼습니다. 재생을 눌러 다시 시도하세요.
 Auto-hide	자동 숨기기
 Behaviour	동작
 Black	검정
 Bluetooth devices	Bluetooth 장치
+Bluetooth devices disconnecting	Bluetooth 장치 연결 끊김
 Bottom	아래쪽
 Brightness	밝기
 Busy	바쁨
@@ -29,8 +38,14 @@ Calm	차분함
 Can't be read	읽을 수 없음
 Caps Lock	Caps Lock
 Change	변경
-Check for updates	업데이트 확인
+Checking Gmail…	Gmail 확인 중…
 Checking the link…	링크 확인 중…
+Chill	휴식
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code에 이미 상태 표시줄이 설정되어 있습니다.
+Claude Code's settings.json couldn't be read.	Claude Code의 settings.json을 읽을 수 없습니다.
+Claude waiting	Claude 입력 대기
 Clear	지우기
 Clear all	모두 지우기
 Clear all?	모두 지울까요?
@@ -46,27 +61,41 @@ Closed corners	닫힘 상태 모서리
 Closed height	닫힘 상태 높이
 Closed width	닫힘 상태 너비
 Colours of the island	아일랜드 색상
+Connect Claude Code	Claude Code 연결
+Connect a microphone to start transcribing.	받아쓰기를 시작하려면 마이크를 연결하세요.
+Connect again to update PixelPerch's path in Claude Code.	Claude Code의 PixelPerch 경로를 업데이트하려면 다시 연결하세요.
 Connected	연결됨
 Copy	복사
 Copy the ICS link, then press Paste link.	ICS 링크를 복사한 다음 링크 붙여넣기를 누르세요.
 Copy the link, then press Paste link.	링크를 복사한 다음 링크 붙여넣기를 누르세요.
 Copy “Secret address in iCal format”, then press Paste link.	“iCal 형식의 비공개 주소”를 복사한 다음 링크 붙여넣기를 누르세요.
+Could not save the transcript file.	받아쓰기 파일을 저장할 수 없습니다.
+Couldn't reach Gmail.	Gmail에 연결할 수 없습니다.
+Couldn't update Claude Code's settings.	Claude Code 설정을 업데이트할 수 없습니다.
 Counts an app's new notifications on its icon	앱 아이콘에 새 알림 수를 표시합니다
 Data & about	데이터 및 정보
 Data folder	데이터 폴더
 Delete it?	삭제할까요?
 Delete settings and history too	설정과 기록도 삭제
+Desktop PCs only	데스크톱 PC만
 Disconnect	연결 끊기
+Disconnected	연결 끊김
+Done	완료
+Down and up beside the icon, every second	아이콘 옆에 다운로드와 업로드를 매초 표시
 Drag all	모두 끌기
 Drop files here	여기에 파일 놓기
 Dynamic Island and dock	다이내믹 아일랜드와 독
 Empty pill	빈 캡슐
+End task	작업 끝내기
 Events from the calendars you use	사용하는 캘린더의 일정
 Every screen	모든 화면
 File shelf	파일 선반
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL”(또는 프로젝트의 “Project calendar feed”)을 찾으세요.
+Fit	맞춤
+Fitted to its apps, or along the whole edge like Windows' taskbar	앱에 맞추거나 Windows 작업 표시줄처럼 가장자리 전체로
 Floating	띄우기
 Floating shape only	띄우기 모양에만 적용
+Focus	집중
 Folder	폴더
 Folder with 1 item	항목 1개가 있는 폴더
 Folder with 10,000 items or more	항목 10,000개 이상이 있는 폴더
@@ -75,11 +104,16 @@ Follow mouse	마우스 따라가기
 Forest	숲
 Found 1 event in {} ✓	{}에서 일정 1개를 찾음 ✓
 Found {} events in {} ✓	{1}에서 일정 {0}개를 찾음 ✓
+Full over maximised windows	최대화된 창 위에서 전체 너비
+Full width	전체 너비
+GEMINI_API_KEY is not set	GEMINI_API_KEY가 설정되지 않음
 Games and videos get the whole screen	게임과 동영상이 화면 전체를 사용합니다
 Gap from edge	가장자리와의 간격
 Gap from top	위쪽과의 간격
+Gemini rejected the API key.	Gemini가 API 키를 거부했습니다.
+Gemini transcription request failed.	Gemini 받아쓰기 요청에 실패했습니다.
+Gemini transcription timed out.	Gemini 받아쓰기 시간이 초과되었습니다.
 General	일반
-GitHub couldn't be asked	GitHub에 확인할 수 없습니다
 Glass	유리
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook, Todoist의 비공개 링크로
 Graphite	그래파이트
@@ -102,45 +136,71 @@ Icon zoom	아이콘 확대
 Icons grow under the pointer	포인터 아래의 아이콘이 커집니다
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	파일 탐색기와 바탕 화면에서 사용, 화살표 키로 이동, Space 또는 Esc로 닫기
 In {} days	{}일 후
+Inbox is empty	받은편지함이 비어 있습니다
 Install	설치
-Install and restart	설치 후 다시 시작
-Install update	업데이트 설치
+Install gws to see your mail.	메일을 보려면 gws를 설치하세요.
 Installing. Windows asks for your permission for notifications…	설치 중입니다. Windows에서 알림 권한을 요청합니다…
 Installing…	설치 중…
+Invite	초대
 Island	아일랜드
 It couldn't be put in that folder: {}	해당 폴더에 넣을 수 없습니다: {}
 It couldn't be started: {}	시작할 수 없습니다: {}
 It is in {}	위치: {}
 It starts with Windows, for this account only.	이 계정에서만 Windows와 함께 시작됩니다.
+Its level; a click opens the volume, the wheel over it turns it	음량을 표시합니다. 클릭하면 음량이 열리고, 위에서 휠을 돌리면 바뀝니다
 Its settings and history are gone too.	설정과 기록도 삭제되었습니다.
 Its settings are kept for the next time.	설정은 다음에 사용할 수 있도록 보관됩니다.
 Keep on the shelf	선반에 보관
 Keep pill	캡슐 유지
+Keep room for the island	아일랜드 공간 확보
+Keyboard language	키보드 언어
 Language	언어
 Left	왼쪽
+Length	길이
 Light	밝게
-Look for updates	업데이트 찾기
-Looking…	찾는 중…
+Line on Show desktop	바탕 화면 보기의 선
+Listen	듣기
+Listening	듣는 중
+Listening is off	듣기가 꺼져 있습니다
+Lofi	로파이
+Mail	메일
 Main screen	기본 화면
+Maximised and snapped windows stop below it	최대화하거나 스냅한 창은 그 아래에서 멈춥니다
+Maybe	미정
+Mic blocked	마이크 차단됨
 Microphone	마이크
+Microphone access is blocked in Windows Privacy settings.	Windows 개인 정보 설정에서 마이크 액세스가 차단되어 있습니다.
+Microphone blocked	마이크 차단됨
 Microphone in use	마이크 사용 중
 Microphone is muted	마이크 음소거됨
 Microphone mute	마이크 음소거
 Microphone on the dock	독에 마이크 표시
 Mirror Windows notifications in the island	아일랜드에 Windows 알림 표시
+Mono	모노
+Mood	분위기
 More apps	앱 더 보기
 Move	이동
 Music	음악
 Muted	음소거됨
 Muted apps	음소거된 앱
 Needs a password: opening Windows' Wi-Fi list	암호가 필요합니다: Windows Wi-Fi 목록을 엽니다
+Network on the dock	독에 네트워크 표시
+Network speed always shown	네트워크 속도 항상 표시
+Never	표시 안 함
 New note	새 메모
 New notifications drop down from the island	새 알림이 아일랜드에서 내려옵니다
 New notifications from your apps show up here	앱의 새 알림이 여기에 표시됩니다
 Next: {}	다음: {}
+No	아니요
+No API key	API 키 없음
+No active sessions	활성 세션 없음
+No microphone	마이크 없음
+No microphone found	마이크를 찾을 수 없음
 No more fit	더 이상 추가할 수 없음
+No transcript lines yet today	오늘 기록된 내용이 아직 없습니다
 None. Use the bell-off button on a notification to mute its app.	없음. 알림의 종 끄기 단추를 눌러 해당 앱을 음소거하세요.
 Normal	보통
+Not connected	연결되지 않음
 Not read yet	아직 읽지 않음
 Not set up	설정되지 않음
 Not supported on this Windows build	이 Windows 빌드에서는 지원되지 않음
@@ -159,8 +219,8 @@ Notifications: set up	알림: 설정됨
 Ocean	바다
 Of the words in the island, the dock and Settings	아일랜드, 독, 설정에 표시되는 언어
 Off	끔
+Off: the Windows key still opens Start	끄기: Windows 키로 계속 시작을 열 수 있습니다
 On	켬
-On GitHub, every 10 minutes; they are installed when you say so	GitHub에서 10분마다 확인하며, 원할 때 설치됩니다
 On the island, 10 minutes before each one starts	각 일정 시작 10분 전에 아일랜드에 표시
 On the left, under “Settings for my calendars”, pick a calendar.	왼쪽의 “내 캘린더의 설정”에서 캘린더를 선택하세요.
 One moment	잠시만 기다려 주세요
@@ -176,15 +236,20 @@ Open config file	구성 파일 열기
 Open corners	열림 상태 모서리
 Open data folder	데이터 폴더 열기
 Open height	열림 상태 높이
+Open transcripts folder	기록 폴더 열기
 Open width	열림 상태 너비
 Open {}	{} 열기
 Opens Windows' search	Windows 검색을 엽니다
 Over maximised windows	최대화된 창 위에서
 Paste link	링크 붙여넣기
+Pause	일시 중지
 Pause notch	노치 일시 중지
+Pause until 8:00 tomorrow	내일 오전 8:00까지 일시 중지
 Paused	일시 중지됨
+Paused until 8:00	8:00까지 일시 중지됨
 Permission wasn't given	권한이 부여되지 않았습니다
 Pin to taskbar	작업 표시줄에 고정
+Pinned device unplugged; using system default.	고정된 장치가 분리되어 시스템 기본값을 사용합니다.
 PixelPerch Settings	PixelPerch 설정
 PixelPerch Setup	PixelPerch 설치
 PixelPerch is removed	PixelPerch가 제거되었습니다
@@ -192,14 +257,19 @@ PixelPerch is running	PixelPerch가 실행 중입니다
 PixelPerch is still in use: {}	PixelPerch가 아직 사용 중입니다: {}
 PixelPerch is still running and couldn't be closed: {}	PixelPerch가 아직 실행 중이며 닫을 수 없습니다: {}
 PixelPerch isn't in that folder any more	PixelPerch가 더 이상 그 폴더에 없습니다
+PixelPerch moved	PixelPerch 위치가 변경됨
 PixelPerch needs Windows 11.	PixelPerch를 사용하려면 Windows 11이 필요합니다.
 PixelPerch's own dock	PixelPerch 전용 독
+Pop up when Windows' banners are off	Windows 알림 배너를 꺼도 팝업 표시
 Popup time	팝업 표시 시간
 Popups	팝업
+Press play to start	재생을 눌러 시작
 Preview files with Space	Space로 파일 미리 보기
 Project page	프로젝트 페이지
 Push the pointer against the edge to bring the dock back	포인터를 가장자리로 밀면 독이 다시 나타납니다
 Quick	빠름
+Quick settings	빠른 설정
+Quick settings button	빠른 설정 버튼
 Quit	종료
 Rain	비
 Reminder	미리 알림
@@ -209,8 +279,10 @@ Remove PixelPerch from this PC?	이 PC에서 PixelPerch를 제거할까요?
 Removing. Windows may ask for your permission…	제거 중입니다. Windows에서 권한을 요청할 수 있습니다…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	화면 위쪽의 아일랜드에 포인터를 올리면 열립니다. Windows와 함께 시작되며, 이 옵션을 비롯한 모든 항목은 설정에 있습니다.
 Restart	다시 시작
+Resume	다시 시작
 Right	오른쪽
 Rose	로즈
+Run gws auth login to sign in.	로그인하려면 gws auth login을 실행하세요.
 Same as Windows	Windows와 동일
 Saved just now	방금 저장됨
 Saved {} ago	{} 전에 저장됨
@@ -218,8 +290,12 @@ Say Yes when Windows asks	Windows에서 물으면 예를 선택하세요
 Scales the island, dock and Settings together	아일랜드, 독, 설정을 함께 확대하거나 축소합니다
 Screen	화면
 Screens	화면
+Scroll over the dock to turn the volume	독 위에서 스크롤하여 볼륨을 조절합니다
 Search	검색
 Search on the dock	독에 검색 표시
+See live sessions, alerts and usage from Claude Code hooks.	Claude Code 훅으로 실시간 세션, 알림 및 사용량을 확인합니다.
+Set GEMINI_API_KEY in your environment to transcribe.	받아쓰기하려면 환경 변수 GEMINI_API_KEY를 설정하세요.
+Set the GEMINI_API_KEY environment variable to start transcribing.	받아쓰기를 시작하려면 GEMINI_API_KEY 환경 변수를 설정하세요.
 Set up	설정
 Setting up	설정 중
 Settings	설정
@@ -233,19 +309,32 @@ Show hidden icons	숨겨진 아이콘 표시
 Show notch	노치 표시
 Show notifications	알림 표시
 Show tray icon	트레이 아이콘 표시
+Shown when you have more than one; a click switches	키보드 언어가 여러 개일 때 표시됩니다. 클릭하면 언어가 바뀝니다
 Shows when it's muted or in use; a click opens its settings	마이크가 음소거 상태이거나 사용 중일 때 표시됩니다. 클릭하면 마이크 설정이 열립니다
 Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 선으로 줄어듭니다
 Side	위치
 Size	크기
+Sleepy	수면
 Solid when closed	닫혔을 때 불투명
 Some files are still in use: {}	일부 파일이 아직 사용 중입니다: {}
+Song title on the closed island	닫힌 아일랜드에 곡 제목 표시
 Sound	소리
+Sound on the dock	독에 소리 표시
 Space between an island dock and the screen edge	아일랜드형 독과 화면 가장자리 사이의 간격
+Speaker	스피커
 Speakers	스피커
+Speech heard	음성 감지됨
+Speech will appear here as it is transcribed.	음성이 변환되면 여기에 표시됩니다.
 Start	시작
+Start a session in Claude Code to see it here.	Claude Code에서 세션을 시작하면 여기에 표시됩니다.
+Start button	시작 단추
+Start on the dock	독에 시작 단추
 Start with Windows	Windows와 함께 시작
-Startup, updates and where the island shows	시작, 업데이트, 아일랜드 표시 위치
+Startup and where the island shows	시작 및 아일랜드 표시 위치
 Sunset	노을
+Support PixelPerch	PixelPerch 후원하기
+Switch it on to transcribe your mic and speakers.	켜면 마이크와 스피커 소리를 받아씁니다.
+System default	시스템 기본값
 Tabs	탭
 Task Manager	작업 관리자
 Taskbar	작업 표시줄
@@ -255,32 +344,34 @@ That didn't work	실패했습니다
 That isn't a calendar link: copy the link first, then press Paste link.	캘린더 링크가 아닙니다: 먼저 링크를 복사한 다음 링크 붙여넣기를 누르세요.
 That link gives a web page, not a calendar: copy the secret (iCal) address.	이 링크는 캘린더가 아닌 웹 페이지입니다: 비공개(iCal) 주소를 복사하세요.
 That time is over	이미 지난 시간입니다
+The Windows logo in your accent colour, or in Windows' blue	Windows 로고를 강조 색 또는 Windows 파란색으로
+The closed island stays a thin line; hover it to see the music	닫힌 아일랜드가 얇은 선으로 유지됩니다. 포인터를 올리면 음악이 보입니다
 The dock sits in the middle of this edge	독이 이 가장자리의 가운데에 놓입니다
 The link didn't answer: check the internet connection, or copy it again.	링크가 응답하지 않습니다: 인터넷 연결을 확인하거나 다시 복사하세요.
 The notch already shows the time when nothing is playing	재생 중인 항목이 없으면 노치에 이미 시간이 표시됩니다
 The shelf is full	선반이 가득 찼습니다
-The update couldn't be put in place. Nothing has changed.	업데이트를 적용할 수 없습니다. 변경된 내용은 없습니다.
-The update is being fetched again	업데이트를 다시 받는 중입니다
 The window couldn't be opened.	창을 열 수 없습니다.
 Theme	테마
 Theme, shape and size of the island	아일랜드의 테마, 모양, 크기
 Then go to another folder or app and drag them out again	그런 다음 다른 폴더나 앱으로 가서 다시 끌어 놓으세요
-There is no update	업데이트가 없습니다
 These never pop up	이 앱의 알림은 아일랜드에 팝업으로 표시되지 않습니다
 Thin line	얇은 선
 Thin line thickness	얇은 선 두께
+Thin line while music plays	음악 재생 중에도 얇은 선
 This file can't be read: {}	이 파일을 읽을 수 없습니다: {}
 This file isn't whole ({} names)	이 파일이 완전하지 않습니다(이름 {}개)
-This is PixelPerch {}	PixelPerch {}입니다
-This is the newest	최신 버전입니다
 Time's up	시간 종료
 To drag out again anywhere	어디로든 다시 끌어 놓을 수 있습니다
 Today	오늘
+Today's transcript	오늘의 기록
 Tomorrow	내일
 Top	위쪽
+Transcribes mic and speakers via Gemini once switched on.	켜면 Gemini로 마이크와 스피커 소리를 받아씁니다.
+Transcript	기록
 Try again	다시 시도
 Turn auto-hide off	자동 숨기기 끄기
 Turn auto-hide on	자동 숨기기 켜기
+Turn off an app's banners in Windows to see it only here	아일랜드에서만 알림을 보려면 Windows에서 해당 앱의 알림 배너를 끄세요
 Turn on location for desktop apps to see networks	네트워크를 보려면 데스크톱 앱의 위치 액세스를 켜세요
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	“일정 게시”에서 캘린더와 “모든 세부 정보를 볼 수 있음”을 선택한 다음 게시를 누르세요.
 Unpin from taskbar	작업 표시줄에서 제거
@@ -288,38 +379,49 @@ Unread badges	읽지 않음 배지
 Until {}	{}까지
 Untitled window	제목 없는 창
 Up to 8 calendars can be followed.	캘린더는 최대 8개까지 추가할 수 있습니다.
-Update	업데이트
-Update ready	업데이트 준비됨
-Updated	업데이트됨
-Updates	업데이트
-Updates come from the Microsoft Store	업데이트는 Microsoft Store에서 제공됩니다
 Use PixelPerch's taskbar	PixelPerch 작업 표시줄 사용
 Version {}	버전 {}
+Vinyl crackle	LP 잡음
 Violet	바이올렛
 Volume	볼륨
+Volume with the wheel	휠로 볼륨 조절
+Volume, Wi-Fi and more in one click	볼륨, Wi-Fi 등을 한 번의 클릭으로
+Waiting for you	입력 대기 중
 Wallpaper	배경 화면
 What drops down from the island	아일랜드에서 내려오는 항목
 What the closed island shows	닫힌 아일랜드에 표시할 내용
+When a Claude Code session needs your input	Claude Code 세션이 입력을 기다릴 때
+When a network connects or disconnects	네트워크가 연결되거나 끊길 때
 When nothing is playing	재생 중이 아닐 때
 Where PixelPerch goes	PixelPerch 설치 위치
 Where things are kept, and the version	저장 위치 및 버전
 Which monitor shows the island	아일랜드를 표시할 모니터
 Which tabs the open island has	열린 아일랜드의 탭
 Wi-Fi	Wi-Fi
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi 또는 유선 연결을 표시합니다. 클릭하면 네트워크 속도가 표시됩니다
+Wider while music plays, with the title and artist beside the cover	음악이 재생되는 동안 넓어지며 커버 옆에 제목과 아티스트를 표시
 Windows asks for your permission once	Windows에서 권한을 한 번 요청합니다
 Windows asks once; PixelPerch then restarts	Windows에서 한 번 물은 후 PixelPerch가 다시 시작됩니다
 Windows behind don't show through; music colours still do	뒤의 창은 비치지 않지만 음악 색상은 계속 표시됩니다
+Windows blue	Windows 파란색
 Windows couldn't join {}	Windows에서 {}에 연결할 수 없습니다
 Windows couldn't list Wi-Fi networks	Windows에서 Wi-Fi 네트워크 목록을 가져올 수 없습니다
 Windows didn't take the certificate	Windows에서 인증서를 받아들이지 않았습니다
+Windows go under the dock	창이 독 아래까지 확장
 Windows notifications in the island	아일랜드의 Windows 알림
 Windows refused the change	Windows에서 변경을 거부했습니다
 Windows refused the change ({})	Windows에서 변경을 거부했습니다({})
 Windows' folder wasn't found	Windows 폴더를 찾을 수 없습니다
+Wired	유선
+With Auto-hide off: maximised windows fill the screen	자동 숨기기가 꺼져 있을 때: 최대화된 창이 화면 전체를 채웁니다
 With Auto-hide on	자동 숨기기가 켜져 있을 때
 With more than one screen	화면이 두 개 이상일 때
+Without it, right-click the island for Settings and Quit	없으면 아일랜드를 마우스 오른쪽 단추로 클릭해 설정과 종료
+Without it, the strip lights up only under the pointer	끄면 포인터를 올렸을 때만 표시됩니다
+Working	작업 중
 Write something down…	메모를 입력하세요…
 W{}	{}주차
+Yes	예
 Yesterday	어제
 You're all caught up	모두 확인했습니다
 Your calendars	내 캘린더
@@ -327,138 +429,17 @@ Your {} minute timer	{}분 타이머
 not on this PC yet	아직 이 PC에 없음
 now	방금
 permission wasn't given	권한이 부여되지 않음
-there is no app to update	업데이트할 앱이 없음
 {} bytes	{}바이트
 {} days ago	{}일 전
 {} events	일정 {}개
 {} is out of range	{}이(가) 범위를 벗어났습니다
-{} is ready	{} 준비됨
 {} more, scroll here	{}개 더 있음, 여기서 스크롤
 {} on the shelf	선반에 {}개
+{} sessions	세션 {}개
+{} unread	{}개 읽지 않음
+{} waiting	{}개 대기 중
 {} — {} windows	{} — 창 {}개
-{}: open the island and click Update	{}: 아일랜드를 열고 업데이트를 클릭하세요
+{}% · resets in {}	{}% · {} 후 초기화
 {}d	{}일
 {}h	{}시간
 {}m	{}분
-Thin line while music plays	음악 재생 중에도 얇은 선
-The closed island stays a thin line; hover it to see the music	닫힌 아일랜드가 얇은 선으로 유지됩니다. 포인터를 올리면 음악이 보입니다
-Song title on the closed island	닫힌 아일랜드에 곡 제목 표시
-Wider while music plays, with the title and artist beside the cover	음악이 재생되는 동안 넓어지며 커버 옆에 제목과 아티스트를 표시
-Windows go under the dock	창이 독 아래까지 확장
-With Auto-hide off: maximised windows fill the screen	자동 숨기기가 꺼져 있을 때: 최대화된 창이 화면 전체를 채웁니다
-Line on Show desktop	바탕 화면 보기의 선
-Without it, the strip lights up only under the pointer	끄면 포인터를 올렸을 때만 표시됩니다
-Volume with the wheel	휠로 볼륨 조절
-Scroll over the dock to turn the volume	독 위에서 스크롤하여 볼륨을 조절합니다
-End task	작업 끝내기
-Keyboard language	키보드 언어
-Shown when you have more than one; a click switches	키보드 언어가 여러 개일 때 표시됩니다. 클릭하면 언어가 바뀝니다
-Start button	시작 단추
-The Windows logo in your accent colour, or in Windows' blue	Windows 로고를 강조 색 또는 Windows 파란색으로
-Windows blue	Windows 파란색
-Keep room for the island	아일랜드 공간 확보
-Maximised and snapped windows stop below it	최대화하거나 스냅한 창은 그 아래에서 멈춥니다
-Length	길이
-Fitted to its apps, or along the whole edge like Windows' taskbar	앱에 맞추거나 Windows 작업 표시줄처럼 가장자리 전체로
-Fit	맞춤
-Full width	전체 너비
-Full over maximised windows	최대화된 창 위에서 전체 너비
-Network on the dock	독에 네트워크 표시
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi 또는 유선 연결을 표시합니다. 클릭하면 네트워크 속도가 표시됩니다
-Network speed always shown	네트워크 속도 항상 표시
-Down and up beside the icon, every second	아이콘 옆에 다운로드와 업로드를 매초 표시
-Sound on the dock	독에 소리 표시
-Its level; a click opens the volume, the wheel over it turns it	음량을 표시합니다. 클릭하면 음량이 열리고, 위에서 휠을 돌리면 바뀝니다
-Quick settings	빠른 설정
-Wired	유선
-Not connected	연결되지 않음
-Mono	모노
-Quick settings button	빠른 설정 버튼
-Never	표시 안 함
-Add a reminder, e.g. Meeting 15:30	알림 추가 (예: 회의 15:30)
-Volume, Wi-Fi and more in one click	볼륨, Wi-Fi 등을 한 번의 클릭으로
-Desktop PCs only	데스크톱 PC만
-Without it, right-click the island for Settings and Quit	없으면 아일랜드를 마우스 오른쪽 단추로 클릭해 설정과 종료
-Pop up when Windows' banners are off	Windows 알림 배너를 꺼도 팝업 표시
-Turn off an app's banners in Windows to see it only here	아일랜드에서만 알림을 보려면 Windows에서 해당 앱의 알림 배너를 끄세요
-Support PixelPerch	PixelPerch 후원하기
-Start on the dock	독에 시작 단추
-Off: the Windows key still opens Start	끄기: Windows 키로 계속 시작을 열 수 있습니다
-Disconnected	연결 끊김
-When a network connects or disconnects	네트워크가 연결되거나 끊길 때
-Bluetooth devices disconnecting	Bluetooth 장치 연결 끊김
-(no subject)	(제목 없음)
-Checking Gmail…	Gmail 확인 중…
-Couldn't reach Gmail.	Gmail에 연결할 수 없습니다.
-Inbox is empty	받은편지함이 비어 있습니다
-Install gws to see your mail.	메일을 보려면 gws를 설치하세요.
-Invite	초대
-Mail	메일
-Maybe	미정
-No	아니요
-Run gws auth login to sign in.	로그인하려면 gws auth login을 실행하세요.
-Yes	예
-{} unread	{}개 읽지 않음
-Lofi	로파이
-Mood	분위기
-Focus	집중
-Chill	휴식
-Sleepy	수면
-Ambience	배경음
-Vinyl crackle	LP 잡음
-Press play to start	재생을 눌러 시작
-Audio device lost. Press play to retry.	오디오 장치가 끊겼습니다. 재생을 눌러 다시 시도하세요.
-1 session	세션 1개
-5h limit	5시간 한도
-7d limit	7일 한도
-Claude	Claude
-Claude Code	Claude Code
-Claude Code already has a status line set.	Claude Code에 이미 상태 표시줄이 설정되어 있습니다.
-Claude Code's settings.json couldn't be read.	Claude Code의 settings.json을 읽을 수 없습니다.
-Claude waiting	Claude 입력 대기
-Connect Claude Code	Claude Code 연결
-Connect again to update PixelPerch's path in Claude Code.	Claude Code의 PixelPerch 경로를 업데이트하려면 다시 연결하세요.
-Couldn't update Claude Code's settings.	Claude Code 설정을 업데이트할 수 없습니다.
-Done	완료
-No active sessions	활성 세션 없음
-PixelPerch moved	PixelPerch 위치가 변경됨
-See live sessions, alerts and usage from Claude Code hooks.	Claude Code 훅으로 실시간 세션, 알림 및 사용량을 확인합니다.
-Start a session in Claude Code to see it here.	Claude Code에서 세션을 시작하면 여기에 표시됩니다.
-Waiting for you	입력 대기 중
-When a Claude Code session needs your input	Claude Code 세션이 입력을 기다릴 때
-Working	작업 중
-{} sessions	세션 {}개
-{} waiting	{}개 대기 중
-{}% · resets in {}	{}% · {} 후 초기화
-Connect a microphone to start transcribing.	받아쓰기를 시작하려면 마이크를 연결하세요.
-Could not save the transcript file.	받아쓰기 파일을 저장할 수 없습니다.
-GEMINI_API_KEY is not set	GEMINI_API_KEY가 설정되지 않음
-Gemini rejected the API key.	Gemini가 API 키를 거부했습니다.
-Gemini transcription request failed.	Gemini 받아쓰기 요청에 실패했습니다.
-Gemini transcription timed out.	Gemini 받아쓰기 시간이 초과되었습니다.
-Listen	듣기
-Listening	듣는 중
-Listening is off	듣기가 꺼져 있습니다
-Mic blocked	마이크 차단됨
-Microphone access is blocked in Windows Privacy settings.	Windows 개인 정보 설정에서 마이크 액세스가 차단되어 있습니다.
-Microphone blocked	마이크 차단됨
-No API key	API 키 없음
-No microphone	마이크 없음
-No microphone found	마이크를 찾을 수 없음
-No transcript lines yet today	오늘 기록된 내용이 아직 없습니다
-Open transcripts folder	기록 폴더 열기
-Pause	일시 중지
-Pause until 8:00 tomorrow	내일 오전 8:00까지 일시 중지
-Paused until 8:00	8:00까지 일시 중지됨
-Pinned device unplugged; using system default.	고정된 장치가 분리되어 시스템 기본값을 사용합니다.
-Resume	다시 시작
-Set GEMINI_API_KEY in your environment to transcribe.	받아쓰기하려면 환경 변수 GEMINI_API_KEY를 설정하세요.
-Set the GEMINI_API_KEY environment variable to start transcribing.	받아쓰기를 시작하려면 GEMINI_API_KEY 환경 변수를 설정하세요.
-Speaker	스피커
-Speech heard	음성 감지됨
-Speech will appear here as it is transcribed.	음성이 변환되면 여기에 표시됩니다.
-Switch it on to transcribe your mic and speakers.	켜면 마이크와 스피커 소리를 받아씁니다.
-System default	시스템 기본값
-Today's transcript	오늘의 기록
-Transcribes mic and speakers via Gemini once switched on.	켜면 Gemini로 마이크와 스피커 소리를 받아씁니다.
-Transcript	기록

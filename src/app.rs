@@ -45,9 +45,8 @@ use crate::render::island::IslandVisual;
 use crate::taskbar::{self, clock};
 use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
-use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, draw_update, step_tab};
+use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
-use crate::update::{self, Finished, Status};
 use crate::window::tray::{Tray, TrayCommand};
 use crate::window::{foreground, overlay};
 
@@ -62,7 +61,6 @@ const OSD_AWAY_MS: u64 = 2500;
 const TIMER_IDLE: usize = 6;
 /// The file preview follows the selection.
 const TIMER_PREVIEW: usize = 8;
-const GLYPH_UPDATE: char = '\u{E896}';
 const GLYPH_BELL_OFF: char = '\u{E7ED}';
 /// Windows have settled after another one came to the front.
 const TIMER_SETTLE: usize = 11;
@@ -485,10 +483,10 @@ impl App {
         crate::shelf::drop::accept(hwnd, app.tx.clone());
         app.apply_autostart();
         app.look_at_wallpaper(false);
-        match update::finish() {
-            Some(Finished::New) => app.note(GLYPH_UPDATE, tr("Updated"), &trf("This is PixelPerch {}", &[&env!("CARGO_PKG_VERSION")])),
-            Some(Finished::Not) => app.push_popup(PopupKind::Error(tr("The update couldn't be put in place. Nothing has changed.").into())),
-            None => {}
+        if !crate::store::STORE {
+            if let Some(dir) = crate::config::data_dir().parent() {
+                crate::setup::install::tidy(dir);
+            }
         }
         Ok(app)
     }
@@ -547,7 +545,6 @@ impl App {
             self.volume_keys = None;
         }
         self.update_volume_keys();
-        update::sync(self.cfg.current.general.updates, &self.tx);
         if !self.cfg.current.preview.enabled {
             self.preview = None;
         } else if self.preview.is_none() {
@@ -868,9 +865,6 @@ impl App {
             match size {
                 SizeClass::Expanded => {
                     let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
-                    if matches!(update::status(), Status::Ready(_)) {
-                        draw_update(p, full, order.len(), &mut hits);
-                    }
                     panels[active].draw(p, area, &mut hits);
                 }
                 SizeClass::Slim => {}
@@ -1144,10 +1138,6 @@ impl App {
                 self.select_tab(*id);
                 false
             }
-            Action::Update => {
-                self.install_update();
-                false
-            }
             a => self.with_active(|p, ctx| p.on_action(a, ctx)),
         };
         if redraw {
@@ -1182,7 +1172,6 @@ impl App {
                 crate::ui::app_icons::add(&self.dev, aumid, size, &pixels);
                 self.redraw();
             }
-            AppEvent::Update(s) => self.on_update(s),
             AppEvent::Identity(ref how) => {
                 self.on_identity(how);
                 self.route_to_panels(&e);
@@ -1519,7 +1508,6 @@ impl App {
                 self.quit();
             },
             TrayCommand::Quit => self.quit(),
-            TrayCommand::Update => self.install_update(),
             TrayCommand::ShowWindowsTaskbar => match crate::settings::edit::save_key("taskbar", "enabled", "false") {
                 // Act at once; the config watcher's reload then finds nothing to change.
                 Ok(cfg) => taskbar::sync(&cfg, &self.dev, &self.tx),
@@ -1529,26 +1517,6 @@ impl App {
                 }
             },
         }
-    }
-
-    /// The setup takes over, and starts the new version.
-    fn install_update(&mut self) {
-        match update::install() {
-            Ok(()) => self.quit(),
-            Err(e) => self.push_popup(PopupKind::Error(e)),
-        }
-    }
-
-    fn on_update(&mut self, s: Status) {
-        let version = match &s {
-            Status::Ready(o) => o.version.clone(),
-            _ => String::new(),
-        };
-        if update::note(s) {
-            self.note(GLYPH_UPDATE, tr("Update ready"), &trf("{}: open the island and click Update", &[&version]));
-        }
-        crate::settings::window::refresh();
-        self.redraw();
     }
 
     /// Notifications were set up, or not.
@@ -1570,7 +1538,7 @@ impl App {
 
     /// The tray icon's menu, at the cursor.
     fn show_app_menu(&mut self) {
-        if let Some(cmd) = self.tray.show_menu(self.paused, taskbar::enabled(), matches!(update::status(), Status::Ready(_)), crate::window::tray::wants_dark_menu(self.cfg.current.active_theme())) {
+        if let Some(cmd) = self.tray.show_menu(self.paused, taskbar::enabled(), crate::window::tray::wants_dark_menu(self.cfg.current.active_theme())) {
             self.run_tray(cmd);
         }
     }

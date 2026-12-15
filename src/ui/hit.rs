@@ -7,8 +7,6 @@ use crate::panels::PanelId;
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
     SelectTab(PanelId),
-    /// Put the fetched update in place.
-    Update,
     Lofi(crate::lofi::panel::LofiAction),
     Notif(crate::notifications::panel::NotifAction),
     Cal(crate::calendar::panel::CalAction),

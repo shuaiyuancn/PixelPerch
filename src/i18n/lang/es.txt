@@ -5,22 +5,31 @@
 # or write {0}, {1}... to put the values in another order.
 # Lines starting with # are comments. Text with no line here shows in English.
 # Don't translate PixelPerch, Windows, or names of other products.
+(no subject)	(Sin asunto)
 1 event	1 evento
+1 session	1 sesión
+5h limit	Límite 5 h
+7d limit	Límite 7 d
 A note before events	Un aviso antes de los eventos
 A thin strip at the end of the dock	Una franja fina al final del dock
+About	Acerca de
 Accent colour	Color de énfasis
+Add a reminder, e.g. Meeting 15:30	Añade un recordatorio, p. ej. Reunión 15:30
 Add a time, like 6pm or tomorrow	Añade una hora, como 18:00
 All apps	Todas las aplicaciones
 All day	Todo el día
 Allow it in Windows Settings › Privacy & security › Notifications	Permítelo en Configuración de Windows › Privacidad y seguridad › Notificaciones
 Always	Siempre
+Ambience	Sonido ambiente
 Animation speed	Velocidad de animación
 Appearance	Apariencia
 Apps on each screen	Aplicaciones en cada pantalla
+Audio device lost. Press play to retry.	Dispositivo de audio perdido. Pulsa reproducir para reintentar.
 Auto-hide	Ocultar automáticamente
 Behaviour	Comportamiento
 Black	Negro
 Bluetooth devices	Dispositivos Bluetooth
+Bluetooth devices disconnecting	Dispositivos Bluetooth que se desconectan
 Bottom	Inferior
 Brightness	Brillo
 Busy	Ocupado
@@ -29,8 +38,14 @@ Calm	Calma
 Can't be read	No se puede leer
 Caps Lock	Bloq Mayús
 Change	Cambiar
-Check for updates	Buscar actualizaciones
+Checking Gmail…	Consultando Gmail…
 Checking the link…	Comprobando el vínculo…
+Chill	Relajado
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code ya tiene una línea de estado configurada.
+Claude Code's settings.json couldn't be read.	No se pudo leer el archivo settings.json de Claude Code.
+Claude waiting	Claude esperando
 Clear	Borrar
 Clear all	Borrar todo
 Clear all?	¿Borrar todo?
@@ -46,27 +61,41 @@ Closed corners	Esquinas (cerrada)
 Closed height	Alto (cerrada)
 Closed width	Ancho (cerrada)
 Colours of the island	Colores de la isla
+Connect Claude Code	Conectar Claude Code
+Connect a microphone to start transcribing.	Conecta un micrófono para empezar a transcribir.
+Connect again to update PixelPerch's path in Claude Code.	Vuelve a conectar para actualizar la ruta de PixelPerch en Claude Code.
 Connected	Conectado
 Copy	Copiar
 Copy the ICS link, then press Paste link.	Copia el vínculo ICS y pulsa Pegar vínculo.
 Copy the link, then press Paste link.	Copia el vínculo y pulsa Pegar vínculo.
 Copy “Secret address in iCal format”, then press Paste link.	Copia “Dirección secreta en formato iCal” y pulsa Pegar vínculo.
+Could not save the transcript file.	No se pudo guardar el archivo de transcripción.
+Couldn't reach Gmail.	No se pudo conectar con Gmail.
+Couldn't update Claude Code's settings.	No se pudo actualizar la configuración de Claude Code.
 Counts an app's new notifications on its icon	Muestra en el icono las notificaciones nuevas de cada aplicación
 Data & about	Datos e información
 Data folder	Carpeta de datos
 Delete it?	¿Eliminar?
 Delete settings and history too	Eliminar también la configuración y el historial
+Desktop PCs only	Solo PC de escritorio
 Disconnect	Desconectar
+Disconnected	Desconectado
+Done	Listo
+Down and up beside the icon, every second	Bajada y subida junto al icono, cada segundo
 Drag all	Arrastrar todo
 Drop files here	Suelta archivos aquí
 Dynamic Island and dock	Dynamic Island y dock
 Empty pill	Píldora vacía
+End task	Finalizar tarea
 Events from the calendars you use	Eventos de los calendarios que usas
 Every screen	Todas las pantallas
 File shelf	Estante de archivos
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Busca “URL de suscripción al calendario” (o el “Feed del calendario del proyecto” de un proyecto).
+Fit	Ajustar
+Fitted to its apps, or along the whole edge like Windows' taskbar	Ajustado a sus aplicaciones o a todo el borde como la barra de tareas de Windows
 Floating	Flotante
 Floating shape only	Solo con forma flotante
+Focus	Enfoque
 Folder	Carpeta
 Folder with 1 item	Carpeta con 1 elemento
 Folder with 10,000 items or more	Carpeta con 10.000 elementos o más
@@ -75,11 +104,16 @@ Follow mouse	Seguir al mouse
 Forest	Bosque
 Found 1 event in {} ✓	1 evento encontrado en {} ✓
 Found {} events in {} ✓	{} eventos encontrados en {} ✓
+Full over maximised windows	Completo sobre ventanas maximizadas
+Full width	Ancho completo
+GEMINI_API_KEY is not set	GEMINI_API_KEY no está configurada
 Games and videos get the whole screen	Los juegos y vídeos ocupan toda la pantalla
 Gap from edge	Margen del borde
 Gap from top	Margen superior
+Gemini rejected the API key.	Gemini rechazó la clave API.
+Gemini transcription request failed.	Error en la solicitud de transcripción de Gemini.
+Gemini transcription timed out.	Tiempo de espera agotado en la transcripción de Gemini.
 General	General
-GitHub couldn't be asked	No se pudo consultar GitHub
 Glass	Cristal
 Google Calendar, Outlook or Todoist, by their secret link	Google Calendar, Outlook o Todoist, con su vínculo secreto
 Graphite	Grafito
@@ -102,45 +136,71 @@ Icon zoom	Zoom de iconos
 Icons grow under the pointer	Los iconos crecen bajo el puntero
 In Explorer and on the desktop; arrow keys go on, Space or Esc closes	En el Explorador y el escritorio; las flechas avanzan, Espacio o Esc cierra
 In {} days	En {} días
+Inbox is empty	La bandeja de entrada está vacía
 Install	Instalar
-Install and restart	Instalar y reiniciar
-Install update	Instalar actualización
+Install gws to see your mail.	Instala gws para ver tu correo.
 Installing. Windows asks for your permission for notifications…	Instalando. Windows te pide permiso para las notificaciones…
 Installing…	Instalando…
+Invite	Invitación
 Island	Isla
 It couldn't be put in that folder: {}	No se pudo poner en esa carpeta: {}
 It couldn't be started: {}	No se pudo iniciar: {}
 It is in {}	Está en {}
 It starts with Windows, for this account only.	Se inicia con Windows, solo en esta cuenta.
+Its level; a click opens the volume, the wheel over it turns it	Muestra el volumen; un clic lo abre y la rueda encima lo cambia
 Its settings and history are gone too.	Su configuración y su historial también se han eliminado.
 Its settings are kept for the next time.	Su configuración se guarda para la próxima vez.
 Keep on the shelf	Dejar en el estante
 Keep pill	Mantener píldora
+Keep room for the island	Reservar espacio para la isla
+Keyboard language	Idioma del teclado
 Language	Idioma
 Left	Izquierda
+Length	Longitud
 Light	Claro
-Look for updates	Comprobar actualizaciones
-Looking…	Buscando…
+Line on Show desktop	Línea en Mostrar escritorio
+Listen	Escuchar
+Listening	Escuchando
+Listening is off	La escucha está desactivada
+Lofi	Lofi
+Mail	Correo
 Main screen	Pantalla principal
+Maximised and snapped windows stop below it	Las ventanas maximizadas y acopladas quedan debajo
+Maybe	Quizás
+Mic blocked	Micrófono bloqueado
 Microphone	Micrófono
+Microphone access is blocked in Windows Privacy settings.	El acceso al micrófono está bloqueado en la privacidad de Windows.
+Microphone blocked	Micrófono bloqueado
 Microphone in use	Micrófono en uso
 Microphone is muted	El micrófono está silenciado
 Microphone mute	Micrófono silenciado
 Microphone on the dock	Micrófono en el dock
 Mirror Windows notifications in the island	Reflejar las notificaciones de Windows en la isla
+Mono	Gris
+Mood	Ambiente
 More apps	Más aplicaciones
 Move	Mover
 Music	Música
 Muted	Silenciado
 Muted apps	Aplicaciones silenciadas
 Needs a password: opening Windows' Wi-Fi list	Requiere contraseña: abriendo la lista Wi-Fi de Windows
+Network on the dock	Red en el dock
+Network speed always shown	Velocidad de red siempre visible
+Never	Nunca
 New note	Nueva nota
 New notifications drop down from the island	Las notificaciones nuevas bajan desde la isla
 New notifications from your apps show up here	Las notificaciones nuevas de tus aplicaciones aparecen aquí
 Next: {}	Próximo: {}
+No	No
+No API key	Sin clave API
+No active sessions	No hay sesiones activas
+No microphone	Sin micrófono
+No microphone found	No se encontró ningún micrófono
 No more fit	No caben más
+No transcript lines yet today	Aún no hay líneas transcritas hoy
 None. Use the bell-off button on a notification to mute its app.	Ninguna. Usa el botón de campana tachada de una notificación para silenciar su aplicación.
 Normal	Normal
+Not connected	Sin conexión
 Not read yet	Aún no leído
 Not set up	No configurado
 Not supported on this Windows build	No compatible con esta compilación de Windows
@@ -159,8 +219,8 @@ Notifications: set up	Notificaciones: configuradas
 Ocean	Océano
 Of the words in the island, the dock and Settings	De los textos de la isla, el dock y Configuración
 Off	Desactivado
+Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio
 On	Activado
-On GitHub, every 10 minutes; they are installed when you say so	En GitHub, cada 10 minutos; se instalan cuando tú digas
 On the island, 10 minutes before each one starts	En la isla, 10 minutos antes de que empiece cada uno
 On the left, under “Settings for my calendars”, pick a calendar.	A la izquierda, en “Configuración de mis calendarios”, elige un calendario.
 One moment	Un momento
@@ -176,15 +236,20 @@ Open config file	Abrir archivo de configuración
 Open corners	Esquinas (abierta)
 Open data folder	Abrir carpeta de datos
 Open height	Alto (abierta)
+Open transcripts folder	Abrir carpeta de transcripciones
 Open width	Ancho (abierta)
 Open {}	Abrir {}
 Opens Windows' search	Abre la búsqueda de Windows
 Over maximised windows	Sobre ventanas maximizadas
 Paste link	Pegar vínculo
+Pause	Pausar
 Pause notch	Pausar muesca
+Pause until 8:00 tomorrow	Pausar hasta las 8:00 mañana
 Paused	En pausa
+Paused until 8:00	Pausado hasta las 8:00
 Permission wasn't given	No se concedió el permiso
 Pin to taskbar	Anclar a la barra de tareas
+Pinned device unplugged; using system default.	Dispositivo fijado desconectado; usando el predeterminado.
 PixelPerch Settings	Configuración de PixelPerch
 PixelPerch Setup	Instalación de PixelPerch
 PixelPerch is removed	PixelPerch se ha quitado
@@ -192,14 +257,19 @@ PixelPerch is running	PixelPerch se está ejecutando
 PixelPerch is still in use: {}	PixelPerch aún está en uso: {}
 PixelPerch is still running and couldn't be closed: {}	PixelPerch sigue en ejecución y no se pudo cerrar: {}
 PixelPerch isn't in that folder any more	PixelPerch ya no está en esa carpeta
+PixelPerch moved	PixelPerch se movió
 PixelPerch needs Windows 11.	PixelPerch requiere Windows 11.
 PixelPerch's own dock	El propio dock de PixelPerch
+Pop up when Windows' banners are off	Mostrar avisos aunque Windows no muestre banners
 Popup time	Duración de los avisos
 Popups	Avisos emergentes
+Press play to start	Pulsa reproducir para empezar
 Preview files with Space	Vista previa de archivos con Espacio
 Project page	Página del proyecto
 Push the pointer against the edge to bring the dock back	Empuja el puntero contra el borde para que vuelva el dock
 Quick	Rápida
+Quick settings	Configuración rápida
+Quick settings button	Botón de configuración rápida
 Quit	Salir
 Rain	Lluvia
 Reminder	Recordatorio
@@ -209,8 +279,10 @@ Remove PixelPerch from this PC?	¿Quitar PixelPerch de este PC?
 Removing. Windows may ask for your permission…	Quitando. Windows puede pedirte permiso…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Deja el puntero sobre la isla en la parte superior de la pantalla para abrirla. Se inicia con Windows; eso y todo lo demás está en su Configuración.
 Restart	Reiniciar
+Resume	Reanudar
 Right	Derecha
 Rose	Rosa
+Run gws auth login to sign in.	Ejecuta gws auth login para iniciar sesión.
 Same as Windows	Igual que Windows
 Saved just now	Guardado ahora mismo
 Saved {} ago	Guardado hace {}
@@ -218,8 +290,12 @@ Say Yes when Windows asks	Di Sí cuando Windows pregunte
 Scales the island, dock and Settings together	Escala la isla, el dock y Configuración juntos
 Screen	Pantalla
 Screens	Pantallas
+Scroll over the dock to turn the volume	Desplázate sobre el dock para cambiar el volumen
 Search	Buscar
 Search on the dock	Búsqueda en el dock
+See live sessions, alerts and usage from Claude Code hooks.	Consulta sesiones activas, avisos y uso desde los hooks de Claude Code.
+Set GEMINI_API_KEY in your environment to transcribe.	Define GEMINI_API_KEY en tu entorno para transcribir.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Configura la variable de entorno GEMINI_API_KEY para empezar a transcribir.
 Set up	Configurar
 Setting up	Configurando
 Settings	Configuración
@@ -233,19 +309,32 @@ Show hidden icons	Mostrar iconos ocultos
 Show notch	Mostrar muesca
 Show notifications	Mostrar notificaciones
 Show tray icon	Mostrar icono de bandeja
+Shown when you have more than one; a click switches	Aparece si hay varios idiomas de teclado. Haz clic para cambiar de idioma
 Shows when it's muted or in use; a click opens its settings	Aparece si el micrófono está silenciado o en uso. Haz clic para configurarlo
 Shrink to a thin line so it never covers tabs	Reducir a una línea fina para no tapar pestañas
 Side	Lado
 Size	Tamaño
+Sleepy	Sueño
 Solid when closed	Opaca al cerrarse
 Some files are still in use: {}	Algunos archivos siguen en uso: {}
+Song title on the closed island	Título de la canción en la isla cerrada
 Sound	Sonido
+Sound on the dock	Sonido en el dock
 Space between an island dock and the screen edge	Espacio entre un dock en isla y el borde de la pantalla
+Speaker	Altavoz
 Speakers	Altavoces
+Speech heard	Voz detectada
+Speech will appear here as it is transcribed.	La voz aparecerá aquí a medida que se transcriba.
 Start	Inicio
+Start a session in Claude Code to see it here.	Inicia una sesión en Claude Code para verla aquí.
+Start button	Botón Inicio
+Start on the dock	Inicio en el dock
 Start with Windows	Iniciar con Windows
-Startup, updates and where the island shows	Inicio, actualizaciones y dónde aparece la isla
+Startup and where the island shows	Inicio y dónde se muestra la isla
 Sunset	Atardecer
+Support PixelPerch	Apoyar PixelPerch
+Switch it on to transcribe your mic and speakers.	Actívalo para transcribir tu micrófono y altavoces.
+System default	Predeterminado del sistema
 Tabs	Pestañas
 Task Manager	Administrador de tareas
 Taskbar	Barra de tareas
@@ -255,32 +344,34 @@ That didn't work	No funcionó
 That isn't a calendar link: copy the link first, then press Paste link.	Eso no es un vínculo de calendario: copia primero el vínculo y pulsa Pegar vínculo.
 That link gives a web page, not a calendar: copy the secret (iCal) address.	Ese vínculo lleva a una página web, no a un calendario: copia la dirección secreta (iCal).
 That time is over	Esa hora ya pasó
+The Windows logo in your accent colour, or in Windows' blue	El logotipo de Windows en tu color de énfasis o en el azul de Windows
+The closed island stays a thin line; hover it to see the music	La isla cerrada sigue siendo una línea fina; pasa el puntero para ver la música
 The dock sits in the middle of this edge	El dock se sitúa en el centro de este borde
 The link didn't answer: check the internet connection, or copy it again.	El vínculo no respondió: comprueba la conexión a Internet o vuelve a copiarlo.
 The notch already shows the time when nothing is playing	La muesca ya muestra la hora cuando no suena nada
 The shelf is full	El estante está lleno
-The update couldn't be put in place. Nothing has changed.	No se pudo aplicar la actualización. No ha cambiado nada.
-The update is being fetched again	Se está volviendo a descargar la actualización
 The window couldn't be opened.	No se pudo abrir la ventana.
 Theme	Tema
 Theme, shape and size of the island	Tema, forma y tamaño de la isla
 Then go to another folder or app and drag them out again	Luego ve a otra carpeta o aplicación y arrástralos fuera
-There is no update	No hay actualizaciones
 These never pop up	Las notificaciones de estas apps no se despliegan en la isla
 Thin line	Línea fina
 Thin line thickness	Grosor de la línea fina
+Thin line while music plays	Línea fina mientras suena música
 This file can't be read: {}	No se puede leer este archivo: {}
 This file isn't whole ({} names)	Este archivo está incompleto ({} nombres)
-This is PixelPerch {}	Esto es PixelPerch {}
-This is the newest	Es la versión más reciente
 Time's up	Se acabó el tiempo
 To drag out again anywhere	Para arrastrar de nuevo a cualquier sitio
 Today	Hoy
+Today's transcript	Transcripción de hoy
 Tomorrow	Mañana
 Top	Superior
+Transcribes mic and speakers via Gemini once switched on.	Transcribe micrófono y altavoces con Gemini cuando está activado.
+Transcript	Transcripción
 Try again	Reintentar
 Turn auto-hide off	Desactivar ocultación automática
 Turn auto-hide on	Activar ocultación automática
+Turn off an app's banners in Windows to see it only here	Desactiva los banners de la app en Windows para ver sus avisos solo en la isla
 Turn on location for desktop apps to see networks	Activa la ubicación para aplicaciones de escritorio para ver redes
 Under “Publish a calendar”, pick a calendar and “Can view all details”, then Publish.	En “Publicar un calendario”, elige un calendario y “Puede ver todos los detalles” y luego Publicar.
 Unpin from taskbar	Desanclar de la barra de tareas
@@ -288,38 +379,49 @@ Unread badges	Distintivos de no leídos
 Until {}	Hasta {}
 Untitled window	Ventana sin título
 Up to 8 calendars can be followed.	Puedes seguir hasta 8 calendarios.
-Update	Actualizar
-Update ready	Actualización lista
-Updated	Actualizado
-Updates	Actualizaciones
-Updates come from the Microsoft Store	Las actualizaciones llegan desde Microsoft Store
 Use PixelPerch's taskbar	Usar la barra de tareas de PixelPerch
 Version {}	Versión {}
+Vinyl crackle	Crujido de vinilo
 Violet	Violeta
 Volume	Volumen
+Volume with the wheel	Volumen con la rueda
+Volume, Wi-Fi and more in one click	Volumen, Wi-Fi y más en un clic
+Waiting for you	Esperándote
 Wallpaper	Fondo de pantalla
 What drops down from the island	Lo que baja desde la isla
 What the closed island shows	Lo que muestra la isla cerrada
+When a Claude Code session needs your input	Cuando una sesión de Claude Code necesita tu respuesta
+When a network connects or disconnects	Cuando una red se conecta o se desconecta
 When nothing is playing	Cuando no suena nada
 Where PixelPerch goes	Dónde se instala PixelPerch
 Where things are kept, and the version	Dónde se guardan las cosas y la versión
 Which monitor shows the island	Qué monitor muestra la isla
 Which tabs the open island has	Qué pestañas tiene la isla abierta
 Wi-Fi	Wi-Fi
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi o cable. Haz clic para ver la velocidad de la red
+Wider while music plays, with the title and artist beside the cover	Más ancha mientras suena música, con el título y el artista junto a la portada
 Windows asks for your permission once	Windows te pide permiso una vez
 Windows asks once; PixelPerch then restarts	Windows pregunta una vez; luego PixelPerch se reinicia
 Windows behind don't show through; music colours still do	Las ventanas de detrás no se transparentan; los colores de la música sí
+Windows blue	Azul de Windows
 Windows couldn't join {}	Windows no pudo conectarse a {}
 Windows couldn't list Wi-Fi networks	Windows no pudo mostrar las redes Wi-Fi
 Windows didn't take the certificate	Windows no aceptó el certificado
+Windows go under the dock	Las ventanas pasan bajo el dock
 Windows notifications in the island	Notificaciones de Windows en la isla
 Windows refused the change	Windows rechazó el cambio
 Windows refused the change ({})	Windows rechazó el cambio ({})
 Windows' folder wasn't found	No se encontró la carpeta de Windows
+Wired	Cable
+With Auto-hide off: maximised windows fill the screen	Con Ocultar automáticamente desactivado: las ventanas maximizadas ocupan toda la pantalla
 With Auto-hide on	Con Ocultar automáticamente activado
 With more than one screen	Con más de una pantalla
+Without it, right-click the island for Settings and Quit	Sin él, haz clic derecho en la isla para Configuración y Salir
+Without it, the strip lights up only under the pointer	Sin ella, la franja solo se ilumina bajo el puntero
+Working	Trabajando
 Write something down…	Escribe algo…
 W{}	S{}
+Yes	Sí
 Yesterday	Ayer
 You're all caught up	Estás al día
 Your calendars	Tus calendarios
@@ -327,138 +429,17 @@ Your {} minute timer	Tu temporizador de {} minutos
 not on this PC yet	aún no está en este PC
 now	ahora
 permission wasn't given	no se concedió el permiso
-there is no app to update	no hay ninguna aplicación que actualizar
 {} bytes	{} bytes
 {} days ago	Hace {} días
 {} events	{} eventos
 {} is out of range	{} está fuera de alcance
-{} is ready	{} está listo
 {} more, scroll here	{} más, desplázate aquí
 {} on the shelf	{} en el estante
+{} sessions	{} sesiones
+{} unread	{} sin leer
+{} waiting	{} esperando
 {} — {} windows	{} — {} ventanas
-{}: open the island and click Update	{}: abre la isla y haz clic en Actualizar
+{}% · resets in {}	{}% · se reinicia en {}
 {}d	{} d
 {}h	{} h
 {}m	{} min
-Thin line while music plays	Línea fina mientras suena música
-The closed island stays a thin line; hover it to see the music	La isla cerrada sigue siendo una línea fina; pasa el puntero para ver la música
-Song title on the closed island	Título de la canción en la isla cerrada
-Wider while music plays, with the title and artist beside the cover	Más ancha mientras suena música, con el título y el artista junto a la portada
-Windows go under the dock	Las ventanas pasan bajo el dock
-With Auto-hide off: maximised windows fill the screen	Con Ocultar automáticamente desactivado: las ventanas maximizadas ocupan toda la pantalla
-Line on Show desktop	Línea en Mostrar escritorio
-Without it, the strip lights up only under the pointer	Sin ella, la franja solo se ilumina bajo el puntero
-Volume with the wheel	Volumen con la rueda
-Scroll over the dock to turn the volume	Desplázate sobre el dock para cambiar el volumen
-End task	Finalizar tarea
-Keyboard language	Idioma del teclado
-Shown when you have more than one; a click switches	Aparece si hay varios idiomas de teclado. Haz clic para cambiar de idioma
-Start button	Botón Inicio
-The Windows logo in your accent colour, or in Windows' blue	El logotipo de Windows en tu color de énfasis o en el azul de Windows
-Windows blue	Azul de Windows
-Keep room for the island	Reservar espacio para la isla
-Maximised and snapped windows stop below it	Las ventanas maximizadas y acopladas quedan debajo
-Length	Longitud
-Fitted to its apps, or along the whole edge like Windows' taskbar	Ajustado a sus aplicaciones o a todo el borde como la barra de tareas de Windows
-Fit	Ajustar
-Full width	Ancho completo
-Full over maximised windows	Completo sobre ventanas maximizadas
-Network on the dock	Red en el dock
-Wi-Fi or cable; a click shows how fast it is	Wi-Fi o cable. Haz clic para ver la velocidad de la red
-Network speed always shown	Velocidad de red siempre visible
-Down and up beside the icon, every second	Bajada y subida junto al icono, cada segundo
-Sound on the dock	Sonido en el dock
-Its level; a click opens the volume, the wheel over it turns it	Muestra el volumen; un clic lo abre y la rueda encima lo cambia
-Quick settings	Configuración rápida
-Wired	Cable
-Not connected	Sin conexión
-Mono	Gris
-Quick settings button	Botón de configuración rápida
-Never	Nunca
-Add a reminder, e.g. Meeting 15:30	Añade un recordatorio, p. ej. Reunión 15:30
-Volume, Wi-Fi and more in one click	Volumen, Wi-Fi y más en un clic
-Desktop PCs only	Solo PC de escritorio
-Without it, right-click the island for Settings and Quit	Sin él, haz clic derecho en la isla para Configuración y Salir
-Pop up when Windows' banners are off	Mostrar avisos aunque Windows no muestre banners
-Turn off an app's banners in Windows to see it only here	Desactiva los banners de la app en Windows para ver sus avisos solo en la isla
-Support PixelPerch	Apoyar PixelPerch
-Start on the dock	Inicio en el dock
-Off: the Windows key still opens Start	Desactivado: la tecla Windows sigue abriendo Inicio
-Disconnected	Desconectado
-When a network connects or disconnects	Cuando una red se conecta o se desconecta
-Bluetooth devices disconnecting	Dispositivos Bluetooth que se desconectan
-(no subject)	(Sin asunto)
-Checking Gmail…	Consultando Gmail…
-Couldn't reach Gmail.	No se pudo conectar con Gmail.
-Inbox is empty	La bandeja de entrada está vacía
-Install gws to see your mail.	Instala gws para ver tu correo.
-Invite	Invitación
-Mail	Correo
-Maybe	Quizás
-No	No
-Run gws auth login to sign in.	Ejecuta gws auth login para iniciar sesión.
-Yes	Sí
-{} unread	{} sin leer
-Lofi	Lofi
-Mood	Ambiente
-Focus	Enfoque
-Chill	Relajado
-Sleepy	Sueño
-Ambience	Sonido ambiente
-Vinyl crackle	Crujido de vinilo
-Press play to start	Pulsa reproducir para empezar
-Audio device lost. Press play to retry.	Dispositivo de audio perdido. Pulsa reproducir para reintentar.
-1 session	1 sesión
-5h limit	Límite 5 h
-7d limit	Límite 7 d
-Claude	Claude
-Claude Code	Claude Code
-Claude Code already has a status line set.	Claude Code ya tiene una línea de estado configurada.
-Claude Code's settings.json couldn't be read.	No se pudo leer el archivo settings.json de Claude Code.
-Claude waiting	Claude esperando
-Connect Claude Code	Conectar Claude Code
-Connect again to update PixelPerch's path in Claude Code.	Vuelve a conectar para actualizar la ruta de PixelPerch en Claude Code.
-Couldn't update Claude Code's settings.	No se pudo actualizar la configuración de Claude Code.
-Done	Listo
-No active sessions	No hay sesiones activas
-PixelPerch moved	PixelPerch se movió
-See live sessions, alerts and usage from Claude Code hooks.	Consulta sesiones activas, avisos y uso desde los hooks de Claude Code.
-Start a session in Claude Code to see it here.	Inicia una sesión en Claude Code para verla aquí.
-Waiting for you	Esperándote
-When a Claude Code session needs your input	Cuando una sesión de Claude Code necesita tu respuesta
-Working	Trabajando
-{} sessions	{} sesiones
-{} waiting	{} esperando
-{}% · resets in {}	{}% · se reinicia en {}
-Connect a microphone to start transcribing.	Conecta un micrófono para empezar a transcribir.
-Could not save the transcript file.	No se pudo guardar el archivo de transcripción.
-GEMINI_API_KEY is not set	GEMINI_API_KEY no está configurada
-Gemini rejected the API key.	Gemini rechazó la clave API.
-Gemini transcription request failed.	Error en la solicitud de transcripción de Gemini.
-Gemini transcription timed out.	Tiempo de espera agotado en la transcripción de Gemini.
-Listen	Escuchar
-Listening	Escuchando
-Listening is off	La escucha está desactivada
-Mic blocked	Micrófono bloqueado
-Microphone access is blocked in Windows Privacy settings.	El acceso al micrófono está bloqueado en la privacidad de Windows.
-Microphone blocked	Micrófono bloqueado
-No API key	Sin clave API
-No microphone	Sin micrófono
-No microphone found	No se encontró ningún micrófono
-No transcript lines yet today	Aún no hay líneas transcritas hoy
-Open transcripts folder	Abrir carpeta de transcripciones
-Pause	Pausar
-Pause until 8:00 tomorrow	Pausar hasta las 8:00 mañana
-Paused until 8:00	Pausado hasta las 8:00
-Pinned device unplugged; using system default.	Dispositivo fijado desconectado; usando el predeterminado.
-Resume	Reanudar
-Set GEMINI_API_KEY in your environment to transcribe.	Define GEMINI_API_KEY en tu entorno para transcribir.
-Set the GEMINI_API_KEY environment variable to start transcribing.	Configura la variable de entorno GEMINI_API_KEY para empezar a transcribir.
-Speaker	Altavoz
-Speech heard	Voz detectada
-Speech will appear here as it is transcribed.	La voz aparecerá aquí a medida que se transcriba.
-Switch it on to transcribe your mic and speakers.	Actívalo para transcribir tu micrófono y altavoces.
-System default	Predeterminado del sistema
-Today's transcript	Transcripción de hoy
-Transcribes mic and speakers via Gemini once switched on.	Transcribe micrófono y altavoces con Gemini cuando está activado.
-Transcript	Transcripción

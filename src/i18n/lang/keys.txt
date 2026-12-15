@@ -5,6 +5,7 @@
 7d limit
 A note before events
 A thin strip at the end of the dock
+About
 Accent colour
 Add a reminder, e.g. Meeting 15:30
 Add a time, like 6pm or tomorrow
@@ -30,7 +31,6 @@ Calm
 Can't be read
 Caps Lock
 Change
-Check for updates
 Checking Gmail…
 Checking the link…
 Chill
@@ -107,7 +107,6 @@ Gemini rejected the API key.
 Gemini transcription request failed.
 Gemini transcription timed out.
 General
-GitHub couldn't be asked
 Glass
 Google Calendar, Outlook or Todoist, by their secret link
 Graphite
@@ -132,9 +131,7 @@ In Explorer and on the desktop; arrow keys go on, Space or Esc closes
 In {} days
 Inbox is empty
 Install
-Install and restart
 Install gws to see your mail.
-Install update
 Installing. Windows asks for your permission for notifications…
 Installing…
 Invite
@@ -159,8 +156,6 @@ Listen
 Listening
 Listening is off
 Lofi
-Look for updates
-Looking…
 Mail
 Main screen
 Maximised and snapped windows stop below it
@@ -219,7 +214,6 @@ Of the words in the island, the dock and Settings
 Off
 Off: the Windows key still opens Start
 On
-On GitHub, every 10 minutes; they are installed when you say so
 On the island, 10 minutes before each one starts
 On the left, under “Settings for my calendars”, pick a calendar.
 One moment
@@ -329,7 +323,7 @@ Start a session in Claude Code to see it here.
 Start button
 Start on the dock
 Start with Windows
-Startup, updates and where the island shows
+Startup and where the island shows
 Sunset
 Support PixelPerch
 Switch it on to transcribe your mic and speakers.
@@ -349,21 +343,16 @@ The dock sits in the middle of this edge
 The link didn't answer: check the internet connection, or copy it again.
 The notch already shows the time when nothing is playing
 The shelf is full
-The update couldn't be put in place. Nothing has changed.
-The update is being fetched again
 The window couldn't be opened.
 Theme
 Theme, shape and size of the island
 Then go to another folder or app and drag them out again
-There is no update
 These never pop up
 Thin line
 Thin line thickness
 Thin line while music plays
 This file can't be read: {}
 This file isn't whole ({} names)
-This is PixelPerch {}
-This is the newest
 Time's up
 To drag out again anywhere
 Today
@@ -383,11 +372,6 @@ Unread badges
 Until {}
 Untitled window
 Up to 8 calendars can be followed.
-Update
-Update ready
-Updated
-Updates
-Updates come from the Microsoft Store
 Use PixelPerch's taskbar
 Version {}
 Vinyl crackle
@@ -438,12 +422,10 @@ Your {} minute timer
 not on this PC yet
 now
 permission wasn't given
-there is no app to update
 {} bytes
 {} days ago
 {} events
 {} is out of range
-{} is ready
 {} more, scroll here
 {} on the shelf
 {} sessions
@@ -451,7 +433,6 @@ there is no app to update
 {} waiting
 {} — {} windows
 {}% · resets in {}
-{}: open the island and click Update
 {}d
 {}h
 {}m

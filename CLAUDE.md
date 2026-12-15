@@ -14,7 +14,6 @@ cargo build --release                   # 1 to 4 minutes (LTO)
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1    # build, then install to .\app and start
 python scripts\pictures.py              # draws docs\pictures again (needs Pillow)
 python scripts\film.py                  # the README's film, link.png and dist\film.mp4 (needs ffmpeg too)
-powershell -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.2.3 -Notes "..." -Publish
 powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft Store's package, into dist
 ```
 
@@ -24,7 +23,7 @@ powershell -ExecutionPolicy Bypass -File scripts\store.ps1      # the Microsoft 
   LibreOffice, play with the tray). Read one before running it. Those called
   `picture_...` only draw pictures and are safe.
 - On the owner's PC, Rust is in `E:\Rust` and everything the build writes
-  belongs on `E:`, never on `C:`. `install.ps1` and `release.ps1` set this up.
+  belongs on `E:`, never on `C:`. `install.ps1` sets this up.
   For cargo by hand, set:
   `RUSTUP_HOME=E:\Rust\rustup`, `CARGO_HOME=E:\Rust\cargo`,
   `TEMP` and `TMP` = `<repo>\.tmp`, and put `E:\Rust\cargo\bin` on `PATH`.
@@ -71,8 +70,8 @@ all, and put aside as `.bad` when it can't be read. Text is typed into a
 keys are reported, and edits take effect at once (`config/watch.rs`). Dropped
 tab names in `panels` and their old config sections (`[music]`, `[search]`,
 `[ai]`, `[todo]`, `[widgets]`, `[wallpaper]`, `[wallpapers]`, `[tools]`,
-`[screenshots]`, `[taskmgr]`, `[screentime]`, `[clipboard]`, `[controls]`) are
-ignored quietly. The Settings window only changes single keys in the text
+`[screenshots]`, `[taskmgr]`, `[screentime]`, `[clipboard]`, `[controls]`)
+and `[general] updates` are ignored quietly. The Settings window only changes single keys in the text
 (`settings/edit.rs`), so comments and order stay.
 
 | Folder | What is in it |
@@ -86,7 +85,7 @@ ignored quietly. The Settings window only changes single keys in the text
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
 | `settings/` | the Settings window |
-| `setup/`, `update/` | installing, package identity, removing; updates |
+| `setup/` | installing, package identity, removing |
 | `kept.rs`, `net.rs`, `log.rs`, `support.rs`, `autostart.rs` | small files in `data\`, web requests, debug output (never to disk), "this PC doesn't have that", starting with Windows |
 
 Every file starts with a `//!` comment saying what it is for. Read that first.
@@ -145,7 +144,7 @@ happens, the desktop briefly looks like a fullscreen window, so both look again
 once the windows have settled (`window/foreground.rs`, `TIMER_SETTLE` in
 `app.rs`, `taskbar/tuck.rs`).
 
-## Setup, identity, updates
+## Setup and identity
 
 There is **one exe with several jobs** (`src/setup/mod.rs`):
 
@@ -153,12 +152,13 @@ There is **one exe with several jobs** (`src/setup/mod.rs`):
 |---|---|
 | a name containing "setup", no arguments | the install window |
 | `--install-to <dir>` | installs silently, without setting up notifications |
-| `--update <dir>` | takes the place of the app in `<dir>` and starts it |
 | `--uninstall` | copies itself to the temp folder and continues there as `--uninstall-from <dir>` |
 | `--trust`, `--untrust` | as administrator: the certificate, nothing else |
 | `--settings`, `--watchdog <pid>` | opens Settings; see "The dock" |
 | `--claude-hook`, `--claude-status` | invoked by Claude Code hooks and status line; updates `data\claude.json`, wakes the running app, exits 0 |
 | anything else | the app |
+
+This fork has no updater and is installed with `scripts\install.ps1`.
 
 Installing is per user: no administrator, an entry in `HKCU\...\Uninstall`, a
 Start menu shortcut, and the Run entry the app itself writes at its start.
@@ -177,34 +177,6 @@ gives it to the exe in its folder.
   `package\content`.
 - The setup runs in the downloads folder and asks for an administrator, so it
   loads DLLs only from System32 (`build.rs`, `setup::run`). Keep that.
-
-**Updates** (`src/update/`). 20 seconds after the start and then every ten
-minutes, the app reads `update.json` from the newest GitHub release. It holds
-the version, size, SHA-256 and an ECDSA P-256 signature over all three, checked
-with `res\update-key.txt`. A newer version is fetched, checked, and offered; it
-is installed only on a click.
-
-- `signed_text` in `update/offer.rs` and the text in `scripts\sign-update.ps1`
-  must stay the same.
-- To try updates without GitHub, build with `PIXELPERCH_FEED` set to an address
-  such as `http://127.0.0.1:8765/` and serve the two files there. `release.ps1`
-  clears that variable.
-
-## Making a release
-
-1. Everything committed, tests green, on the branch that is pushed.
-2. The update key is in `..\PixelPerch-Keys\update-key.txt`, next to the
-   repository, never inside it. **Never print, commit or upload it.** If it is
-   lost, installed copies can't be updated any more. Don't run `make-keys.ps1`
-   on a PC without it: that would make a different key.
-3. `scripts\release.ps1 -Version X.Y.Z -Notes "..." -Publish` (with `-Gh <path>`
-   if the GitHub CLI isn't on `PATH`). It sets the version in `Cargo.toml`,
-   tests, builds, signs, commits, tags, pushes, and creates the release with
-   both files. Without `-Publish` it only fills `dist\`.
-4. If it stops after the tag was pushed, create the release by hand with the
-   files in `dist\`:
-   `gh release create vX.Y.Z dist\PixelPerch-Setup.exe dist\update.json --latest`.
-5. A release must always have both files, under exactly these names.
 
 ## The Microsoft Store's copy
 
@@ -248,15 +220,13 @@ it.
   `%USERPROFILE%\.pixelperch\transcripts\YYYY-MM-DD.md` (capped at 100 MB
   total). Listen has no dictation, hotkey or vocabulary file, and is left out
   of the Store build (`--features store`).
-- **Nothing goes online unasked** except the look for updates, which has a
-  switch. New services need a row in the README's "What goes online".
+- **Nothing goes online unasked.** New services need a row in the README's "What goes online".
 - **No features that drive other apps' windows.** A tab with mute and end
   buttons for calls was built and taken out again: it broke with every update
   of the apps. Snap zones and a colour picker were declined too.
 - **The shelf never copies, moves or deletes files itself.** It keeps paths. What
   it is given is never taken as a move; dragged out, the target copies, or
   moves when the user has chosen that.
-- **Updates are never silent** and always signed.
 - **It has to work on every PC**: other drives, screens, scales, languages, no
   battery, no microphone. Missing things are greyed out or left out
   (`support.rs`).
@@ -446,8 +416,7 @@ never `~/.claude/sessions` or transcripts.
 **This fork is a private tool.** Since 2026-12-15 it is built for its owner's
 own PC only: it is never merged back into the original repository, never
 released on GitHub and never sent to the Microsoft Store. Install it with
-`scripts\install.ps1`; don't run `release.ps1 -Publish` or open pull requests
-upstream.
+`scripts\install.ps1`; don't open pull requests upstream.
 
 The owner's list of features is complete as of 1.1.3. They asked for no further
 suggestions: fix what is reported, and build something new only when asked.
