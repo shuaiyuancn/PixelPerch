@@ -21,6 +21,7 @@ PC.
 | Files you put on the shelf | to drag them out again | only where they are, not the files |
 | Screenshots you take, wallpapers you pick | to show and use them | until you delete them |
 | The last things you opened from Search | to offer them again | the last 10 |
+| Microphone and speaker audio, only when Listen is switched on (off at first; GitHub copy only) | to transcribe speech into daily Markdown logs | transcripts stay in `%USERPROFILE%\.pixelperch\transcripts\` up to 100 MB total; raw audio is not saved |
 
 All of it is in the app's own data folder on your PC, and so are your settings,
 with the place you typed for the weather.
@@ -40,6 +41,7 @@ can leave them out. Pictures and settings are ordinary files in both.
 | [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
 | Google | only when you pick "Search the web for …", in your browser | the words you typed |
+| Google Gemini | only the copy from GitHub: while Listen is switched on (off at first) and speech is detected | stereo audio segments for transcription, using your own `GEMINI_API_KEY` |
 | GitHub | only the copy from GitHub: every ten minutes, with "Look for updates" on | a request for the newest version |
 
 As with any website, these services see your internet address, and their own

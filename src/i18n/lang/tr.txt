@@ -754,3 +754,35 @@ Working	Çalışıyor
 {} sessions	{} oturum
 {} waiting	{} bekliyor
 {}% · resets in {}	{}% · {} sonra sıfırlanır
+Connect a microphone to start transcribing.	Yazıya dökmeye başlamak için bir mikrofon bağlayın.
+Could not save the transcript file.	Döküm dosyası kaydedilemedi.
+GEMINI_API_KEY is not set	GEMINI_API_KEY ayarlı değil
+Gemini rejected the API key.	Gemini, API anahtarını reddetti.
+Gemini transcription request failed.	Gemini döküm isteği başarısız oldu.
+Gemini transcription timed out.	Gemini dökümü zaman aşımına uğradı.
+Listen	Dinle
+Listening	Dinliyor
+Listening is off	Dinleme kapalı
+Mic blocked	Mikrofon engelli
+Microphone access is blocked in Windows Privacy settings.	Mikrofon erişimi Windows Gizlilik ayarlarında engellenmiş.
+Microphone blocked	Mikrofon engellendi
+No API key	API anahtarı yok
+No microphone	Mikrofon yok
+No microphone found	Mikrofon bulunamadı
+No transcript lines yet today	Bugün henüz döküm satırı yok
+Open transcripts folder	Döküm klasörünü aç
+Pause	Duraklat
+Pause until 8:00 tomorrow	Yarın 8:00'e kadar duraklat
+Paused until 8:00	8:00'e kadar duraklatıldı
+Pinned device unplugged; using system default.	Sabitlenen aygıt çıkarıldı; sistem varsayılanı kullanılıyor.
+Resume	Devam et
+Set GEMINI_API_KEY in your environment to transcribe.	Yazıya dökmek için ortamınızda GEMINI_API_KEY ayarlayın.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Yazıya dökmeye başlamak için GEMINI_API_KEY ortam değişkenini ayarlayın.
+Speaker	Hoparlör
+Speech heard	Konuşma algılandı
+Speech will appear here as it is transcribed.	Konuşmalar yazıya döküldükçe burada görünecek.
+Switch it on to transcribe your mic and speakers.	Mikrofon ve hoparlörü yazıya dökmek için açın.
+System default	Sistem varsayılanı
+Today's transcript	Bugünkü döküm
+Transcribes mic and speakers via Gemini once switched on.	Açıldığında mikrofon ve hoparlörü Gemini ile yazıya döker.
+Transcript	Döküm

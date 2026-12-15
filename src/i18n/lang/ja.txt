@@ -754,3 +754,35 @@ Working	作業中
 {} sessions	{} 件のセッション
 {} waiting	{} 件待機中
 {}% · resets in {}	{}% · {} 後にリセット
+Connect a microphone to start transcribing.	文字起こしを始めるにはマイクを接続してください。
+Could not save the transcript file.	文字起こしファイルを保存できませんでした。
+GEMINI_API_KEY is not set	GEMINI_API_KEY が未設定です
+Gemini rejected the API key.	Gemini が API キーを拒否しました。
+Gemini transcription request failed.	Gemini の文字起こしリクエストに失敗しました。
+Gemini transcription timed out.	Gemini の文字起こしがタイムアウトしました。
+Listen	文字起こし
+Listening	聞き取り中
+Listening is off	聞き取りはオフです
+Mic blocked	マイクがブロック中
+Microphone access is blocked in Windows Privacy settings.	Windows のプライバシー設定でマイクへのアクセスがブロックされています。
+Microphone blocked	マイクがブロックされています
+No API key	API キーなし
+No microphone	マイクなし
+No microphone found	マイクが見つかりません
+No transcript lines yet today	今日の文字起こしはまだありません
+Open transcripts folder	文字起こしフォルダを開く
+Pause	一時停止
+Pause until 8:00 tomorrow	明日の 8:00 まで一時停止
+Paused until 8:00	8:00 まで一時停止中
+Pinned device unplugged; using system default.	固定デバイスが未接続のためシステム既定を使用中。
+Resume	再開
+Set GEMINI_API_KEY in your environment to transcribe.	文字起こしには環境変数 GEMINI_API_KEY を設定してください。
+Set the GEMINI_API_KEY environment variable to start transcribing.	文字起こしを開始するには環境変数 GEMINI_API_KEY を設定してください。
+Speaker	スピーカー
+Speech heard	音声を検出
+Speech will appear here as it is transcribed.	文字起こしされた音声がここに表示されます。
+Switch it on to transcribe your mic and speakers.	オンにするとマイクとスピーカーを文字起こしします。
+System default	システム既定
+Today's transcript	今日の文字起こし
+Transcribes mic and speakers via Gemini once switched on.	オンにすると Gemini でマイクとスピーカーを文字起こしします。
+Transcript	文字起こし

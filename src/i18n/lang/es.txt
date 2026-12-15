@@ -754,3 +754,35 @@ Working	Trabajando
 {} sessions	{} sesiones
 {} waiting	{} esperando
 {}% · resets in {}	{}% · se reinicia en {}
+Connect a microphone to start transcribing.	Conecta un micrófono para empezar a transcribir.
+Could not save the transcript file.	No se pudo guardar el archivo de transcripción.
+GEMINI_API_KEY is not set	GEMINI_API_KEY no está configurada
+Gemini rejected the API key.	Gemini rechazó la clave API.
+Gemini transcription request failed.	Error en la solicitud de transcripción de Gemini.
+Gemini transcription timed out.	Tiempo de espera agotado en la transcripción de Gemini.
+Listen	Escuchar
+Listening	Escuchando
+Listening is off	La escucha está desactivada
+Mic blocked	Micrófono bloqueado
+Microphone access is blocked in Windows Privacy settings.	El acceso al micrófono está bloqueado en la privacidad de Windows.
+Microphone blocked	Micrófono bloqueado
+No API key	Sin clave API
+No microphone	Sin micrófono
+No microphone found	No se encontró ningún micrófono
+No transcript lines yet today	Aún no hay líneas transcritas hoy
+Open transcripts folder	Abrir carpeta de transcripciones
+Pause	Pausar
+Pause until 8:00 tomorrow	Pausar hasta las 8:00 mañana
+Paused until 8:00	Pausado hasta las 8:00
+Pinned device unplugged; using system default.	Dispositivo fijado desconectado; usando el predeterminado.
+Resume	Reanudar
+Set GEMINI_API_KEY in your environment to transcribe.	Define GEMINI_API_KEY en tu entorno para transcribir.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Configura la variable de entorno GEMINI_API_KEY para empezar a transcribir.
+Speaker	Altavoz
+Speech heard	Voz detectada
+Speech will appear here as it is transcribed.	La voz aparecerá aquí a medida que se transcriba.
+Switch it on to transcribe your mic and speakers.	Actívalo para transcribir tu micrófono y altavoces.
+System default	Predeterminado del sistema
+Today's transcript	Transcripción de hoy
+Transcribes mic and speakers via Gemini once switched on.	Transcribe micrófono y altavoces con Gemini cuando está activado.
+Transcript	Transcripción

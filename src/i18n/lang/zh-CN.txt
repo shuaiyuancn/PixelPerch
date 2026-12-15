@@ -754,3 +754,35 @@ Working	运行中
 {} sessions	{} 个会话
 {} waiting	{} 个等待中
 {}% · resets in {}	{}% · {} 后重置
+Connect a microphone to start transcribing.	连接麦克风即可开始转写。
+Could not save the transcript file.	无法保存转写文件。
+GEMINI_API_KEY is not set	未设置 GEMINI_API_KEY
+Gemini rejected the API key.	Gemini 拒绝了此 API 密钥。
+Gemini transcription request failed.	Gemini 转写请求失败。
+Gemini transcription timed out.	Gemini 转写请求超时。
+Listen	听写
+Listening	正在监听
+Listening is off	听写已关闭
+Mic blocked	麦克风被阻止
+Microphone access is blocked in Windows Privacy settings.	Windows 隐私设置已阻止访问麦克风。
+Microphone blocked	麦克风被阻止
+No API key	缺少 API 密钥
+No microphone	无麦克风
+No microphone found	未找到麦克风
+No transcript lines yet today	今天还没有转写内容
+Open transcripts folder	打开转写文件夹
+Pause	暂停
+Pause until 8:00 tomorrow	暂停至明早 8:00
+Paused until 8:00	已暂停至 8:00
+Pinned device unplugged; using system default.	已固定设备未连接，正在使用系统默认设备。
+Resume	继续
+Set GEMINI_API_KEY in your environment to transcribe.	请在环境变量中设置 GEMINI_API_KEY 以开始转写。
+Set the GEMINI_API_KEY environment variable to start transcribing.	请设置 GEMINI_API_KEY 环境变量以开始转写。
+Speaker	扬声器
+Speech heard	检测到人声
+Speech will appear here as it is transcribed.	转写后的语音内容将显示在这里。
+Switch it on to transcribe your mic and speakers.	开启后将转写麦克风和扬声器的语音。
+System default	系统默认
+Today's transcript	今日转写
+Transcribes mic and speakers via Gemini once switched on.	开启后通过 Gemini 转写麦克风和扬声器内容。
+Transcript	转写

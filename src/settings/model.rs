@@ -13,6 +13,7 @@ use crate::window::hotkeys::Hotkey;
 fn panel_words(id: PanelId) -> &'static str {
     match id {
         PanelId::ScreenTime => k!("Off: nothing is counted. It never leaves your PC."),
+        PanelId::Listen => k!("Transcribes mic and speakers via Gemini once switched on."),
         _ => "",
     }
 }
@@ -433,7 +434,9 @@ pub fn pages() -> Vec<Page> {
             colour: Rgba(0x13, 0xAF, 0xA8, 0xFF),
             rows: PANELS
                 .iter()
-                .filter_map(|name| PanelId::from_config_name(name).map(|id| row(id.title(), panel_words(id), Control::Panel(name))))
+                .filter_map(|name| PanelId::from_config_name(name).map(|id| (name, id)))
+                .filter(|(_, id)| !(crate::store::STORE && *id == PanelId::Listen))
+                .map(|(name, id)| row(id.title(), panel_words(id), Control::Panel(name)))
                 .chain([
                     row(
                         k!("Search key"),
@@ -662,7 +665,8 @@ mod tests {
         assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..3));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);
         let tabs = cards_of("Tabs");
-        assert_eq!(tabs[0], 0..PANELS.len(), "tabs on and off share the first card");
+        let expected_tabs = PANELS.len() - usize::from(crate::store::STORE);
+        assert_eq!(tabs[0], 0..expected_tabs, "tabs on and off share the first card");
     }
 
     #[test]

@@ -352,12 +352,13 @@ fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
     ((room / (tw + mark)).min(1.0), false)
 }
 
-fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
+fn make_panel(id: PanelId, tx: &EventSender, cfg: &Config) -> Box<dyn Panel> {
     match id {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Lofi => Box::new(crate::lofi::panel::LofiPanel::new()),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
         PanelId::Claude => Box::new(crate::claude::panel::ClaudePanel::new()),
+        PanelId::Listen => Box::new(crate::listen::panel::ListenPanel::new(&cfg.listen, tx.clone())),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Mail => Box::new(crate::mail::panel::MailPanel::new()),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
@@ -395,7 +396,11 @@ fn app_of_popup(popup: Option<&PopupKind>) -> Option<&str> {
 fn panel_ids(cfg: &Config) -> Vec<PanelId> {
     // The dock's battery opens Windows' quick settings instead.
     let windows_quick = cfg.taskbar.enabled && cfg.taskbar.battery == crate::config::BatteryOpens::Windows;
-    let order: Vec<PanelId> = panel_order(&cfg.panels).into_iter().filter(|id| !(windows_quick && *id == PanelId::Controls)).collect();
+    let order: Vec<PanelId> = panel_order(&cfg.panels)
+        .into_iter()
+        .filter(|id| !(windows_quick && *id == PanelId::Controls))
+        .filter(|id| !(crate::store::STORE && *id == PanelId::Listen))
+        .collect();
     if order.is_empty() { vec![PanelId::Music] } else { order }
 }
 
@@ -409,11 +414,11 @@ fn tray_visible(cfg: &Config) -> bool {
 
 /// Builds panels in config order, reusing existing ones (they keep their
 /// state and background services).
-fn arrange_panels(ids: &[PanelId], mut old: Vec<Box<dyn Panel>>, tx: &EventSender) -> Vec<Box<dyn Panel>> {
+fn arrange_panels(ids: &[PanelId], mut old: Vec<Box<dyn Panel>>, tx: &EventSender, cfg: &Config) -> Vec<Box<dyn Panel>> {
     ids.iter()
         .map(|id| match old.iter().position(|p| p.id() == *id) {
             Some(i) => old.swap_remove(i),
-            None => make_panel(*id, tx),
+            None => make_panel(*id, tx, cfg),
         })
         .collect()
 }
@@ -439,7 +444,7 @@ impl App {
         let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
         crate::calendar::feeds::set_notes(cfg.calendar.notes);
         crate::music::session::set_player(&cfg.music.player);
-        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx);
+        let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx, &cfg);
         config::watch::spawn(config::data_dir(), tx.clone());
         let mut app = App {
             cfg: ConfigHolder { current: cfg },
@@ -1402,6 +1407,7 @@ impl App {
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)
             | AppEvent::Controls(_)
+            | AppEvent::Listen(_)
             | AppEvent::ClaudeChanged => self.route_to_panels(&e),
             AppEvent::Volume { .. }
             | AppEvent::MicMuted(_)
@@ -1514,7 +1520,7 @@ impl App {
             self.tab_slide = TabSlide::default();
             let active_id = old_order.get(self.active).copied();
             let old = std::mem::take(&mut self.panels);
-            self.panels = arrange_panels(&new_order, old, &self.tx);
+            self.panels = arrange_panels(&new_order, old, &self.tx, cfg);
             self.active = active_id.and_then(|id| self.panels.iter().position(|p| p.id() == id)).unwrap_or(0);
         }
         self.update_foreground_watch();
@@ -2521,6 +2527,12 @@ mod tests {
         assert_eq!(app_of_popup(Some(&notice(""))), None, "nothing known to open");
         assert_eq!(app_of_popup(Some(&PopupKind::Error("x".into()))), None);
         assert_eq!(app_of_popup(None), None);
+    }
+
+    #[test]
+    fn the_listen_tab_is_left_out_of_the_store_build() {
+        let ids = panel_ids(&Config::default());
+        assert_eq!(ids.contains(&PanelId::Listen), !crate::store::STORE);
     }
 
     #[test]

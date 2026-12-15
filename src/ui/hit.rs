@@ -30,6 +30,7 @@ pub enum Action {
     /// Opens an assistant from the AI tab.
     Ai(usize),
     Claude(crate::claude::panel::ClaudeAction),
+    ListenTab(crate::listen::panel::ListenAction),
     /// One of the places the empty Music tab offers.
     Listen(usize),
     /// The music panel's volume bar (a drag region).

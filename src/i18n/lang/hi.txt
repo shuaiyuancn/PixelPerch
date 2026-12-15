@@ -754,3 +754,35 @@ Working	कार्यरत
 {} sessions	{} सत्र
 {} waiting	{} प्रतीक्षा में
 {}% · resets in {}	{}% · {} में रीसेट
+Connect a microphone to start transcribing.	ट्रांसक्रिप्शन शुरू करने के लिए माइक्रोफ़ोन कनेक्ट करें।
+Could not save the transcript file.	ट्रांसक्रिप्ट फ़ाइल सहेजी नहीं जा सकी।
+GEMINI_API_KEY is not set	GEMINI_API_KEY सेट नहीं है
+Gemini rejected the API key.	Gemini ने API कुंजी अस्वीकार कर दी।
+Gemini transcription request failed.	Gemini ट्रांसक्रिप्शन अनुरोध विफल रहा।
+Gemini transcription timed out.	Gemini ट्रांसक्रिप्शन का समय समाप्त हो गया।
+Listen	सुनें
+Listening	सुन रहा है
+Listening is off	सुनना बंद है
+Mic blocked	माइक अवरुद्ध
+Microphone access is blocked in Windows Privacy settings.	Windows गोपनीयता सेटिंग्स में माइक्रोफ़ोन एक्सेस अवरुद्ध है।
+Microphone blocked	माइक्रोफ़ोन अवरुद्ध
+No API key	कोई API कुंजी नहीं
+No microphone	कोई माइक्रोफ़ोन नहीं
+No microphone found	कोई माइक्रोफ़ोन नहीं मिला
+No transcript lines yet today	आज अभी तक कोई ट्रांसक्रिप्ट पंक्ति नहीं
+Open transcripts folder	ट्रांसक्रिप्ट फ़ोल्डर खोलें
+Pause	रोकें
+Pause until 8:00 tomorrow	कल सुबह 8:00 तक रोकें
+Paused until 8:00	8:00 तक रुका हुआ
+Pinned device unplugged; using system default.	पिन किया गया डिवाइस हटा हुआ है; सिस्टम डिफ़ॉल्ट उपयोग हो रहा है।
+Resume	फिर से शुरू करें
+Set GEMINI_API_KEY in your environment to transcribe.	ट्रांसक्राइब करने के लिए अपने एनवायरनमेंट में GEMINI_API_KEY सेट करें।
+Set the GEMINI_API_KEY environment variable to start transcribing.	ट्रांसक्रिप्शन शुरू करने के लिए GEMINI_API_KEY एनवायरनमेंट वेरिएबल सेट करें।
+Speaker	स्पीकर
+Speech heard	आवाज़ सुनी गई
+Speech will appear here as it is transcribed.	आवाज़ ट्रांसक्राइब होते ही यहाँ दिखाई देगी।
+Switch it on to transcribe your mic and speakers.	अपना माइक और स्पीकर ट्रांसक्राइब करने के लिए इसे चालू करें।
+System default	सिस्टम डिफ़ॉल्ट
+Today's transcript	आज का ट्रांसक्रिप्ट
+Transcribes mic and speakers via Gemini once switched on.	चालू होने पर Gemini के ज़रिए माइक और स्पीकर को ट्रांसक्राइब करता है।
+Transcript	ट्रांसक्रिप्ट

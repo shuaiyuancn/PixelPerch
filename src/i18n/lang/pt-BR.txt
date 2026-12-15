@@ -754,3 +754,35 @@ Working	Trabalhando
 {} sessions	{} sessões
 {} waiting	{} aguardando
 {}% · resets in {}	{}% · reinicia em {}
+Connect a microphone to start transcribing.	Conecte um microfone para começar a transcrever.
+Could not save the transcript file.	Não foi possível salvar o arquivo de transcrição.
+GEMINI_API_KEY is not set	GEMINI_API_KEY não está definida
+Gemini rejected the API key.	O Gemini recusou a chave de API.
+Gemini transcription request failed.	Falha na solicitação de transcrição do Gemini.
+Gemini transcription timed out.	A transcrição do Gemini expirou.
+Listen	Ouvir
+Listening	Ouvindo
+Listening is off	A escuta está desligada
+Mic blocked	Mic bloqueado
+Microphone access is blocked in Windows Privacy settings.	O acesso ao microfone está bloqueado na Privacidade do Windows.
+Microphone blocked	Microfone bloqueado
+No API key	Sem chave de API
+No microphone	Sem microfone
+No microphone found	Nenhum microfone encontrado
+No transcript lines yet today	Nenhuma linha transcrita hoje ainda
+Open transcripts folder	Abrir pasta de transcrições
+Pause	Pausar
+Pause until 8:00 tomorrow	Pausar até amanhã às 8:00
+Paused until 8:00	Pausado até 8:00
+Pinned device unplugged; using system default.	Dispositivo fixado desconectado; usando o padrão do sistema.
+Resume	Retomar
+Set GEMINI_API_KEY in your environment to transcribe.	Defina GEMINI_API_KEY no seu ambiente para transcrever.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Defina a variável de ambiente GEMINI_API_KEY para começar a transcrever.
+Speaker	Alto-falante
+Speech heard	Fala detectada
+Speech will appear here as it is transcribed.	A fala aparecerá aqui conforme for transcrita.
+Switch it on to transcribe your mic and speakers.	Ative para transcrever seu microfone e alto-falantes.
+System default	Padrão do sistema
+Today's transcript	Transcrição de hoje
+Transcribes mic and speakers via Gemini once switched on.	Transcreve microfone e alto-falantes via Gemini quando ativado.
+Transcript	Transcrição

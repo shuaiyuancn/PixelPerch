@@ -107,6 +107,7 @@ Colors
 Colours of the island
 Connect
 Connect Claude Code
+Connect a microphone to start transcribing.
 Connect again to update PixelPerch's path in Claude Code.
 Connected
 Connected, secured
@@ -120,6 +121,7 @@ Copy text, links, pictures or files and they show up here
 Copy the ICS link, then press Paste link.
 Copy the link, then press Paste link.
 Copy “Secret address in iCal format”, then press Paste link.
+Could not save the transcript file.
 Couldn't be opened
 Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't reach Gmail.
@@ -187,11 +189,15 @@ Found {} events in {} ✓
 From the section you switch "Daily" on for in the Wallpapers tab
 Full over maximised windows
 Full width
+GEMINI_API_KEY is not set
 GPU
 Game Mode
 Games and videos get the whole screen
 Gap from edge
 Gap from top
+Gemini rejected the API key.
+Gemini transcription request failed.
+Gemini transcription timed out.
 General
 Get LibreOffice
 Getting today's pictures…
@@ -266,6 +272,9 @@ LibreOffice took too long
 Light
 Line on Show desktop
 Links
+Listen
+Listening
+Listening is off
 Live captions
 Loading controls…
 Location
@@ -286,7 +295,10 @@ Maximised and snapped windows stop below it
 Maybe
 Measuring…
 Memory
+Mic blocked
 Microphone
+Microphone access is blocked in Windows Privacy settings.
+Microphone blocked
 Microphone in use
 Microphone is muted
 Microphone mute
@@ -331,12 +343,15 @@ Night light
 Night light can't be changed on this Windows build
 No
 No AI apps found on this PC.
+No API key
 No Wi-Fi adapter
 No active sessions
 No app is playing sound
 No app matches
 No lyrics for this track
 No matches
+No microphone
+No microphone found
 No more fit
 No networks found
 No output device
@@ -344,6 +359,7 @@ No paired devices
 No place by that name
 No screenshot
 No sound device
+No transcript lines yet today
 No wireless displays found
 None. Use the bell-off button on a notification to mute its app.
 None. Use the button on a clipboard item to skip its app.
@@ -403,6 +419,7 @@ Open corners
 Open data folder
 Open height
 Open network
+Open transcripts folder
 Open width
 Open {}
 Opens Windows' search
@@ -414,12 +431,16 @@ Paired
 Partly cloudy
 Paste link
 Paste on click
+Pause
 Pause notch
+Pause until 8:00 tomorrow
 Paused
+Paused until 8:00
 Permission wasn't given
 Photos
 Pick an area or a window, from any app
 Pin to taskbar
+Pinned device unplugged; using system default.
 Pinned items are always kept
 PixelPerch Settings
 PixelPerch Setup
@@ -463,6 +484,7 @@ Remove PixelPerch from this PC?
 Removing. Windows may ask for your permission…
 Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
 Restart
+Resume
 Right
 Rose
 Run gws auth login to sign in.
@@ -487,6 +509,8 @@ Search the web for “{}”
 Second screen only
 Secured
 See live sessions, alerts and usage from Claude Code hooks.
+Set GEMINI_API_KEY in your environment to transcribe.
+Set the GEMINI_API_KEY environment variable to start transcribing.
 Set up
 Setting up
 Settings
@@ -518,7 +542,10 @@ Sound on the dock
 Sound output
 Space
 Space between an island dock and the screen edge
+Speaker
 Speakers
+Speech heard
+Speech will appear here as it is transcribed.
 Start
 Start a session in Claude Code to see it here.
 Start button
@@ -533,7 +560,9 @@ Stopped; the rest wasn't converted
 Storage
 Sunset
 Support PixelPerch
+Switch it on to transcribe your mic and speakers.
 Synced lyrics
+System default
 Tabs
 Task Manager
 Task Manager order
@@ -600,12 +629,15 @@ To {}  ·  {}%
 Today
 Today {} to {}
 Today's
+Today's transcript
 Todo
 Tomorrow
 Tools
 Top
 Touchpad
 Town or city
+Transcribes mic and speakers via Gemini once switched on.
+Transcript
 Troubleshoot
 Try again
 Try another word, or another tab

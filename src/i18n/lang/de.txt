@@ -754,3 +754,35 @@ Working	Arbeitet
 {} sessions	{} Sitzungen
 {} waiting	{} wartend
 {}% · resets in {}	{}% · zurückgesetzt in {}
+Connect a microphone to start transcribing.	Schließen Sie ein Mikrofon an, um mit dem Transkribieren zu beginnen.
+Could not save the transcript file.	Die Transkriptdatei konnte nicht gespeichert werden.
+GEMINI_API_KEY is not set	GEMINI_API_KEY ist nicht gesetzt
+Gemini rejected the API key.	Gemini hat den API-Schlüssel abgelehnt.
+Gemini transcription request failed.	Gemini-Transkriptionsanfrage fehlgeschlagen.
+Gemini transcription timed out.	Zeitüberschreitung bei der Gemini-Transkription.
+Listen	Zuhören
+Listening	Hört zu
+Listening is off	Zuhören ist aus
+Mic blocked	Mikrofon blockiert
+Microphone access is blocked in Windows Privacy settings.	Der Mikrofonzugriff ist in den Windows-Datenschutzeinstellungen blockiert.
+Microphone blocked	Mikrofon blockiert
+No API key	Kein API-Schlüssel
+No microphone	Kein Mikrofon
+No microphone found	Kein Mikrofon gefunden
+No transcript lines yet today	Heute noch keine Transkriptzeilen
+Open transcripts folder	Transkriptordner öffnen
+Pause	Pause
+Pause until 8:00 tomorrow	Bis morgen 8:00 pausieren
+Paused until 8:00	Pausiert bis 8:00
+Pinned device unplugged; using system default.	Festgelegtes Gerät getrennt; Systemstandard wird verwendet.
+Resume	Fortsetzen
+Set GEMINI_API_KEY in your environment to transcribe.	Setzen Sie GEMINI_API_KEY in Ihrer Umgebung zum Transkribieren.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Setzen Sie die Umgebungsvariable GEMINI_API_KEY, um das Transkribieren zu starten.
+Speaker	Lautsprecher
+Speech heard	Sprache erkannt
+Speech will appear here as it is transcribed.	Sprache erscheint hier, sobald sie transkribiert wird.
+Switch it on to transcribe your mic and speakers.	Schalten Sie es ein, um Mikrofon und Lautsprecher zu transkribieren.
+System default	Systemstandard
+Today's transcript	Heutiges Transkript
+Transcribes mic and speakers via Gemini once switched on.	Transkribiert Mikrofon und Lautsprecher über Gemini, sobald aktiviert.
+Transcript	Transkript

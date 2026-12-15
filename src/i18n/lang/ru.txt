@@ -754,3 +754,35 @@ Working	Работает
 {} sessions	Сессий: {}
 {} waiting	Ждут: {}
 {}% · resets in {}	{}% · сброс через {}
+Connect a microphone to start transcribing.	Подключите микрофон, чтобы начать расшифровку.
+Could not save the transcript file.	Не удалось сохранить файл расшифровки.
+GEMINI_API_KEY is not set	Переменная GEMINI_API_KEY не задана
+Gemini rejected the API key.	Gemini отклонил ключ API.
+Gemini transcription request failed.	Ошибка запроса расшифровки Gemini.
+Gemini transcription timed out.	Превышено время ожидания расшифровки Gemini.
+Listen	Слушать
+Listening	Слушает
+Listening is off	Прослушивание выключено
+Mic blocked	Микрофон заблокирован
+Microphone access is blocked in Windows Privacy settings.	Доступ к микрофону заблокирован в настройках конфиденциальности Windows.
+Microphone blocked	Микрофон заблокирован
+No API key	Нет ключа API
+No microphone	Нет микрофона
+No microphone found	Микрофон не найден
+No transcript lines yet today	Сегодня пока нет расшифрованных строк
+Open transcripts folder	Открыть папку расшифровок
+Pause	Пауза
+Pause until 8:00 tomorrow	Пауза до завтра 8:00
+Paused until 8:00	Пауза до 8:00
+Pinned device unplugged; using system default.	Выбранное устройство отключено; используется системное.
+Resume	Продолжить
+Set GEMINI_API_KEY in your environment to transcribe.	Задайте GEMINI_API_KEY в окружении для расшифровки.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Задайте переменную среды GEMINI_API_KEY, чтобы начать расшифровку.
+Speaker	Динамик
+Speech heard	Обнаружена речь
+Speech will appear here as it is transcribed.	Речь появится здесь по мере расшифровки.
+Switch it on to transcribe your mic and speakers.	Включите, чтобы расшифровывать микрофон и динамики.
+System default	По умолчанию в системе
+Today's transcript	Расшифровка за сегодня
+Transcribes mic and speakers via Gemini once switched on.	Расшифровывает микрофон и динамики через Gemini, когда включено.
+Transcript	Расшифровка

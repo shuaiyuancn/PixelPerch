@@ -66,6 +66,8 @@ pub enum AppEvent {
     Media(Option<crate::music::MediaSnapshot>),
     /// Lofi generator playback state or media-key command.
     Lofi(crate::lofi::LofiEvent),
+    /// Background transcription state, devices or new transcript lines.
+    Listen(crate::listen::ListenEvent),
     /// Lyrics for (title, artist); empty when none were found.
     Lyrics { key: (String, String), lines: Vec<crate::music::lyrics::LyricLine> },
     /// The weather at `place` (as the user typed it), or why there is none.

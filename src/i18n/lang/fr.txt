@@ -754,3 +754,35 @@ Working	En cours
 {} sessions	{} sessions
 {} waiting	{} en attente
 {}% · resets in {}	{}% · réinitialisé dans {}
+Connect a microphone to start transcribing.	Branchez un microphone pour commencer la transcription.
+Could not save the transcript file.	Impossible d'enregistrer le fichier de transcription.
+GEMINI_API_KEY is not set	GEMINI_API_KEY n'est pas définie
+Gemini rejected the API key.	Gemini a refusé la clé API.
+Gemini transcription request failed.	La requête de transcription Gemini a échoué.
+Gemini transcription timed out.	La transcription Gemini a expiré.
+Listen	Écoute
+Listening	À l'écoute
+Listening is off	L'écoute est désactivée
+Mic blocked	Micro bloqué
+Microphone access is blocked in Windows Privacy settings.	L'accès au microphone est bloqué dans les paramètres de confidentialité Windows.
+Microphone blocked	Microphone bloqué
+No API key	Aucune clé API
+No microphone	Aucun microphone
+No microphone found	Aucun microphone détecté
+No transcript lines yet today	Aucune ligne transcrite aujourd'hui
+Open transcripts folder	Ouvrir le dossier des transcriptions
+Pause	Pause
+Pause until 8:00 tomorrow	Pause jusqu'à demain 8h00
+Paused until 8:00	En pause jusqu'à 8h00
+Pinned device unplugged; using system default.	Appareil épinglé débranché ; utilisation par défaut.
+Resume	Reprendre
+Set GEMINI_API_KEY in your environment to transcribe.	Définissez GEMINI_API_KEY dans votre environnement pour transcrire.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Définissez la variable d'environnement GEMINI_API_KEY pour commencer à transcrire.
+Speaker	Haut-parleur
+Speech heard	Voix détectée
+Speech will appear here as it is transcribed.	La parole apparaîtra ici au fil de la transcription.
+Switch it on to transcribe your mic and speakers.	Activez-le pour transcrire votre micro et vos haut-parleurs.
+System default	Défaut du système
+Today's transcript	Transcription du jour
+Transcribes mic and speakers via Gemini once switched on.	Transcrit le micro et les haut-parleurs via Gemini une fois activé.
+Transcript	Transcription

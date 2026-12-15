@@ -754,3 +754,35 @@ Working	Đang chạy
 {} sessions	{} phiên
 {} waiting	{} đang chờ
 {}% · resets in {}	{}% · đặt lại sau {}
+Connect a microphone to start transcribing.	Kết nối micrô để bắt đầu chép lời.
+Could not save the transcript file.	Không thể lưu tệp bản chép lời.
+GEMINI_API_KEY is not set	Chưa đặt GEMINI_API_KEY
+Gemini rejected the API key.	Gemini đã từ chối khóa API.
+Gemini transcription request failed.	Yêu cầu chép lời Gemini thất bại.
+Gemini transcription timed out.	Yêu cầu chép lời Gemini đã hết thời gian chờ.
+Listen	Nghe
+Listening	Đang nghe
+Listening is off	Đang tắt nghe
+Mic blocked	Mic bị chặn
+Microphone access is blocked in Windows Privacy settings.	Quyền truy cập micrô bị chặn trong cài đặt Quyền riêng tư của Windows.
+Microphone blocked	Micrô bị chặn
+No API key	Không có khóa API
+No microphone	Không có micrô
+No microphone found	Không tìm thấy micrô
+No transcript lines yet today	Hôm nay chưa có dòng chép lời nào
+Open transcripts folder	Mở thư mục bản chép lời
+Pause	Tạm dừng
+Pause until 8:00 tomorrow	Tạm dừng đến 8:00 ngày mai
+Paused until 8:00	Tạm dừng đến 8:00
+Pinned device unplugged; using system default.	Thiết bị đã ghim bị ngắt kết nối; đang dùng mặc định hệ thống.
+Resume	Tiếp tục
+Set GEMINI_API_KEY in your environment to transcribe.	Đặt GEMINI_API_KEY trong biến môi trường để chép lời.
+Set the GEMINI_API_KEY environment variable to start transcribing.	Đặt biến môi trường GEMINI_API_KEY để bắt đầu chép lời.
+Speaker	Loa
+Speech heard	Phát hiện giọng nói
+Speech will appear here as it is transcribed.	Giọng nói sẽ hiện ở đây khi được chép lời.
+Switch it on to transcribe your mic and speakers.	Bật lên để chép lời micrô và loa của bạn.
+System default	Mặc định hệ thống
+Today's transcript	Bản chép lời hôm nay
+Transcribes mic and speakers via Gemini once switched on.	Chép lời micrô và loa qua Gemini khi được bật.
+Transcript	Bản chép lời

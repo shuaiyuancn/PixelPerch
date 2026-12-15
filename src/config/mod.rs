@@ -248,15 +248,15 @@ impl Default for Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 18] = [
-    "music", "lofi", "search", "ai", "claude", "calendar", "mail", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 19] = [
+    "music", "lofi", "search", "ai", "claude", "listen", "calendar", "mail", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 5;
+pub const PANELS_VERSION: u32 = 6;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 7] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mail", 3), ("lofi", 4), ("claude", 5)];
+const LATER_PANELS: [(&str, u32); 8] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mail", 3), ("lofi", 4), ("claude", 5), ("listen", 6)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -837,6 +837,32 @@ impl Default for ScreenshotsCfg {
     }
 }
 
+pub const LISTEN_DEFAULT_MODEL: &str = "gemini-3.5-transcribe";
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ListenCfg {
+    /// Background microphone and speaker transcription. Off by default.
+    pub enabled: bool,
+    /// Gemini model used for transcription.
+    pub model: String,
+    /// Pinned microphone endpoint id; empty follows the system default.
+    pub microphone: String,
+    /// Pinned speaker endpoint id for loopback; empty follows the system default.
+    pub speaker: String,
+}
+
+impl Default for ListenCfg {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            model: LISTEN_DEFAULT_MODEL.to_string(),
+            microphone: String::new(),
+            speaker: String::new(),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ClaudeCfg {
@@ -877,6 +903,7 @@ pub struct Config {
     pub screenshots: ScreenshotsCfg,
     pub ai: AiCfg,
     pub claude: ClaudeCfg,
+    pub listen: ListenCfg,
 }
 
 impl Default for Config {
@@ -904,6 +931,7 @@ impl Default for Config {
             screenshots: ScreenshotsCfg::default(),
             ai: AiCfg::default(),
             claude: ClaudeCfg::default(),
+            listen: ListenCfg::default(),
         };
         c.add_builtin_themes();
         c
@@ -1174,13 +1202,35 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["lofi", "claude", "controls", "calendar", "mail", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "lofi", "claude", "mail", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "lofi", "claude", "mail", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "lofi", "claude", "mail", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "lofi", "claude", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "claude", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 5"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["lofi", "claude", "listen", "controls", "calendar", "mail", "todo", "notes", "shelf", "screentime", "clipboard"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "lofi", "claude", "listen", "mail", "todo", "notes", "tools", "shelf", "screentime"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "lofi", "claude", "listen", "mail", "todo", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "lofi", "claude", "listen", "mail", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "lofi", "claude", "listen", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "claude", "listen", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 5"), ["music", "listen", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 6"), ["music", "tools"]);
+    }
+
+    #[test]
+    fn listen_config_defaults_off_and_rejects_unknown_keys() {
+        let d = parse("").unwrap().listen;
+        assert!(!d.enabled);
+        assert_eq!(d.model, LISTEN_DEFAULT_MODEL);
+        assert_eq!(d.microphone, "");
+        assert_eq!(d.speaker, "");
+
+        let custom = parse(
+            "[listen]\nenabled = true\nmodel = \"gemini-3.5-transcribe\"\nmicrophone = \"mic-id\"\nspeaker = \"spk-id\"\n",
+        )
+        .unwrap()
+        .listen;
+        assert!(custom.enabled);
+        assert_eq!(custom.model, "gemini-3.5-transcribe");
+        assert_eq!(custom.microphone, "mic-id");
+        assert_eq!(custom.speaker, "spk-id");
+
+        assert!(parse("[listen]\nunknown_key = true\n").is_err());
     }
 
     #[test]

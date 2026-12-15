@@ -106,7 +106,7 @@ in **Settings, General**.
 | **Screen time**: how long you used each app, today and in the last 7 days.<br>![Screen time](docs/pictures/screentime.png) | **Clipboard**: what you copied, to paste, pin, search or drag out.<br>![Clipboard](docs/pictures/clipboard.png) |
 | **Notifications**: the same ones as in Windows' notification centre. A small count on the closed island says how many are new; click one to open its app, or swipe it aside.<br>![Notifications](docs/pictures/notifications.png) | **Quick Controls**: volume, brightness, Wi-Fi, Bluetooth, night light and more.<br>![Quick Controls](docs/pictures/controls.png) |
 | **Mail**: your Gmail inbox through the Google Workspace CLI (`gws`), with Archive, Delete (Trash), Open, and Yes / Maybe / No RSVP on calendar invitations. | **Lofi**: endless generated lofi music made on your PC, with Focus, Chill and Sleepy moods, vinyl crackle and rain. Keeps playing after the tab closes, and shows up in Windows' media controls. |
-| **Todo**: tasks to tick off. Write "pay rent friday" and it gets that day; overdue ones turn red, and done ones fold away under "3 done". | |
+| **Todo**: tasks to tick off. Write "pay rent friday" and it gets that day; overdue ones turn red, and done ones fold away under "3 done". | **Listen**: background transcription of your microphone ("Me") and speakers ("Others") into daily Markdown logs through Google Gemini. Off at first, reads its key from `GEMINI_API_KEY`, and only in the GitHub copy. |
 
 **Claude**: live state and usage of your Claude Code sessions (waiting for you, working, or done), with title, folder, per-session context and cost, and 5-hour / 7-day plan bars. Click **Connect Claude Code** in the tab to add PixelPerch's hooks and status line to Claude Code's settings; it reads only what Claude Code's documented hooks and status line send, on this PC, and never stores prompts, messages, tool inputs or transcripts.
 
@@ -259,6 +259,7 @@ files is sent.
 | LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Gmail and Google Calendar (through `gws`) | only while the Mail tab is open (on open and every 2 minutes), and when you click an action | inbox headers/invitations, archive/trash changes, and RSVP updates |
+| Google Gemini | only with the GitHub copy: while Listen is switched on (off at first) and speech is heard | stereo audio segments (microphone and speaker loopback) for transcription, using your own `GEMINI_API_KEY` |
 | Google | only when you pick "Search the web for …" | the words you typed |
 
 **Lofi** generates all music locally on your PC and uses no network.
@@ -285,6 +286,7 @@ the Store has a folder of its own, which **Settings, Data & about** opens.
 | Where the files on the shelf are, not the files themselves | `shelf.json` |
 | How long each app was in front and in the background, for at most 14 days | `screentime.json` |
 | Claude Code session state and usage from hooks (title, folder, cost, context % and plan bars only; never prompts or transcripts) | `claude.json` |
+| Daily Markdown transcripts from Listen (at most 100 MB total; oldest days removed first) | `%USERPROFILE%\.pixelperch\transcripts\` |
 
 Copies from password managers are encrypted, so only your Windows account can
 read them. You can also leave them out, in Settings. The copy from the Store

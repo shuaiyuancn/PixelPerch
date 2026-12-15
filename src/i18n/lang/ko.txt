@@ -754,3 +754,35 @@ Working	작업 중
 {} sessions	세션 {}개
 {} waiting	{}개 대기 중
 {}% · resets in {}	{}% · {} 후 초기화
+Connect a microphone to start transcribing.	받아쓰기를 시작하려면 마이크를 연결하세요.
+Could not save the transcript file.	받아쓰기 파일을 저장할 수 없습니다.
+GEMINI_API_KEY is not set	GEMINI_API_KEY가 설정되지 않음
+Gemini rejected the API key.	Gemini가 API 키를 거부했습니다.
+Gemini transcription request failed.	Gemini 받아쓰기 요청에 실패했습니다.
+Gemini transcription timed out.	Gemini 받아쓰기 시간이 초과되었습니다.
+Listen	듣기
+Listening	듣는 중
+Listening is off	듣기가 꺼져 있습니다
+Mic blocked	마이크 차단됨
+Microphone access is blocked in Windows Privacy settings.	Windows 개인 정보 설정에서 마이크 액세스가 차단되어 있습니다.
+Microphone blocked	마이크 차단됨
+No API key	API 키 없음
+No microphone	마이크 없음
+No microphone found	마이크를 찾을 수 없음
+No transcript lines yet today	오늘 기록된 내용이 아직 없습니다
+Open transcripts folder	기록 폴더 열기
+Pause	일시 중지
+Pause until 8:00 tomorrow	내일 오전 8:00까지 일시 중지
+Paused until 8:00	8:00까지 일시 중지됨
+Pinned device unplugged; using system default.	고정된 장치가 분리되어 시스템 기본값을 사용합니다.
+Resume	다시 시작
+Set GEMINI_API_KEY in your environment to transcribe.	받아쓰기하려면 환경 변수 GEMINI_API_KEY를 설정하세요.
+Set the GEMINI_API_KEY environment variable to start transcribing.	받아쓰기를 시작하려면 GEMINI_API_KEY 환경 변수를 설정하세요.
+Speaker	스피커
+Speech heard	음성 감지됨
+Speech will appear here as it is transcribed.	음성이 변환되면 여기에 표시됩니다.
+Switch it on to transcribe your mic and speakers.	켜면 마이크와 스피커 소리를 받아씁니다.
+System default	시스템 기본값
+Today's transcript	오늘의 기록
+Transcribes mic and speakers via Gemini once switched on.	켜면 Gemini로 마이크와 스피커 소리를 받아씁니다.
+Transcript	기록
