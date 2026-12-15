@@ -28,9 +28,6 @@ pub const WM_APP_NUMBER: u32 = WM_APP + 8;
 /// For the file preview: a `preview::Signal` in wParam.
 pub const WM_APP_PREVIEW: u32 = WM_APP + 9;
 
-/// From the screenshot picker: a `tools::picker::Signal` in wParam.
-pub const WM_APP_PICKER: u32 = WM_APP + 10;
-
 /// End the app (once nothing of it is running any more).
 pub const WM_APP_QUIT: u32 = WM_APP + 11;
 /// Windows' news for a dock registered as an app bar.
@@ -68,12 +65,6 @@ pub enum AppEvent {
     Lofi(crate::lofi::LofiEvent),
     /// Background transcription state, devices or new transcript lines.
     Listen(crate::listen::ListenEvent),
-    /// Lyrics for (title, artist); empty when none were found.
-    Lyrics { key: (String, String), lines: Vec<crate::music::lyrics::LyricLine> },
-    /// The weather at `place` (as the user typed it), or why there is none.
-    Weather { place: String, answer: Result<crate::widgets::weather::Report, crate::widgets::weather::Trouble> },
-    /// The wait for this run of the timer is over.
-    TimerEnded(u64),
     /// A reminder's time has come.
     ReminderDue,
     /// The followed calendars were fetched again.
@@ -82,37 +73,21 @@ pub enum AppEvent {
     EventSoon { what: String, at: i64 },
     /// Gmail inbox or action result from `gws` (only while Mail is open).
     Mail(crate::mail::MailNews),
-    Wallpaper(crate::wallpaper::News),
     /// The colours taken from the desktop's picture are others now.
     WallpaperColours,
-    /// Time to see whether there is a new picture of the day.
-    DailyWallpaper,
-    /// A task manager sample (only while the task manager panel is open).
-    TaskSample(crate::taskmgr::sampler::SystemSample),
-    /// The Windows clipboard changed (read it on the UI thread).
-    ClipboardChanged,
     /// Every notification Windows currently holds.
     Notifications(Vec<crate::notifications::store::NotifItem>),
     /// Whether Windows allowed reading notifications.
     NotificationAccess(bool),
     /// An app's picture, read for its notifications.
     AppIcon { aumid: String, size: (u32, u32), pixels: Vec<u8> },
-    /// Quick Controls state (only while that tab is open).
-    Controls(crate::controls::service::ControlsState),
     /// A command picked from the dock's own menu (as from the tray icon's).
     Run(crate::window::tray::TrayCommand),
-    /// The dock's battery was clicked: open the notch's Quick Controls.
+    /// The dock's battery/quick button was clicked: open Windows Quick Settings.
     OpenControls,
-    /// Found by the Search tab's background threads.
-    Search(crate::search::News),
     /// A file was loaded for the preview.
     Preview(crate::preview::News),
-    /// For the Tools tab.
-    Tool(crate::tools::News),
     Shelf(crate::shelf::News),
-    /// Take a screenshot once the island is out of the way: of the whole
-    /// screen, or of what is picked.
-    Screenshot { whole: bool },
     /// The open tab is done (something was opened from it).
     CloseIsland,
     /// What looking for an update has found.

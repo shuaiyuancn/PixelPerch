@@ -162,13 +162,25 @@ fn same_folder(a: &str, b: &str) -> bool {
     plain(a) == plain(b)
 }
 
+fn file_uri(dir: &Path) -> String {
+    let path = dir.to_string_lossy().replace('\\', "/");
+    let mut out = String::from("file:///");
+    for b in path.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b':' | b'-' | b'_' | b'.' => out.push(b as char),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
 fn add(dir: &Path) -> Result<()> {
     for p in registered() {
         PackageManager::new()?.RemovePackageAsync(&p.Id()?.FullName()?)?.join()?;
     }
     let file = std::env::temp_dir().join(format!("PixelPerch-{}.msix", std::process::id()));
     std::fs::write(&file, PACKAGE).map_err(|e| Error::new(HRESULT(-1), e.to_string()))?;
-    let uri = |p: &Path| Uri::CreateUri(&HSTRING::from(crate::tools::libre::address(p)));
+    let uri = |p: &Path| Uri::CreateUri(&HSTRING::from(file_uri(p)));
     let done = (|| {
         let how = AddPackageOptions::new()?;
         how.SetExternalLocationUri(&uri(dir)?)?;

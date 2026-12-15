@@ -12,73 +12,40 @@ use crate::ui::painter::Painter;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum PanelId {
-    Music,
     Lofi,
-    Ai,
     Claude,
     Listen,
     Calendar,
     Mail,
-    Todo,
     Notes,
-    Widgets,
-    Wallpapers,
-    Search,
-    Tools,
     Shelf,
-    TaskMgr,
-    ScreenTime,
-    Clipboard,
     Notifications,
-    Controls,
 }
 
 impl PanelId {
     pub fn config_name(self) -> &'static str {
         match self {
-            PanelId::Music => "music",
             PanelId::Lofi => "lofi",
-            PanelId::Ai => "ai",
             PanelId::Claude => "claude",
             PanelId::Listen => "listen",
             PanelId::Calendar => "calendar",
             PanelId::Mail => "mail",
-            PanelId::Todo => "todo",
             PanelId::Notes => "notes",
-            PanelId::Widgets => "widgets",
-            PanelId::Wallpapers => "wallpapers",
-            PanelId::Search => "search",
-            PanelId::Tools => "tools",
             PanelId::Shelf => "shelf",
-            PanelId::TaskMgr => "taskmgr",
-            PanelId::ScreenTime => "screentime",
-            PanelId::Clipboard => "clipboard",
             PanelId::Notifications => "notifications",
-            PanelId::Controls => "controls",
         }
     }
 
     pub fn from_config_name(s: &str) -> Option<PanelId> {
         match s.to_ascii_lowercase().as_str() {
-            "music" => Some(PanelId::Music),
             "lofi" => Some(PanelId::Lofi),
-            "ai" => Some(PanelId::Ai),
             "claude" => Some(PanelId::Claude),
             "listen" => Some(PanelId::Listen),
             "calendar" => Some(PanelId::Calendar),
             "mail" => Some(PanelId::Mail),
-            "todo" => Some(PanelId::Todo),
             "notes" => Some(PanelId::Notes),
-            "widgets" => Some(PanelId::Widgets),
-            "wallpapers" => Some(PanelId::Wallpapers),
-            "search" => Some(PanelId::Search),
-            "tools" => Some(PanelId::Tools),
             "shelf" => Some(PanelId::Shelf),
-            "taskmgr" => Some(PanelId::TaskMgr),
-            "screentime" => Some(PanelId::ScreenTime),
-            "clipboard" => Some(PanelId::Clipboard),
             "notifications" => Some(PanelId::Notifications),
-            "controls" => Some(PanelId::Controls),
             _ => None,
         }
     }
@@ -86,50 +53,28 @@ impl PanelId {
     /// The tab's name, in English: translate it with `tr` where it is shown.
     pub fn title(self) -> &'static str {
         match self {
-            PanelId::Music => k!("Music"),
             PanelId::Lofi => k!("Lofi"),
-            PanelId::Ai => k!("AI"),
             PanelId::Claude => k!("Claude"),
             PanelId::Listen => k!("Listen"),
             PanelId::Calendar => k!("Calendar"),
             PanelId::Mail => k!("Mail"),
-            PanelId::Todo => k!("Todo"),
             PanelId::Notes => k!("Notes"),
-            PanelId::Widgets => k!("Widgets"),
-            PanelId::Wallpapers => k!("Wallpapers"),
-            PanelId::Search => k!("Search"),
-            PanelId::Tools => k!("Tools"),
             PanelId::Shelf => k!("File shelf"),
-            PanelId::TaskMgr => k!("Task Manager"),
-            PanelId::ScreenTime => k!("Screen time"),
-            PanelId::Clipboard => k!("Clipboard"),
             PanelId::Notifications => k!("Notifications"),
-            PanelId::Controls => k!("Quick Controls"),
         }
     }
 
     /// Segoe Fluent Icons glyph for the tab.
     pub fn glyph(self) -> char {
         match self {
-            PanelId::Music => '\u{E8D6}',
             PanelId::Lofi => '\u{E7F6}',
-            PanelId::Ai => '\u{E99A}',
             PanelId::Claude => '\u{E756}',
             PanelId::Listen => '\u{E720}',
             PanelId::Calendar => '\u{E787}',
             PanelId::Mail => '\u{E715}',
-            PanelId::Todo => '\u{E73A}',
             PanelId::Notes => '\u{E70B}',
-            PanelId::Widgets => '\u{ECA5}',
-            PanelId::Wallpapers => '\u{E91B}',
-            PanelId::Search => '\u{E721}',
-            PanelId::Tools => '\u{E90F}',
             PanelId::Shelf => '\u{E7B8}',
-            PanelId::TaskMgr => '\u{E9D9}',
-            PanelId::ScreenTime => '\u{E823}',
-            PanelId::Clipboard => '\u{E77F}',
             PanelId::Notifications => '\u{EA8F}',
-            PanelId::Controls => '\u{E713}',
         }
     }
 }
@@ -228,17 +173,10 @@ pub trait Panel {
     fn take_popups(&mut self) -> Vec<crate::popups::PopupKind> {
         Vec::new()
     }
-    /// A countdown to show on the closed island while nothing plays.
-    fn countdown(&self) -> Option<String> {
-        None
-    }
-    /// Something live to show on the closed island (music playing).
-    fn live(&self) -> Option<Live> {
-        None
-    }
 }
 
-/// What the closed island shows for a live activity.
+/// What the closed island shows for a live activity (now playing).
+#[derive(Clone)]
 pub struct Live {
     pub art: Option<windows::Win32::Graphics::Direct2D::ID2D1Bitmap1>,
     pub color: crate::config::Rgba,
@@ -254,14 +192,14 @@ mod tests {
 
     #[test]
     fn panel_order_keeps_config_order_drops_unknown_and_dupes() {
-        let names = ["clipboard", "bogus", "music", "clipboard"].map(String::from);
-        assert_eq!(panel_order(&names), [PanelId::Clipboard, PanelId::Music]);
+        let names = ["notes", "bogus", "lofi", "notes"].map(String::from);
+        assert_eq!(panel_order(&names), [PanelId::Notes, PanelId::Lofi]);
     }
 
     #[test]
     fn reordering_leaves_tabs_not_shown_in_place() {
-        let names = ["music", "controls", "notes"].map(String::from);
-        assert_eq!(reordered(&names, &[PanelId::Notes, PanelId::Music]), ["notes", "controls", "music"]);
+        let names = ["lofi", "listen", "notes"].map(String::from);
+        assert_eq!(reordered(&names, &[PanelId::Notes, PanelId::Lofi]), ["notes", "listen", "lofi"]);
     }
 
     #[test]
@@ -270,6 +208,6 @@ mod tests {
         let order = panel_order(&names);
         assert_eq!(order.len(), names.len());
         assert_eq!(order.iter().map(|id| id.config_name()).collect::<Vec<_>>(), names);
-        assert_eq!(PanelId::from_config_name("MUSIC"), Some(PanelId::Music));
+        assert_eq!(PanelId::from_config_name("LOFI"), Some(PanelId::Lofi));
     }
 }

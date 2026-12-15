@@ -1,8 +1,3 @@
-//! Task manager: a light sampler (only runs while the panel is open) and the
-//! panel. Windows' own Task Manager is untouched.
+//! Process and network byte-counter queries used by the dock and system helpers.
 
-pub mod calc;
-pub mod endtask;
-pub mod panel;
-pub mod sampler;
-pub(crate) mod sys;
+pub mod sys;

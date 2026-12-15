@@ -17,10 +17,9 @@ use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
 use crate::render::image::upload_pbgra;
 use crate::search::shell::show_in_folder;
-use crate::tools::panel::fitted;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
-use crate::{kept, log, tools};
+use crate::{kept, log};
 
 const HEAD: f32 = 26.0;
 const TILE_H: f32 = 81.0;
@@ -30,14 +29,10 @@ const GAP: f32 = 6.0;
 const PICTURE: f32 = 44.0;
 const SWITCH_W: f32 = 112.0;
 const RADIUS: f32 = 14.0;
-/// How much of the width the shelf has while files that can be converted are
-/// over the island.
-const KEEP_PART: f32 = 0.6;
 /// Explorer moves files after the drop.
 const MOVED_AFTER: Duration = Duration::from_millis(1500);
 
 const GLYPH_SHELF: char = '\u{E7B8}';
-const GLYPH_CONVERT: char = '\u{E90F}';
 const GLYPH_FILE: char = '\u{E7C3}';
 const GLYPH_REMOVE: char = '\u{E711}';
 const GLYPH_ALL: char = '\u{E7C2}';
@@ -64,11 +59,8 @@ pub struct ShelfPanel {
     file: Option<PathBuf>,
     pictures: HashMap<String, ID2D1Bitmap1>,
     gone: HashSet<String>,
-    /// Files are over the island (and can be converted).
-    dragged: Option<bool>,
-    /// Where the pointer is, and the tab as drawn last.
-    at: (f32, f32),
-    area: RectF,
+    /// Files are over the island.
+    dragged: bool,
     scroll: f32,
     trouble: Option<&'static str>,
 }
@@ -77,13 +69,11 @@ fn faint(c: Rgba, a: u8) -> Rgba {
     Rgba(c.0, c.1, c.2, a)
 }
 
-/// Where to drop to keep files, and to convert them.
-fn zones(area: RectF, convert: bool) -> (RectF, Option<RectF>) {
-    if !convert {
-        return (area, None);
-    }
-    let w = (area.w - GAP) * KEEP_PART;
-    (RectF { w, ..area }, Some(RectF { x: area.x + w + GAP, w: area.w - w - GAP, ..area }))
+/// A picture in the middle of `r`, whole.
+fn fitted(px: (u32, u32), r: RectF) -> RectF {
+    let (w, h) = (px.0.max(1) as f32, px.1.max(1) as f32);
+    let k = (r.w / w).min(r.h / h);
+    RectF { x: r.x + (r.w - w * k) / 2.0, y: r.y + (r.h - h * k) / 2.0, w: w * k, h: h * k }
 }
 
 /// A glyph, a title and a line below it, in the middle of `r`.
@@ -140,11 +130,6 @@ impl ShelfPanel {
         look(all, bare, wait, tx.clone());
     }
 
-    /// The pointer is where files are converted, not kept.
-    fn for_tools(&self, convert: bool) -> bool {
-        zones(self.area, convert).1.is_some_and(|z| z.contains(self.at.0, self.at.1))
-    }
-
     fn take(&mut self, files: &[String]) {
         let (items, all) = with(&self.items, files);
         self.trouble = (!all).then_some(k!("The shelf is full"));
@@ -178,18 +163,10 @@ impl ShelfPanel {
         }
     }
 
-    fn draw_zones(&self, p: &mut Painter, area: RectF, convert: bool) {
+    fn draw_zone(&self, p: &mut Painter, area: RectF) {
         let theme = p.theme.clone();
-        let (keep, to_tools) = zones(area, convert);
-        let for_tools = self.for_tools(convert);
-        let mut zone = |r: RectF, glyph, title: &str, detail: &str, on: bool| {
-            p.round_rect(r, RADIUS, if on { faint(theme.accent, 0x3A) } else { faint(theme.text, 0x12) });
-            sign(p, r, glyph, if on { theme.accent } else { theme.subtext }, title, detail);
-        };
-        zone(keep, GLYPH_SHELF, tr("Keep on the shelf"), tr("To drag out again anywhere"), !for_tools);
-        if let Some(r) = to_tools {
-            zone(r, GLYPH_CONVERT, tr("Convert"), tr("Into another format"), for_tools);
-        }
+        p.round_rect(area, RADIUS, faint(theme.accent, 0x3A));
+        sign(p, area, GLYPH_SHELF, theme.accent, tr("Keep on the shelf"), tr("To drag out again anywhere"));
     }
 
     fn draw_head(&self, p: &mut Painter, r: RectF, hits: &mut Vec<HitRegion>) {
@@ -294,15 +271,14 @@ impl Panel for ShelfPanel {
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
-        self.dragged = None;
+        self.dragged = false;
         self.trouble = None;
         self.scroll = 0.0;
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
-        self.area = area;
-        if let Some(convert) = self.dragged {
-            self.draw_zones(p, area, convert);
+        if self.dragged {
+            self.draw_zone(p, area);
             return;
         }
         if self.items.is_empty() {
@@ -347,14 +323,10 @@ impl Panel for ShelfPanel {
     fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
         let AppEvent::Shelf(news) = e else { return false };
         match news {
-            News::Over { convert, .. } => self.dragged = Some(*convert),
-            News::Left => return self.dragged.take().is_some(),
-            News::Dropped { files, convert, .. } => {
-                self.dragged = None;
-                if self.for_tools(*convert) {
-                    ctx.tx.send(AppEvent::Tool(tools::News::Files(files.clone())));
-                    return true;
-                }
+            News::Over { .. } => self.dragged = true,
+            News::Left => return std::mem::take(&mut self.dragged),
+            News::Dropped { files, .. } => {
+                self.dragged = false;
                 self.load(data_dir().join("shelf.json"));
                 self.take(files);
                 self.look(Duration::ZERO, ctx.tx);
@@ -372,10 +344,6 @@ impl Panel for ShelfPanel {
             },
         }
         true
-    }
-
-    fn on_hover(&mut self, x: f32, y: f32) {
-        self.at = (x, y);
     }
 
     fn on_wheel(&mut self, delta: i32) -> bool {
@@ -402,15 +370,6 @@ mod tests {
         assert_eq!(again.items, s.items);
         assert_eq!((again.items.len(), again.moves), (2, true));
         std::fs::remove_file(file).unwrap();
-    }
-
-    #[test]
-    fn where_it_is_dropped_says_what_for() {
-        let mut s = ShelfPanel { area: RectF { x: 0.0, y: 40.0, w: 500.0, h: 200.0 }, ..ShelfPanel::default() };
-        s.on_hover(450.0, 100.0);
-        assert!(s.for_tools(true) && !s.for_tools(false));
-        s.on_hover(100.0, 100.0);
-        assert!(!s.for_tools(true));
     }
 
     fn filled(p: &mut Painter) -> ShelfPanel {
@@ -446,7 +405,7 @@ mod tests {
     #[test]
     #[ignore = "for scripts/film.py"]
     fn film_shelf() {
-        let mut over = ShelfPanel { dragged: Some(true), at: (150.0, 130.0), ..ShelfPanel::default() };
+        let mut over = ShelfPanel { dragged: true, ..ShelfPanel::default() };
         shot::tab_as("film-shelf-000", PanelId::Shelf, |p, area, hits| over.draw(p, area, hits));
         shot::tab_as("film-shelf-001", PanelId::Shelf, |p, area, hits| {
             let mut s = filled(p);
@@ -460,7 +419,7 @@ mod tests {
     #[ignore = "pictures to look at"]
     fn look_shelf() {
         let small = std::env::var("NP_WIDTH").is_ok_and(|w| w == "520");
-        let mut s = ShelfPanel { dragged: (!small).then_some(true), at: (450.0, 100.0), ..ShelfPanel::default() };
+        let mut s = ShelfPanel { dragged: !small, ..ShelfPanel::default() };
         shot::tab(PanelId::Shelf, |p, area, hits| s.draw(p, area, hits));
     }
 }

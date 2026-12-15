@@ -11,36 +11,26 @@ PC.
 
 | What | What for | Kept |
 |---|---|---|
-| What you copy | the clipboard history | at most 200 items unless you choose another number, until you delete them |
 | Your notifications, if Windows gives it access | to show them in the island | not saved |
-| Which app is in front and which run behind it | screen time: names of apps and minutes | at most 14 days |
-| Wi-Fi networks nearby, when you open their list | to show and join them. Windows counts this as your location and asks you first | not saved |
-| What plays on your PC | the music tab | not saved |
+| What plays on your PC | now playing on the closed island | not saved |
 | Notes and reminders you write | to show them and remind you | until you delete them; reminders until a week after their time |
 | The link of each calendar you follow | to show its events | until you remove it, always encrypted for your Windows account; the events are not saved |
 | Files you put on the shelf | to drag them out again | only where they are, not the files |
-| Screenshots you take, wallpapers you pick | to show and use them | until you delete them |
-| The last things you opened from Search | to offer them again | the last 10 |
+| Claude Code session state and usage from hooks | to show live sessions in the Claude tab | title, folder, state, cost, context % and plan bars in `claude.json`; prompts and transcripts are never stored |
 | Microphone and speaker audio, only when Listen is switched on (off at first; GitHub copy only) | to transcribe speech into daily Markdown logs | transcripts stay in `%USERPROFILE%\.pixelperch\transcripts\` up to 100 MB total; raw audio is not saved |
 
-All of it is in the app's own data folder on your PC, and so are your settings,
-with the place you typed for the weather.
+All of it is in the app's own data folder on your PC, and so are your settings.
 
-In the copy from the Microsoft Store, text that is kept (clipboard, notes,
-reminders, screen time, the shelf and Search) is encrypted for your Windows
-account. Copies from password managers are left out unless you switch them on.
-In the copy from GitHub, copies from password managers are encrypted, and you
-can leave them out. Pictures and settings are ordinary files in both.
+In the copy from the Microsoft Store, text that is kept (notes, reminders, the
+shelf and Claude session state) is encrypted for your Windows account. Settings
+are an ordinary file in both copies.
 
 ## What goes online
 
 | Service | When | What it gets |
 |---|---|---|
-| [Open-Meteo](https://open-meteo.com) | in the Widgets tab, once you typed a place | that place |
-| [Wallhaven](https://wallhaven.cc), [Picsum](https://picsum.photos), [Bing](https://www.bing.com) | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
-| [LRCLIB](https://lrclib.net) | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted a calendar's link in Settings | a request for that calendar, by its link |
-| Google | only when you pick "Search the web for …", in your browser | the words you typed |
+| Gmail and Google Calendar (through `gws`) | only while the Mail tab is open (on open and every 2 minutes), and when you click an action | inbox headers, calendar invitations, archive/trash changes and RSVP updates |
 | Google Gemini | only the copy from GitHub: while Listen is switched on (off at first) and speech is detected | stereo audio segments for transcription, using your own `GEMINI_API_KEY` |
 | GitHub | only the copy from GitHub: every ten minutes, with "Look for updates" on | a request for the newest version |
 
@@ -54,13 +44,13 @@ but not who you are.
 
 ## What you can do
 
-- Switch off any tab in **Settings, Tabs**. Screen time and notifications stop
-  with theirs; the clipboard history has its own switch in Settings.
+- Switch off any tab in **Settings, Tabs**. Notifications and Listen stop with
+  theirs.
 - Take back the access to notifications in Windows' Settings, under Privacy &
   security, Notifications.
 - Delete single entries or everything in each tab, or delete the data folder.
-- Uninstalling the copy from the Store deletes its data, screenshots too: copy
-  the ones you want to keep first. The one from GitHub asks whether to.
+- Uninstalling the copy from the Store deletes its data. The one from GitHub
+  asks whether to.
 
 ## Questions
 

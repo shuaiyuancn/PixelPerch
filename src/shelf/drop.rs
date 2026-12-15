@@ -1,4 +1,4 @@
-//! Files dragged onto the open island: for the shelf, or to be converted.
+//! Files dragged onto the open island for the shelf.
 
 use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
@@ -13,24 +13,19 @@ use crate::clipboard::dragout;
 use crate::events::{AppEvent, EventSender};
 use crate::log;
 use crate::taskbar::drop::dropped_files;
-use crate::tools;
-use crate::tools::convert::kind_of;
 
-/// Which of the two tabs that take files there are.
+/// Whether the Shelf tab is enabled.
 static SHELF: AtomicBool = AtomicBool::new(false);
-static TOOLS: AtomicBool = AtomicBool::new(false);
 
-pub fn set_tabs(shelf: bool, tools: bool) {
+pub fn set_enabled(shelf: bool) {
     SHELF.store(shelf, Ordering::Relaxed);
-    TOOLS.store(tools, Ordering::Relaxed);
 }
 
 #[implement(IDropTarget)]
 struct Target {
     tx: EventSender,
-    /// What is dragged can be used, and converted.
+    /// What is dragged can be used.
     good: AtomicBool,
-    convert: AtomicBool,
     x: AtomicI32,
     y: AtomicI32,
 }
@@ -54,22 +49,17 @@ impl Target_Impl {
         let y = self.y.swap(pt.y, Ordering::Relaxed);
         let moved = first || (x, y) != (pt.x, pt.y);
         if moved && self.good.load(Ordering::Relaxed) && SHELF.load(Ordering::Relaxed) {
-            self.tx.send(AppEvent::Shelf(News::Over { x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) }));
+            self.tx.send(AppEvent::Shelf(News::Over { x: pt.x, y: pt.y }));
         }
     }
 }
 
 impl IDropTarget_Impl for Target_Impl {
     fn DragEnter(&self, data: Ref<IDataObject>, _keys: MODIFIERKEYS_FLAGS, pt: &POINTL, effect: *mut DROPEFFECT) -> Result<()> {
-        // Our own drags (a clipboard card, a file of the shelf) start over the island.
+        // Our own drags (a file of the shelf) start over the island.
         let files = if dragout::running() { Vec::new() } else { data.as_ref().map(dropped_files).unwrap_or_default() };
-        let convert = TOOLS.load(Ordering::Relaxed) && files.iter().any(|f| kind_of(f).is_some());
         let shelf = SHELF.load(Ordering::Relaxed);
-        self.convert.store(convert, Ordering::Relaxed);
-        self.good.store(convert || (shelf && !files.is_empty()), Ordering::Relaxed);
-        if convert && !shelf {
-            self.tx.send(AppEvent::Tool(tools::News::DragIn));
-        }
+        self.good.store(shelf && !files.is_empty(), Ordering::Relaxed);
         self.over(pt, true);
         self.set(effect);
         Ok(())
@@ -92,19 +82,14 @@ impl IDropTarget_Impl for Target_Impl {
             return Ok(());
         }
         let files = data.as_ref().map(dropped_files).unwrap_or_default();
-        self.tx.send(if SHELF.load(Ordering::Relaxed) {
-            AppEvent::Shelf(News::Dropped { files, x: pt.x, y: pt.y, convert: self.convert.load(Ordering::Relaxed) })
-        } else {
-            AppEvent::Tool(tools::News::Files(files))
-        });
+        self.tx.send(AppEvent::Shelf(News::Dropped { files, x: pt.x, y: pt.y }));
         Ok(())
     }
 }
 
 /// Lets the island take files.
 pub fn accept(hwnd: HWND, tx: EventSender) {
-    let (good, convert) = (AtomicBool::new(false), AtomicBool::new(false));
-    let target: IDropTarget = Target { tx, good, convert, x: AtomicI32::new(0), y: AtomicI32::new(0) }.into();
+    let target: IDropTarget = Target { tx, good: AtomicBool::new(false), x: AtomicI32::new(0), y: AtomicI32::new(0) }.into();
     if let Err(e) = unsafe { RegisterDragDrop(hwnd, &target) } {
         log::debug(&format!("island: no drops: {e}"));
     }

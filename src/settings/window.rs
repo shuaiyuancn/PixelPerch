@@ -33,7 +33,6 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, HSTRING, Interface, PCWSTR, Result, w};
 
-use super::apps::{self, AppsHit};
 use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
@@ -102,8 +101,6 @@ enum Hit {
     Panel(&'static str, bool),
     Theme(String),
     Unmute(String),
-    /// Keep the clipboard copies of this app again.
-    Unskip(String),
     OpenData,
     OpenConfig,
     Project,
@@ -111,13 +108,10 @@ enum Hit {
     CheckUpdate,
     InstallUpdate,
     Cal(CalHit),
-    Apps(AppsHit),
 }
 
 /// Looks again while a calendar link is being checked.
 const TIMER_CHECK: usize = 1;
-/// Looks again while the apps on this PC are being read.
-const TIMER_APPS: usize = 2;
 const CHECK_MS: u32 = 250;
 /// Redraws a switch while it slides.
 const TIMER_SLIDE: usize = 3;
@@ -152,8 +146,6 @@ struct View {
     drag: Option<(usize, RectF, f32)>,
     /// Whose steps "Your calendars" shows.
     provider: usize,
-    /// What the last Paste link found wrong.
-    apps_said: Option<&'static str>,
     /// The mouse, for what lights up under it.
     ptr: Pointer,
     /// The client area in DIPs.
@@ -330,7 +322,7 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg, scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { pages: pages(), page: 0, cfg, scroll: 0.0, drag: None, provider: 0, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
@@ -420,14 +412,6 @@ impl Win {
             WM_MOUSEWHEEL => {
                 let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as f32;
                 self.view.scroll -= delta / 120.0 * WHEEL_STEP;
-                self.redraw();
-            }
-            WM_TIMER if wparam.0 == TIMER_APPS => {
-                if !apps::looking() {
-                    unsafe {
-                        let _ = KillTimer(Some(self.hwnd), TIMER_APPS);
-                    }
-                }
                 self.redraw();
             }
             WM_TIMER if wparam.0 == TIMER_SLIDE => {
@@ -557,14 +541,6 @@ impl Win {
             Hit::Nav(i) => {
                 self.view.page = i;
                 self.view.scroll = 0.0;
-                self.view.apps_said = None;
-                if self.view.pages[i].rows.iter().any(|r| matches!(r.control, Control::AiAdd)) {
-                    // What was installed since is found too.
-                    apps::look_again();
-                    unsafe {
-                        SetTimer(Some(self.hwnd), TIMER_APPS, CHECK_MS, None);
-                    }
-                }
             }
             Hit::Toggle(t, k, on) => {
                 self.start_slide(t, k, on);
@@ -587,10 +563,6 @@ impl Win {
                 let list: Vec<String> = self.view.cfg.notifications.muted_apps.iter().filter(|a| **a != app).cloned().collect();
                 self.write("notifications", "muted_apps", &toml_array(&list));
             }
-            Hit::Unskip(app) => {
-                let list: Vec<String> = self.view.cfg.clipboard.skip_apps.iter().filter(|a| **a != app).cloned().collect();
-                self.write("clipboard", "skip_apps", &toml_array(&list));
-            }
             Hit::OpenData => shell_open(&config::data_dir().to_string_lossy()),
             Hit::OpenConfig => shell_open(&config::config_path().to_string_lossy()),
             Hit::Project => shell_open(crate::update::PAGE),
@@ -606,41 +578,8 @@ impl Win {
                 return;
             }
             Hit::Cal(h) => self.on_calendar(h),
-            Hit::Apps(h) => self.on_apps(h),
         }
         self.redraw();
-    }
-
-    fn on_apps(&mut self, h: AppsHit) {
-        let cfg = &self.view.cfg;
-        let add = |w: &mut Self, new: config::AiApp| match apps::apps_after_adding(&w.view.cfg, new) {
-            Some(list) => {
-                w.write("ai", "apps", &crate::ai::apps_toml(&list));
-                w.view.apps_said = None;
-            }
-            None => w.view.apps_said = Some(k!("It is in the AI tab already.")),
-        };
-        match h {
-            AppsHit::Show(id, show) => {
-                if let Some(list) = apps::hidden_after(cfg, id, show) {
-                    self.write("ai", "hidden", &toml_array(&list));
-                }
-            }
-            AppsHit::Remove(i) => {
-                let list: Vec<config::AiApp> = cfg.ai.apps.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, a)| a.clone()).collect();
-                self.write("ai", "apps", &crate::ai::apps_toml(&list));
-            }
-            AppsHit::Add(new) => add(self, new),
-            AppsHit::Paste => {
-                // Only on a press: the clipboard is read once and not kept.
-                let text = crate::clipboard::watch::read_text(self.hwnd).unwrap_or_default();
-                match crate::ai::from_paste(&text) {
-                    Some(new) => add(self, new),
-                    None => self.view.apps_said = Some(k!("The clipboard has no link or program path.")),
-                }
-            }
-            AppsHit::Player(id) => self.write("music", "player", &toml_string(&id)),
-        }
     }
 
     fn on_calendar(&mut self, h: CalHit) {
@@ -909,10 +848,6 @@ impl View {
                 let hint = tr("None. Use the bell-off button on a notification to mute its app.");
                 self.draw_chips(p, r, &self.cfg.notifications.muted_apps, hint, Hit::Unmute, hits);
             }
-            Control::Skipped => {
-                let hint = tr("None. Use the button on a clipboard item to skip its app.");
-                self.draw_chips(p, r, &self.cfg.clipboard.skip_apps, hint, Hit::Unskip, hits);
-            }
             Control::DataFolder => draw_data(p, &self.ptr, r, hits),
             Control::Updates => draw_updates(p, &self.ptr, r, &crate::update::status(), hits),
             Control::Language => self.draw_languages(p, r, hits),
@@ -920,15 +855,6 @@ impl View {
                 let mut cal = Vec::new();
                 calendars::draw(p, &self.ptr, r, self.provider, &mut cal);
                 hits.extend(cal.into_iter().map(|(r, h)| (r, Hit::Cal(h))));
-            }
-            Control::AiAssistants | Control::AiAdd | Control::Player => {
-                let mut got = Vec::new();
-                match row.control {
-                    Control::AiAssistants => apps::draw_assistants(p, &self.ptr, r, &self.cfg, &mut got),
-                    Control::AiAdd => apps::draw_add(p, &self.ptr, r, &self.cfg, self.apps_said.map(tr), &mut got),
-                    _ => apps::draw_player(p, &self.ptr, r, &self.cfg, &mut got),
-                }
-                hits.extend(got.into_iter().map(|(r, h)| (r, Hit::Apps(h))));
             }
         }
     }
@@ -1135,10 +1061,7 @@ fn themes_in_row(w: f32) -> usize {
 fn row_height(r: &Row, w: f32, cfg: &Config) -> f32 {
     match r.control {
         Control::Themes => 66.0 + cfg.themes.len().div_ceil(themes_in_row(w)) as f32 * SWATCH_STEP,
-        Control::AiAssistants => apps::assistants_height(cfg, w),
-        Control::AiAdd => apps::add_height(cfg, w),
-        Control::Player => apps::player_height(cfg, w),
-        Control::Muted | Control::Skipped => 100.0,
+        Control::Muted => 100.0,
         Control::DataFolder => 150.0,
         Control::Updates => 112.0,
         Control::Calendars => calendars::height(feeds::feeds().len()),
@@ -1280,7 +1203,7 @@ mod tests {
     fn view(title: &str, ptr: Pointer) -> View {
         let pages = pages();
         let page = pages.iter().position(|p| p.title == title).expect("page");
-        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr, size: (W, H), flip: None };
+        let mut v = View { pages, page, cfg: Config::default(), scroll: 0.0, drag: None, provider: 0, ptr, size: (W, H), flip: None };
         v.clamp_scroll();
         v
     }
@@ -1347,25 +1270,6 @@ mod tests {
     #[ignore = "pictures to look at"]
     fn picture_settings_about() {
         drawn("settings-about", &view("Data & about", Pointer::default()));
-    }
-
-    #[test]
-    #[ignore = "pictures to look at"]
-    fn picture_settings_ai() {
-        let mut v = view("AI", Pointer::default());
-        v.cfg.ai.hidden = vec!["poe".into(), "kimi".into()];
-        v.cfg.ai.apps = vec![
-            config::AiApp { name: "Claude".into(), target: r"shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude".into() },
-            config::AiApp { name: "Phind".into(), target: "https://www.phind.com/".into() },
-        ];
-        v.apps_said = Some("The clipboard has no link or program path.");
-        drawn("settings-ai", &v);
-        v.scroll = f32::MAX;
-        v.clamp_scroll();
-        drawn("settings-ai-end", &v);
-        let mut m = view("Music", Pointer::default());
-        m.cfg.music.player = "Spotify.exe".into();
-        drawn("settings-music", &m);
     }
 
     #[test]

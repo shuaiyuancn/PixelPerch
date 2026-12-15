@@ -4,7 +4,10 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
 
-use super::desk;
+use windows::Win32::System::Com::{CLSCTX_ALL, CoCreateInstance, CoTaskMemFree};
+use windows::Win32::UI::Shell::{DesktopWallpaper, IDesktopWallpaper};
+use windows::core::{HSTRING, PWSTR};
+
 use crate::config::{self, Backdrop, Rgba, Theme};
 use crate::events::{AppEvent, EventSender};
 use crate::net;
@@ -72,6 +75,35 @@ fn theme_of(bgra: &[u8]) -> Theme {
     glass(rgb(hue, s.clamp(0.3, 0.6), 0.17, TINT_ALPHA), accent)
 }
 
+fn taken(s: PWSTR) -> String {
+    if s.is_null() {
+        return String::new();
+    }
+    unsafe {
+        let out = s.to_string().unwrap_or_default();
+        CoTaskMemFree(Some(s.0 as *const _));
+        out
+    }
+}
+
+/// The first non-empty wallpaper path across connected screens.
+fn current_wallpaper() -> Option<String> {
+    let d: IDesktopWallpaper = unsafe { CoCreateInstance(&DesktopWallpaper, None, CLSCTX_ALL) }.ok()?;
+    unsafe {
+        for i in 0..d.GetMonitorDevicePathCount().ok()? {
+            let screen = taken(d.GetMonitorDevicePathAt(i).ok()?);
+            let there = d.GetMonitorRECT(&HSTRING::from(&screen)).is_ok_and(|r| r.right > r.left);
+            if there {
+                let path = taken(d.GetWallpaper(&HSTRING::from(&screen)).ok()?);
+                if !path.is_empty() {
+                    return Some(path);
+                }
+            }
+        }
+        None
+    }
+}
+
 /// Looks at the desktop's picture in the background; tells when its colours
 /// are others. `changed`: Windows has just said there is a new one.
 pub fn look(changed: bool, tx: EventSender) {
@@ -80,7 +112,7 @@ pub fn look(changed: bool, tx: EventSender) {
             std::thread::sleep(AFTER_CHANGE);
         }
         let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
-        let Some(path) = desk::now().unwrap_or_default().into_iter().map(|s| s.path).find(|p| !p.is_empty()) else { return };
+        let Some(path) = current_wallpaper() else { return };
         let now = (path.clone(), std::fs::metadata(Path::new(&path)).and_then(|m| m.modified()).ok());
         if seen.as_ref() == Some(&now) {
             return;

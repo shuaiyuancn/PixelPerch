@@ -4,7 +4,6 @@
 
 #[macro_use]
 mod i18n;
-mod ai;
 mod app;
 mod autostart;
 mod calendar;
@@ -35,15 +34,11 @@ mod popups;
 mod presence;
 mod preview;
 mod render;
-mod screentime;
 mod search;
 mod taskmgr;
-mod todo;
-mod tools;
 mod ui;
 mod update;
 mod wallpaper;
-mod widgets;
 mod window;
 
 use windows::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, LPARAM, WPARAM};

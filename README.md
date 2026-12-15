@@ -19,8 +19,9 @@
 </div>
 
 PixelPerch sits at the top of your screen as a small pill with the time. Point
-at it and it opens: music, search, clipboard history, notes, reminders, quick
-settings and more. If you like, it also replaces the taskbar with a glass dock.
+at it and it opens: lofi music, Claude Code sessions, Listen transcription,
+calendar, mail, notes, file shelf and notifications. If you like, it also
+replaces the taskbar with a glass dock.
 
 - **Light.** The download is about 5 MB. It usually takes 15 to 40 MB of memory
   and next to no processor time.
@@ -98,27 +99,25 @@ in **Settings, General**.
 
 | | |
 |---|---|
-| **Music**: whatever plays on your PC, with a seek bar, volume and, if you like, synced lyrics. The closed island can show the time beside the music.<br>![Music](docs/pictures/music.png) | **Search** (Alt+Space): apps, settings and files. With nothing typed, the last 10 things you opened.<br>![Search](docs/pictures/search.png) |
-| **AI**: ChatGPT, Claude, Gemini and others, one click away in your browser.<br>![AI](docs/pictures/ai.png) | **Calendar**: the month, and reminders. Write "call mum 6pm", and the island tells you then.<br>![Calendar](docs/pictures/calendar.png) |
-| **Notes**: write something down. It is saved by itself.<br>![Notes](docs/pictures/notes.png) | **File shelf**: drop files on the island, go to another folder or app, and drag them out again.<br>![File shelf](docs/pictures/shelf.png) |
-| **Widgets**: weather, your drives and a timer.<br>![Widgets](docs/pictures/widgets.png) | **Wallpapers**: sections such as Calm, Nature and Space, cut to your screen. "Daily" brings a new one every day.<br>![Wallpapers](docs/pictures/wallpapers.png) |
-| **Tools**: screenshots, and files into other formats.<br>![Tools](docs/pictures/tools.png) | **Task Manager**: what your PC is doing, and an ✕ to end an app.<br>![Task Manager](docs/pictures/taskmgr.png) |
-| **Screen time**: how long you used each app, today and in the last 7 days.<br>![Screen time](docs/pictures/screentime.png) | **Clipboard**: what you copied, to paste, pin, search or drag out.<br>![Clipboard](docs/pictures/clipboard.png) |
-| **Notifications**: the same ones as in Windows' notification centre. A small count on the closed island says how many are new; click one to open its app, or swipe it aside.<br>![Notifications](docs/pictures/notifications.png) | **Quick Controls**: volume, brightness, Wi-Fi, Bluetooth, night light and more.<br>![Quick Controls](docs/pictures/controls.png) |
-| **Mail**: your Gmail inbox through the Google Workspace CLI (`gws`), with Archive, Delete (Trash), Open, and Yes / Maybe / No RSVP on calendar invitations. | **Lofi**: endless generated lofi music made on your PC, with Focus, Chill and Sleepy moods, vinyl crackle and rain. Keeps playing after the tab closes, and shows up in Windows' media controls. |
-| **Todo**: tasks to tick off. Write "pay rent friday" and it gets that day; overdue ones turn red, and done ones fold away under "3 done". | **Listen**: background transcription of your microphone ("Me") and speakers ("Others") into daily Markdown logs through Google Gemini. Off at first, reads its key from `GEMINI_API_KEY`, and only in the GitHub copy. |
+| **Lofi**: endless generated lofi music made on your PC, with Focus, Chill and Sleepy moods, vinyl crackle and rain. Keeps playing after the tab closes, and shows up in Windows' media controls. | **Claude**: live state and usage of your Claude Code sessions (waiting for you, working, or done), with title, folder, per-session context and cost, and 5-hour / 7-day plan bars. Click **Connect Claude Code** in the tab to add PixelPerch's hooks and status line to Claude Code's settings; it reads only what Claude Code's documented hooks and status line send, on this PC, and never stores prompts, messages, tool inputs or transcripts. |
+| **Listen**: background transcription of your microphone ("Me") and speakers ("Others") into daily Markdown logs through Google Gemini. Off at first, reads its key from `GEMINI_API_KEY`, and only in the GitHub copy. | **Calendar**: the month, and reminders. Write "call mum 6pm", and the island tells you then.<br>![Calendar](docs/pictures/calendar.png) |
+| **Mail**: your Gmail inbox through the Google Workspace CLI (`gws`), with Archive, Delete (Trash), Open, and Yes / Maybe / No RSVP on calendar invitations. | **Notes**: write something down. It is saved by itself.<br>![Notes](docs/pictures/notes.png) |
+| **File shelf**: drop files on the island, go to another folder or app, and drag them out again.<br>![File shelf](docs/pictures/shelf.png) | **Notifications**: the same ones as in Windows' notification centre. A small count on the closed island says how many are new; click one to open its app, or swipe it aside.<br>![Notifications](docs/pictures/notifications.png) |
 
-**Claude**: live state and usage of your Claude Code sessions (waiting for you, working, or done), with title, folder, per-session context and cost, and 5-hour / 7-day plan bars. Click **Connect Claude Code** in the tab to add PixelPerch's hooks and status line to Claude Code's settings; it reads only what Claude Code's documented hooks and status line send, on this PC, and never stores prompts, messages, tool inputs or transcripts.
+**Now playing**: while music or video plays in any app that publishes to
+Windows' media controls (including Lofi, Spotify and browsers), the closed
+island shows the cover art and animated bars, or the title and artist if you
+switch that on in **Settings, Appearance**.
 
 **Popups**: volume, brightness, microphone, Caps Lock, Bluetooth devices,
 reminders and new notifications show in the island for a moment. A Wi-Fi
 network joined or left, and a Bluetooth device going away, can too: both are
 off at first, in **Settings, Popups**.
 
-**Colours and size**: in **Settings, Appearance** there are several colour sets — "Wallpaper"
-takes its colour from your desktop picture and changes with it — and a **Size**
-slider (`[general] scale`, 80–150% in steps of 10, default 100) that scales
-the island, the dock and the Settings window together.
+**Colours and size**: in **Settings, Appearance** there are several colour sets
+("Wallpaper" takes its colour from your desktop picture and changes with it)
+and a **Size** slider (`[general] scale`, 80–150% in steps of 10, default 100)
+that scales the island, the dock and the Settings window together.
 
 *The pictures are drawn by the app itself with made-up content.*
 
@@ -126,13 +125,8 @@ the island, the dock and the Settings window together.
 
 | Key | What it does |
 |---|---|
-| Alt+Space | Search. Enter opens, Ctrl+Enter shows the file's folder, Esc closes |
-| Ctrl+Print Screen | Screenshot: drag over an area or click a window; Enter takes the whole screen, Esc nothing |
 | Space on a file in Explorer | Preview |
 | Win+1 to Win+9 | The dock's apps, while the dock is on |
-
-Search and screenshots can have other keys, or none, in Settings. Alt+Space
-normally opens a window's menu; that comes back when you pick another key.
 
 ### Reminders
 
@@ -170,33 +164,6 @@ the top says what dragging out does:
   shelf for the next place.
 - **Move**: like cut and paste. The file goes to the new folder and leaves the
   shelf.
-
-### Convert files
-
-Open the Tools tab and choose files, or drag files onto the island and drop them
-on "Convert". The new file goes next
-to the original, which is never changed or overwritten.
-
-| From | Into |
-| --- | --- |
-| Pictures | PNG, JPG, TIFF, BMP, or one PDF of several |
-| Sound | MP3, M4A, WAV, FLAC |
-| Video | MP4, a smaller MP4, or just the sound |
-| PDF | Word, text, a picture of each page |
-| Word, RTF, ODT, text | PDF, Word, text, RTF, pictures |
-| Excel, ODS, CSV | PDF, Excel, CSV (a file for each sheet) |
-| PowerPoint, ODP | PDF, PowerPoint, pictures |
-
-Documents need Microsoft Office or LibreOffice (free) on the PC. Pictures,
-sound, video and PDF pages need nothing. Everything happens on your PC. Files
-with a password, and videos Windows can't play, can't be converted.
-
-### Quick Controls
-
-A click on a tile switches it. The **›** opens a page inside the island: Wi-Fi
-networks, Bluetooth devices, accessibility, projecting and casting. Scroll over
-the tiles for the second page. What your PC doesn't have, such as Wi-Fi on a
-desktop with a cable, is grey and comes last.
 
 ## The dock
 
@@ -254,13 +221,9 @@ files is sent.
 | Service | When | What it gets |
 |---|---|---|
 | GitHub | only with the setup file's copy: every ten minutes, with "Look for updates" on | a request for the newest version |
-| Open-Meteo | in the Widgets tab, once you typed a place | that place |
-| Wallhaven, Picsum, Bing | in the Wallpapers tab, and once a day with "Daily" on | the section you look at |
-| LRCLIB | while music plays, with "Synced lyrics" on (off at first) | the song's title and artist |
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
 | Gmail and Google Calendar (through `gws`) | only while the Mail tab is open (on open and every 2 minutes), and when you click an action | inbox headers/invitations, archive/trash changes, and RSVP updates |
 | Google Gemini | only with the GitHub copy: while Listen is switched on (off at first) and speech is heard | stereo audio segments (microphone and speaker loopback) for transcription, using your own `GEMINI_API_KEY` |
-| Google | only when you pick "Search the web for …" | the words you typed |
 
 **Lofi** generates all music locally on your PC and uses no network.
 
@@ -276,28 +239,15 @@ the Store has a folder of its own, which **Settings, Data & about** opens.
 | What | Where |
 |---|---|
 | Settings | `config.toml` |
-| Clipboard history (at most 200 items; pictures at most 200 MB) | `clipboard\` |
-| Screenshots, until you delete them | `screenshots\` |
-| Wallpapers you picked, and a copy of your own one | `wallpapers\` |
-| The last things opened from Search | `search.json` |
 | Notes | `notes.json` |
 | Reminders, until a week after their time | `reminders.json` |
 | The links of the calendars you follow, always encrypted (their events are not kept) | `calendars.json` |
 | Where the files on the shelf are, not the files themselves | `shelf.json` |
-| How long each app was in front and in the background, for at most 14 days | `screentime.json` |
 | Claude Code session state and usage from hooks (title, folder, cost, context % and plan bars only; never prompts or transcripts) | `claude.json` |
 | Daily Markdown transcripts from Listen (at most 100 MB total; oldest days removed first) | `%USERPROFILE%\.pixelperch\transcripts\` |
 
-Copies from password managers are encrypted, so only your Windows account can
-read them. You can also leave them out, in Settings. The copy from the Store
-leaves them out at first, and encrypts everything in this table except settings
-and pictures.
-
-**Screen time** never leaves your PC. It counts only names of apps and minutes,
-not what you do in them. "Background" is how long an app ran behind another one,
-also in the tray, while you were at the PC; it counts for apps you have opened in
-the last days, and isn't part of the total. To stop it, switch the tab off in **Settings, Tabs**; the
-bin in the tab deletes what was counted.
+In the Store copy, everything in this table except `config.toml` is encrypted
+for your Windows account.
 
 ## Questions
 

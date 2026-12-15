@@ -51,9 +51,9 @@ panels push `HitRegion`s; clicks are matched against those.
 `on_open`, `on_close`, `on_action`, `on_event`, and more with defaults
 (`on_press` and `on_press_move` for selecting text, `on_hover` for what the
 wheel is over, `holds_open` while it has the keyboard). A tab costs nothing
-while closed: what it needs starts in `on_open` and stops in `on_close`. Three
+while closed: what it needs starts in `on_open` and stops in `on_close`. Two
 can work from the start: reminders are waited for (only while there are any),
-screen time is counted, and Listen captures when `[listen] enabled = true`.
+and Listen captures when `[listen] enabled = true`.
 All end when their tab is switched off (`Drop`).
 
 To add a tab: a variant in `PanelId` (names, title, glyph), a line in
@@ -68,16 +68,20 @@ all, and put aside as `.bad` when it can't be read. Text is typed into a
 `Field` (one line) or a `TextBox` (several, with selection and undo).
 
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
-keys are reported, and edits take effect at once (`config/watch.rs`). The
-Settings window only changes single keys in the text (`settings/edit.rs`), so
-comments and order stay.
+keys are reported, and edits take effect at once (`config/watch.rs`). Dropped
+tab names in `panels` and their old config sections (`[music]`, `[search]`,
+`[ai]`, `[todo]`, `[widgets]`, `[wallpaper]`, `[wallpapers]`, `[tools]`,
+`[screenshots]`, `[taskmgr]`, `[screentime]`, `[clipboard]`, `[controls]`) are
+ignored quietly. The Settings window only changes single keys in the text
+(`settings/edit.rs`), so comments and order stay.
 
 | Folder | What is in it |
 |---|---|
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
-| `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
+| `window/` | the overlay window, tray icon, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
-| `music/`, `lofi/`, `search/`, `ai/`, `claude/`, `listen/`, `calendar/` (with reminders), `mail/`, `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `lofi/`, `claude/`, `listen/`, `calendar/` (with reminders), `mail/`, `notes/`, `shelf/`, `notifications/` | one per tab |
+| `music/`, `search/`, `wallpaper/`, `taskmgr/`, `clipboard/`, `controls/` | shared helpers kept after dropping those tabs: GSMTC now-playing (`music/`), shell app list and Explorer reveal (`search/`), wallpaper colour sampling for the built-in `wallpaper` theme (`wallpaper/`), process and network counters (`taskmgr/`), DPAPI sealing, OLE drag-out, clipboard text/file reading and time helpers (`clipboard/`), audio, Wi-Fi, registry, system launch/keys and glyph helpers (`controls/`) |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -219,16 +223,12 @@ everywhere else, look for `STORE`. What is different, and why:
   `<msix>` line out of the manifest.
 - **Files** are in the package's local folder, as its own folder is read-only.
   Text is sealed for the Windows account (`kept.rs`): Store policy 10.5.4 asks
-  for encryption. Copies from password managers are left out at first.
+  for encryption.
 - **Starting with Windows** is the manifest's `startupTask`, not a Run entry.
 - **Registry values are written by Windows' reg.exe** (`controls/registry.rs`).
   What a packaged app writes itself goes to a private registry that Windows
   never reads. A process from outside the package doesn't have that, but our own
   exe always belongs to the package, however it is started.
-- **Quick Controls switch directly, as in the normal copy.** The owner decided
-  so, knowing that policy 10.2.8 asks for official ways and that night light,
-  nearby sharing, energy saver, airplane mode and mono audio have none. If
-  Microsoft objects, let that tile open its page in Windows' Settings.
 - **It is told before it is removed or updated**: `WM_ENDSESSION` with
   `ENDSESSION_CLOSEAPP`. Then it quits and gives Windows' taskbar back
   (`is_being_closed`). The watchdog can't: Windows ends it too. After an update
@@ -241,15 +241,13 @@ it.
 ## Decisions already made
 
 - **Light above all.** No background polling beyond the cursor check of the
-  closed island and, while screen time is on, one look every five seconds at
-  which window is in front, with one in six also at what runs; no web view, few
-  dependencies. `scripts\measure.ps1` measures; results go into
-  `docs\footprint.md`.
-- **All data next to the exe**, in `data\`, with limits on its size. Private
-  clipboard text is sealed with DPAPI. One exception chosen by the owner: Listen
-  transcripts go to `%USERPROFILE%\.pixelperch\transcripts\YYYY-MM-DD.md`
-  (capped at 100 MB total). Listen has no dictation, hotkey or vocabulary file,
-  and is left out of the Store build (`--features store`).
+  closed island; no web view, few dependencies. `scripts\measure.ps1` measures;
+  results go into `docs\footprint.md`.
+- **All data next to the exe**, in `data\`, with limits on its size. One
+  exception chosen by the owner: Listen transcripts go to
+  `%USERPROFILE%\.pixelperch\transcripts\YYYY-MM-DD.md` (capped at 100 MB
+  total). Listen has no dictation, hotkey or vocabulary file, and is left out
+  of the Store build (`--features store`).
 - **Nothing goes online unasked** except the look for updates, which has a
   switch. New services need a row in the README's "What goes online".
 - **No features that drive other apps' windows.** A tab with mute and end
@@ -258,15 +256,9 @@ it.
 - **The shelf never copies, moves or deletes files itself.** It keeps paths. What
   it is given is never taken as a move; dragged out, the target copies, or
   moves when the user has chosen that.
-- **Screen time** knows apps by name and minutes only: no titles, no addresses.
-  Background time counts only apps that were in front in the kept days (most of
-  what runs is no app), never Windows' own, and only while someone is there.
 - **Updates are never silent** and always signed.
-- **Files are never overwritten** by the converter, and originals only read.
-  Office is used in its own hidden process with macros off; an Office the user
-  works in is left alone.
 - **It has to work on every PC**: other drives, screens, scales, languages, no
-  battery, no microphone, no Office. Missing things are greyed out or left out
+  battery, no microphone. Missing things are greyed out or left out
   (`support.rs`).
 - Don't take code or layouts from other notch apps; several have licences that
   forbid it.
@@ -355,11 +347,6 @@ When trying things in the running app on somebody's PC:
   Use `[NullString]::Value`.
 - `Remove-Item -DeleteKey` works only with a literal `Cert:\` path, not through
   the pipeline.
-- **Windows answers late in Quick Controls.** It says yes to a radio before it
-  has switched it, needs seconds for the Bluetooth list right after, and lets the
-  first Wi-Fi list wait until the user answered its question about location. So
-  lists are read on threads of their own, a switch is waited for (`until`), and
-  the panel skips states from before its last click (`is_old`).
 
 ## Calendars by link
 
@@ -394,8 +381,8 @@ going; pausing fades out, closes the `waveOut` device and parks the thread on a
 Win32 event at zero CPU; unplugging the output device pauses cleanly with a
 short message. While playing or paused, `LofiSmtc` (`lofi/smtc.rs`) registers
 `SystemMediaTransportControls` on the overlay `HWND` so media keys and the
-Music tab control play, pause, next and stop; stopping tears down both the
-thread and SMTC. Settings live under `[lofi]` in `config.toml`.
+closed island's now-playing display follow play, pause, next and stop; stopping
+tears down both the thread and SMTC. Settings live under `[lofi]` in `config.toml`.
 
 ## Listen
 

@@ -48,11 +48,10 @@ pub struct Shelf {
 /// News from a drag over the island, and from the background.
 #[derive(Debug)]
 pub enum News {
-    /// Files are over the island, at a point of the screen. `convert`: some
-    /// of them can be converted.
-    Over { x: i32, y: i32, convert: bool },
+    /// Files are over the island, at a point of the screen.
+    Over { x: i32, y: i32 },
     Left,
-    Dropped { files: Vec<String>, x: i32, y: i32, convert: bool },
+    Dropped { files: Vec<String>, x: i32, y: i32 },
     /// Those looked for, and whether they are still there.
     Looked(Vec<(String, bool)>),
     Picture { of: String, size: (u32, u32), pixels: Vec<u8> },

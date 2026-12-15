@@ -25,7 +25,21 @@ use windows::Win32::System::Threading::{
 };
 use windows::core::{HSTRING, PCWSTR, PWSTR, s, w};
 
-use super::calc::{ProcId, ProcRaw};
+/// Uniquely identifies a running process (pid + creation time).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub struct ProcId {
+    pub pid: u32,
+    pub create_time: u64,
+}
+
+/// One process entry from `NtQuerySystemInformation`.
+#[derive(Clone, Debug)]
+pub struct ProcRaw {
+    pub id: ProcId,
+    pub image: String,
+    pub cpu_100ns: u64,
+    pub private_ws: u64,
+}
 
 /// The documented head of SYSTEM_PROCESS_INFORMATION. windows-rs hides the
 /// private working set and the times inside `Reserved1`.

@@ -1,67 +1,14 @@
-//! The apps Windows knows and icons for results, read on a thread of their
-//! own; and showing a file in its folder.
+//! Windows Shell helpers: listing installed apps and revealing a file in its folder.
 
-use std::sync::mpsc::{Receiver, Sender, channel};
-
-use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx, CoTaskMemFree};
+use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::Shell::{
     BHID_EnumItems, IEnumShellItems, IShellItem, SHCreateItemFromParsingName, SHGetIDListFromObject, SHOpenFolderAndSelectItems, SIGDN,
     SIGDN_NORMALDISPLAY, SIGDN_PARENTRELATIVEPARSING,
 };
 use windows::core::{HSTRING, Result, w};
 
-use super::{AppItem, News};
-use crate::events::{AppEvent, EventSender};
 use crate::log;
-use crate::taskbar::icons::icon_pixels;
 use crate::taskbar::pins::valid_app_id;
-
-enum Ask {
-    Apps,
-    Icon { of: String, px: i32 },
-}
-
-/// Answers with `News::Apps` and `News::Icon`.
-pub struct Shell(Sender<Ask>);
-
-impl Shell {
-    pub fn start(tx: EventSender) -> Shell {
-        let (ask, asked) = channel();
-        let spawned = std::thread::Builder::new().name("search-shell".into()).spawn(move || run(&asked, &tx));
-        if let Err(e) = spawned {
-            log::debug(&format!("app search thread failed: {e}"));
-        }
-        Shell(ask)
-    }
-
-    pub fn apps(&self) {
-        let _ = self.0.send(Ask::Apps);
-    }
-
-    pub fn icon(&self, of: &str, px: i32) {
-        let _ = self.0.send(Ask::Icon { of: of.into(), px });
-    }
-}
-
-fn run(asked: &Receiver<Ask>, tx: &EventSender) {
-    unsafe {
-        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-    }
-    while let Ok(ask) = asked.recv() {
-        match ask {
-            Ask::Apps => match apps() {
-                Ok(list) => tx.send(AppEvent::Search(News::Apps(list))),
-                Err(e) => log::debug(&format!("listing apps failed: {e}")),
-            },
-            // Without an icon the row keeps its plain glyph.
-            Ask::Icon { of, px } => {
-                if let Ok((w, h, pixels)) = icon_pixels(&of, px) {
-                    tx.send(AppEvent::Search(News::Icon { of, size: (w, h), pixels }));
-                }
-            }
-        }
-    }
-}
 
 fn name_of(item: &IShellItem, kind: SIGDN) -> Option<String> {
     unsafe {
@@ -73,7 +20,7 @@ fn name_of(item: &IShellItem, kind: SIGDN) -> Option<String> {
 }
 
 /// Every app in Windows' Applications folder (what Start lists).
-fn apps() -> Result<Vec<AppItem>> {
+fn apps() -> Result<Vec<(String, String)>> {
     let mut out = Vec::new();
     unsafe {
         let folder: IShellItem = SHCreateItemFromParsingName(w!("shell:AppsFolder"), None)?;
@@ -86,7 +33,7 @@ fn apps() -> Result<Vec<AppItem>> {
             let both = (name_of(&item, SIGDN_NORMALDISPLAY), name_of(&item, SIGDN_PARENTRELATIVEPARSING));
             if let (Some(name), Some(id)) = both {
                 if valid_app_id(&id) {
-                    out.push(AppItem { name, id });
+                    out.push((name, id));
                 }
             }
         }
@@ -98,7 +45,7 @@ fn apps() -> Result<Vec<AppItem>> {
 /// be read. Call with COM started on this thread.
 pub fn app_list() -> Vec<(String, String)> {
     match apps() {
-        Ok(list) => list.into_iter().map(|a| (a.name, a.id)).collect(),
+        Ok(list) => list,
         Err(e) => {
             log::debug(&format!("listing apps failed: {e}"));
             Vec::new()
@@ -118,24 +65,6 @@ pub fn show_in_folder(path: &str) {
         }
     };
     if let Err(e) = shown() {
-        log::debug(&format!("showing a file in its folder failed: {e}"));
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Live check (run with --ignored): Windows lists its apps. Counts only.
-    #[test]
-    #[ignore]
-    fn apps_are_listed_on_this_pc() {
-        unsafe {
-            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
-        }
-        let t = std::time::Instant::now();
-        let list = apps().expect("apps");
-        println!("{} apps in {} ms", list.len(), t.elapsed().as_millis());
-        assert!(list.len() > 10);
+        log::debug(&format!("show in folder failed: {e}"));
     }
 }

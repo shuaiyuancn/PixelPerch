@@ -3,27 +3,17 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, SCALE_MAX, SCALE_MIN, SCALE_STEP, Shape, SortBy, with_panel};
+use crate::config::{Backdrop, Rgba, BarApps, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, SCALE_MAX, SCALE_MIN, SCALE_STEP, Shape, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
-use crate::window::hotkeys::Hotkey;
 
 /// What to say about a tab besides its name.
 fn panel_words(id: PanelId) -> &'static str {
     match id {
-        PanelId::ScreenTime => k!("Off: nothing is counted. It never leaves your PC."),
         PanelId::Listen => k!("Transcribes mic and speakers via Gemini once switched on."),
         _ => "",
     }
-}
-
-const SEARCH_KEYS: &[(&str, &str)] = &[("alt+space", k!("Alt+Space")), ("ctrl+space", k!("Ctrl+Space")), ("off", k!("Off"))];
-const SHOT_KEYS: &[(&str, &str)] = &[("ctrl+printscreen", k!("Ctrl+Print Screen")), ("ctrl+shift+s", k!("Ctrl+Shift+S")), ("off", k!("Off"))];
-
-/// Which of `options` is in use; none when config.toml has other keys.
-fn chosen_key(options: &'static [(&'static str, &'static str)], key: Hotkey) -> &'static str {
-    options.iter().find(|(v, _)| key.is(v)).map_or("", |(v, _)| v)
 }
 
 pub enum Control {
@@ -34,8 +24,6 @@ pub enum Control {
     Panel(&'static str),
     /// Theme cards with colour swatches (top-level `theme`).
     Themes,
-    /// Apps whose copies the clipboard skips, as chips; × keeps them again.
-    Skipped,
     /// Muted apps as chips; × unmutes.
     Muted,
     /// Data folder path and buttons.
@@ -44,12 +32,6 @@ pub enum Control {
     Updates,
     /// Calendars followed by their link, and how to add one.
     Calendars,
-    /// The AI tab's assistants, each shown or hidden; the user's own with × (#27).
-    AiAssistants,
-    /// Assistants found on this PC, and Paste link.
-    AiAdd,
-    /// The music player the island follows.
-    Player,
     /// The languages as chips (`general.language`).
     Language,
 }
@@ -81,14 +63,10 @@ impl Control {
             self,
             Control::Themes
                 | Control::Muted
-                | Control::Skipped
                 | Control::DataFolder
                 | Control::Updates
                 | Control::Calendars
                 | Control::Language
-                | Control::AiAssistants
-                | Control::AiAdd
-                | Control::Player
         )
     }
 }
@@ -380,16 +358,6 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Sound on the dock"), k!("Its level; a click opens the volume, the wheel over it turns it"), toggle("taskbar", "sound", |c| c.taskbar.sound)),
                 row(k!("Keyboard language"), k!("Shown when you have more than one; a click switches"), toggle("taskbar", "language", |c| c.taskbar.language)),
                 row(
-                    k!("Battery opens"),
-                    k!("PixelPerch's controls on the island, or Windows' quick settings"),
-                    Control::Choice {
-                        table: "taskbar",
-                        key: "battery",
-                        options: &[("island", k!("Island")), ("windows", k!("Windows"))],
-                        get: |c| if c.taskbar.battery == BatteryOpens::Windows { "windows" } else { "island" },
-                    },
-                ),
-                row(
                     k!("Quick settings button"),
                     k!("Volume, Wi-Fi and more in one click"),
                     Control::Choice {
@@ -430,7 +398,7 @@ pub fn pages() -> Vec<Page> {
         Page {
             title: k!("Tabs"),
             glyph: '\u{E8A9}',
-            subtitle: k!("Which tabs the open island has, and their keys"),
+            subtitle: k!("Which tabs the open island has"),
             colour: Rgba(0x13, 0xAF, 0xA8, 0xFF),
             rows: PANELS
                 .iter()
@@ -438,79 +406,9 @@ pub fn pages() -> Vec<Page> {
                 .filter(|(_, id)| !(crate::store::STORE && *id == PanelId::Listen))
                 .map(|(name, id)| row(id.title(), panel_words(id), Control::Panel(name)))
                 .chain([
-                    row(
-                        k!("Search key"),
-                        k!("Opens the Search tab from any app"),
-                        Control::Choice {
-                            table: "search",
-                            key: "key",
-                            options: SEARCH_KEYS,
-                            get: |c| chosen_key(SEARCH_KEYS, c.search.key),
-                        },
-                    ).apart(),
-                    row(
-                        k!("Screenshot key"),
-                        k!("Pick an area or a window, from any app"),
-                        Control::Choice {
-                            table: "screenshots",
-                            key: "key",
-                            options: SHOT_KEYS,
-                            get: |c| chosen_key(SHOT_KEYS, c.screenshots.key),
-                        },
-                    ),
-                    row(k!("Copy screenshots"), k!("Ready to paste; each one is saved in your Screenshots folder too"), toggle("screenshots", "copy", |c| c.screenshots.copy)),
                     row(k!("Preview files with Space"), k!("In Explorer and on the desktop; arrow keys go on, Space or Esc closes"), toggle("preview", "enabled", |c| c.preview.enabled)).apart(),
-                    row(k!("New wallpaper every day"), k!("From the section you switch \"Daily\" on for in the Wallpapers tab"), toggle("wallpapers", "daily", |c| c.wallpapers.daily)),
-                    row(
-                        k!("Temperature"),
-                        k!("For the weather in the Widgets tab"),
-                        Control::Choice {
-                            table: "widgets",
-                            key: "units",
-                            options: &[("auto", k!("Auto")), ("celsius", "°C"), ("fahrenheit", "°F")],
-                            get: |c| c.widgets.units.name(),
-                        },
-                    ),
-                    row(k!("Task Manager rows"), k!("Apps listed in the Task Manager tab"), slider("taskmgr", "rows", 4.0, 12.0, 1.0, "", |c| c.taskmgr.rows as f32)).apart(),
-                    row(
-                        k!("Task Manager order"),
-                        "",
-                        Control::Choice {
-                            table: "taskmgr",
-                            key: "sort",
-                            options: &[("cpu", k!("CPU")), ("memory", k!("Memory"))],
-                            get: |c| if c.taskmgr.sort == SortBy::Memory { "memory" } else { "cpu" },
-                        },
-                    ),
                 ])
                 .collect(),
-        },
-        Page {
-            title: k!("AI"),
-            glyph: '\u{E99A}',
-            subtitle: k!("Which assistants the AI tab shows"),
-            colour: Rgba(0x6E, 0x5B, 0xF0, 0xFF),
-            rows: vec![
-                row(k!("Assistants"), k!("Click one to show or hide it in the AI tab"), Control::AiAssistants),
-                row(k!("Add your own"), k!("AI apps on this PC, a website, or any program"), Control::AiAdd),
-            ],
-        },
-        Page {
-            title: k!("Music"),
-            glyph: '\u{E8D6}',
-            subtitle: k!("Lyrics and colours while something plays"),
-            colour: Rgba(0xF0, 0x48, 0x7F, 0xFF),
-            rows: vec![
-                row(
-                    k!("Synced lyrics"),
-                    k!("Fetched from LRCLIB using only the song title and artist"),
-                    toggle("music", "lyrics", |c| c.music.lyrics),
-                ),
-                row(k!("Island in the music's colour"), k!("While something plays"), toggle("music", "tint", |c| c.music.tint)),
-                row(k!("Clock while music plays"), k!("On the closed island, between the cover and the bars"), toggle("music", "clock", |c| c.music.clock)),
-                row(k!("Only icons on the buttons"), k!("Under the record: the apps' icons, without their names"), toggle("music", "icons_only", |c| c.music.icons_only)),
-                row(k!("Player to follow"), k!("When several apps have music, the island shows this one"), Control::Player),
-            ],
         },
         Page {
             title: k!("Calendar"),
@@ -520,19 +418,6 @@ pub fn pages() -> Vec<Page> {
             rows: vec![
                 row(k!("Your calendars"), k!("Google Calendar, Outlook or Todoist, by their secret link"), Control::Calendars),
                 row(k!("A note before events"), k!("On the island, 10 minutes before each one starts"), toggle("calendar", "notes", |c| c.calendar.notes)),
-            ],
-        },
-        Page {
-            title: k!("Clipboard"),
-            glyph: '\u{E77F}',
-            subtitle: k!("What you copy, kept for later"),
-            colour: Rgba(0xE3, 0x9D, 0x12, 0xFF),
-            rows: vec![
-                row(k!("Clipboard history"), k!("Keep what you copy"), toggle("clipboard", "enabled", |c| c.clipboard.enabled)),
-                row(k!("Paste on click"), k!("Clicking an item also pastes it where you were typing"), toggle("clipboard", "paste_on_click", |c| c.clipboard.paste_on_click)),
-                row(k!("Keep password copies"), k!("Hidden on screen and encrypted for your Windows account"), toggle("clipboard", "capture_private", |c| c.clipboard.capture_private)),
-                row(k!("Items to keep"), k!("Pinned items are always kept"), slider("clipboard", "max_items", 20.0, 500.0, 10.0, "", |c| c.clipboard.max_items as f32)),
-                row(k!("Apps not kept"), k!("Their copies stay out of the history"), Control::Skipped),
             ],
         },
         Page {
@@ -627,7 +512,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            ["enabled", "shape", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "badges", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
         );
     }
 
@@ -646,10 +531,10 @@ mod tests {
 
     #[test]
     fn panels_switch_back_on_in_their_usual_place() {
-        let cur = ["music", "clipboard"].map(String::from);
-        assert_eq!(toggle_panel(&cur, "taskmgr", true), ["music", "taskmgr", "clipboard"]);
-        assert_eq!(toggle_panel(&cur, "music", false), ["clipboard"]);
-        assert_eq!(toggle_panel(&cur, "music", true), ["music", "clipboard"]);
+        let cur = ["lofi", "notes"].map(String::from);
+        assert_eq!(toggle_panel(&cur, "calendar", true), ["lofi", "calendar", "notes"]);
+        assert_eq!(toggle_panel(&cur, "lofi", false), ["notes"]);
+        assert_eq!(toggle_panel(&cur, "lofi", true), ["lofi", "notes"]);
     }
 
     fn cards_of(title: &str) -> Vec<std::ops::Range<usize>> {

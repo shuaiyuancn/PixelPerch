@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "pictures")
 TINT = (0x1C, 0x1C, 0x1E, 0x80)  # the glass theme
 S = 2  # pixels to a DIP
-STORE = ["music", "search", "controls", "calendar", "clipboard", "widgets", "tools", "screentime"]
+STORE = ["lofi", "claude", "calendar", "mail", "notes", "shelf", "notifications"]
 
 
 def wallpaper(w, h):
@@ -116,7 +116,7 @@ def main():
     dock = lambda img: bottom(img, made["dock"])
 
     whole = wallpaper(1100 * S, 560 * S)
-    island(whole, made["tab-music"])
+    island(whole, made["tab-lofi"])
     dock(whole)
     save(whole.resize((1650, 840), Image.LANCZOS), "desktop")
 

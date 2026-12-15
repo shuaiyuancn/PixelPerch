@@ -6,6 +6,7 @@
 //! `hover_delay_ms`. The open island takes mouse input normally.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::sync::mpsc::Receiver;
 
 use windows::Foundation::Numerics::Vector2;
@@ -18,21 +19,20 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
     SPI_SETDESKWALLPAPER, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
     WM_LBUTTONUP,
-    DefWindowProcW, WM_CHAR, WM_CLIPBOARDUPDATE, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION, WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_CLOSE, WM_HOTKEY, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
+    DefWindowProcW, WM_CHAR, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION, WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_CLOSE, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
 };
 use windows::core::{HSTRING, Result, w};
 
 use crate::i18n::{tr, trf};
-use crate::config::{self, Config, ConfigHolder, Dodge, FollowMode};
+use crate::config::{self, Config, ConfigHolder, Dodge, FollowMode, Rgba};
 use crate::events::{
-    AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_CLAUDE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_PICKER, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
+    AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_CLAUDE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
 };
 use crate::layout::{RectF, RectI, SizeClass, corner_radius, frame_rect, island_rect, island_size_dip};
 use crate::log;
 use crate::monitors::{self, MonitorInfo};
-
-use crate::music::panel::MusicPanel;
-use crate::panels::{Ctx, Panel, PanelId, panel_order};
+use crate::music::{MediaSnapshot, session::MusicService};
+use crate::panels::{Ctx, Live, Panel, PanelId, panel_order};
 use crate::popups::sources::{self, AudioWatch, BluetoothWatch, WifiWatch};
 use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
@@ -40,39 +40,28 @@ use crate::popups::{self as popup, PopupKind, PopupQueue};
 use crate::preview::{Preview, Signal};
 use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size};
 use crate::render::device::RenderDevice;
+use crate::render::image::decode_art;
 use crate::render::island::IslandVisual;
-use crate::search::panel::SearchAction;
 use crate::taskbar::{self, clock};
-use crate::tools::{self, News, capture, picker::{self, Picked, Picker}};
 use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, draw_update, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
 use crate::update::{self, Finished, Status};
 use crate::window::tray::{Tray, TrayCommand};
-use crate::window::hotkeys::{Hotkeys, JOBS, Job, Refused};
 use crate::window::{foreground, overlay};
 
 const TIMER_COLLAPSE: usize = 1;
 const TIMER_POLL: usize = 2;
 const TIMER_POPUP: usize = 3;
-/// Twice a second while the open panel shows something that moves (seek bar, lyrics).
+/// While the open panel shows something that moves (tab slide, animation).
 const TIMER_TICK: usize = 4;
-/// Waits after a clipboard change before reading it, so the copying app
-/// can finish writing (reading at once makes its write fail).
-const TIMER_CLIP: usize = 5;
-const CLIP_SETTLE_MS: u32 = 150;
 /// Windows' volume popup can come a little after ours.
 const OSD_AWAY_MS: u64 = 2500;
 /// The idle island's clock moves on.
 const TIMER_IDLE: usize = 6;
-/// Now and then, with "Change every day" on: is there a new wallpaper?
-const TIMER_DAILY: usize = 7;
 /// The file preview follows the selection.
 const TIMER_PREVIEW: usize = 8;
-/// The island closes before a screenshot asked for in it.
-const TIMER_SHOT: usize = 9;
-const SHOT_WAIT_MS: u32 = 450;
 const GLYPH_UPDATE: char = '\u{E896}';
 const GLYPH_BELL_OFF: char = '\u{E7ED}';
 /// Windows have settled after another one came to the front.
@@ -193,16 +182,11 @@ pub struct App {
     /// The first brightness broadcast after registering is the current value.
     brightness_primed: bool,
     caps_registered: bool,
-    hotkeys: Hotkeys,
-    refused: Refused,
     preview: Option<Preview>,
-    picker: Option<Picker>,
-    /// The screenshot waiting for the island to close is of the whole screen.
-    shot_whole: bool,
-    /// The wallpaper section a new picture comes from every day.
-    daily_from: Option<crate::wallpaper::sources::Section>,
-    /// The calendar was opened for want of music, not picked.
-    stood_in: bool,
+    /// Watches Windows media sessions for now-playing on the closed island.
+    _media: MusicService,
+    live_media: Option<Live>,
+    live_art_bytes: Option<Arc<Vec<u8>>>,
     tray: Tray,
     taskbar_created: u32,
     /// Single-instance mutex; released early on Restart.
@@ -354,25 +338,14 @@ fn idle_fit(w: f32, tw: f32, dw: f32, mark: f32) -> (f32, bool) {
 
 fn make_panel(id: PanelId, tx: &EventSender, cfg: &Config) -> Box<dyn Panel> {
     match id {
-        PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Lofi => Box::new(crate::lofi::panel::LofiPanel::new()),
-        PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
         PanelId::Claude => Box::new(crate::claude::panel::ClaudePanel::new()),
         PanelId::Listen => Box::new(crate::listen::panel::ListenPanel::new(&cfg.listen, tx.clone())),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Mail => Box::new(crate::mail::panel::MailPanel::new()),
-        PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
         PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
-        PanelId::ScreenTime => Box::new(crate::screentime::panel::TimePanel::new()),
-        PanelId::Widgets => Box::new(crate::widgets::panel::WidgetsPanel::new()),
-        PanelId::Wallpapers => Box::new(crate::wallpaper::panel::WallPanel::new()),
-        PanelId::Search => Box::new(crate::search::panel::SearchPanel::new()),
-        PanelId::Tools => Box::new(tools::panel::ToolsPanel::new()),
-        PanelId::TaskMgr => Box::new(crate::taskmgr::panel::TaskPanel::new()),
-        PanelId::Clipboard => Box::new(crate::clipboard::panel::ClipPanel::new()),
         PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx)),
-        PanelId::Controls => Box::new(crate::controls::panel::ControlsPanel::new()),
     }
 }
 
@@ -394,14 +367,11 @@ fn app_of_popup(popup: Option<&PopupKind>) -> Option<&str> {
 }
 
 fn panel_ids(cfg: &Config) -> Vec<PanelId> {
-    // The dock's battery opens Windows' quick settings instead.
-    let windows_quick = cfg.taskbar.enabled && cfg.taskbar.battery == crate::config::BatteryOpens::Windows;
     let order: Vec<PanelId> = panel_order(&cfg.panels)
         .into_iter()
-        .filter(|id| !(windows_quick && *id == PanelId::Controls))
         .filter(|id| !(crate::store::STORE && *id == PanelId::Listen))
         .collect();
-    if order.is_empty() { vec![PanelId::Music] } else { order }
+    if order.is_empty() { vec![PanelId::Lofi] } else { order }
 }
 
 /// Whether the tray icon shows: the setting, or the dock is off. With the
@@ -443,8 +413,8 @@ impl App {
         let tray = Tray::add(hwnd, tray_visible(&cfg));
         let taskbar_created = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
         crate::calendar::feeds::set_notes(cfg.calendar.notes);
-        crate::music::session::set_player(&cfg.music.player);
         let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx, &cfg);
+        let media = MusicService::start(tx.clone());
         config::watch::spawn(config::data_dir(), tx.clone());
         let mut app = App {
             cfg: ConfigHolder { current: cfg },
@@ -492,13 +462,10 @@ impl App {
             brightness: None,
             brightness_primed: false,
             caps_registered: false,
-            hotkeys: Hotkeys::default(),
-            refused: Refused::default(),
             preview: None,
-            picker: None,
-            shot_whole: false,
-            daily_from: None,
-            stood_in: false,
+            _media: media,
+            live_media: None,
+            live_art_bytes: None,
             tray,
             taskbar_created,
             mutex,
@@ -516,9 +483,6 @@ impl App {
         popup::osd::watch();
         app.tell_tabs();
         crate::shelf::drop::accept(hwnd, app.tx.clone());
-        if let Err(e) = crate::clipboard::watch::listen(hwnd) {
-            log::debug(&format!("clipboard listener failed: {e}"));
-        }
         app.apply_autostart();
         app.look_at_wallpaper(false);
         match update::finish() {
@@ -583,9 +547,7 @@ impl App {
             self.volume_keys = None;
         }
         self.update_volume_keys();
-        self.update_daily();
         update::sync(self.cfg.current.general.updates, &self.tx);
-        self.update_hotkeys();
         if !self.cfg.current.preview.enabled {
             self.preview = None;
         } else if self.preview.is_none() {
@@ -593,112 +555,14 @@ impl App {
         }
     }
 
-    /// Asks Windows for the keys in the settings.
-    fn update_hotkeys(&mut self) {
-        let hwnd = self.hwnd();
-        let mut refused = Vec::new();
-        for job in JOBS {
-            let has = |id| self.panels.iter().any(|p| p.id() == id);
-            let key = match job {
-                Job::Search if has(PanelId::Search) => self.cfg.current.search.key,
-                Job::Screenshot if has(PanelId::Tools) => self.cfg.current.screenshots.key,
-                _ => Default::default(),
-            };
-            if !self.hotkeys.set(hwnd, job, key) {
-                refused.push(key);
-            }
-        }
-        for key in self.refused.note(&refused) {
-            self.push_popup(PopupKind::Error(trf("{} is taken by another app. Pick other keys in Settings, Tabs.", &[&key])));
-        }
-        unsafe {
-            match self.refused.wait() {
-                Some(ms) => {
-                    SetTimer(Some(hwnd), TIMER_KEYS, ms, None);
-                }
-                None => {
-                    let _ = KillTimer(Some(hwnd), TIMER_KEYS);
-                }
-            }
-        }
-    }
-
-    /// The search key: opens the Search tab ready to type, or closes it.
-    fn toggle_search(&mut self) {
-        let Some(idx) = self.panels.iter().position(|p| p.id() == PanelId::Search) else { return };
-        if self.size == SizeClass::Expanded && self.active == idx && self.panels[idx].holds_open() {
-            self.collapse();
-            return;
-        }
-        if self.show_tab(PanelId::Search) {
-            self.panel_action(&Action::Search(SearchAction::Focus));
-        }
-    }
-
-    /// The screenshot key, or the Tools tab once the island has closed.
-    fn take_shot(&mut self, whole: bool) {
-        // Pressed again: never mind.
-        if self.picker.take().is_some() {
-            return;
-        }
-        let at = if whole { self.monitor.rect } else { capture::whole() };
-        let grabbed = capture::grab(at).and_then(|shot| {
-            if whole {
-                capture::save(shot, self.tx.clone());
-            } else {
-                self.picker = Some(Picker::open(shot, self.hwnd(), &self.dev, &self.text, self.cfg.current.active_theme())?);
-            }
-            Ok(())
-        });
-        if let Err(e) = grabbed {
-            log::debug(&format!("screenshot failed: {e}"));
-            self.note(tools::panel::GLYPH_TROUBLE, tr("No screenshot"), tr("Windows didn't allow it just now"));
-        }
-    }
-
-    fn on_picker(&mut self, s: picker::Signal, lparam: LPARAM) {
-        let Some(p) = &mut self.picker else { return };
-        let Some(end) = p.on_signal(s, lparam, &self.dev, &self.text, self.cfg.current.active_theme()) else { return };
-        self.picker = None;
-        if let Picked::Part(shot) = end {
-            capture::save(shot, self.tx.clone());
-        }
-    }
-
     fn note(&mut self, glyph: char, title: &str, detail: &str) {
         self.push_popup(PopupKind::Note { glyph, title: title.into(), detail: detail.into() });
-    }
-
-    /// News for the Tools tab: what the island itself does about it.
-    fn on_tool(&mut self, n: &News) {
-        match n {
-            News::DragIn => {
-                self.select_tab(PanelId::Tools);
-            }
-            News::Files(_) => {
-                if self.show_tab(PanelId::Tools) {
-                    self.held_until = Some(Self::now_ms() + DOCK_HOLD_MS);
-                }
-            }
-            News::Shot(Ok(s)) => {
-                use crate::clipboard::watch::{Payload, write};
-                let copied = self.cfg.current.screenshots.copy
-                    && write(self.hwnd(), Payload::Image { png: &s.png, dib: &s.dib }).inspect_err(|e| log::debug(&format!("screenshot copy failed: {e}"))).is_ok();
-                let detail = if copied { tr("Copied, and kept in the Tools tab") } else { tr("Kept in the Tools tab") };
-                self.note(tools::panel::GLYPH_SHOT, tr("Screenshot taken"), detail);
-            }
-            News::Shot(Err(e)) => {
-                log::debug(&format!("screenshot not kept: {e}"));
-                self.note(tools::panel::GLYPH_TROUBLE, tr("No screenshot"), tr("It couldn't be saved"));
-            }
-            News::Shots(_) | News::Progress { .. } | News::Converted { .. } => {}
-        }
     }
 
     /// Files dragged over the island: the shelf shows where to drop them.
     fn on_shelf(&mut self, n: &crate::shelf::News) {
         use crate::shelf::News;
-        let (News::Over { x, y, .. } | News::Dropped { x, y, .. }) = n else { return };
+        let (News::Over { x, y } | News::Dropped { x, y, .. }) = n else { return };
         if !self.show_tab(PanelId::Shelf) {
             return;
         }
@@ -717,27 +581,47 @@ impl App {
         } else if let Some(idx) = self.panels.iter().position(|p| p.id() == id) {
             // Straight onto the tab (expanding opens it).
             self.active = idx;
-            self.stood_in = false;
             self.expand();
         }
         self.size == SizeClass::Expanded && self.panels[self.active].id() == id
     }
 
-    /// Looks for the picture of the day now and then while that is on.
-    fn update_daily(&mut self) {
-        let from = self.cfg.current.wallpapers.section();
-        if from == self.daily_from {
-            return;
-        }
-        self.daily_from = from;
-        unsafe {
-            if from.is_some() {
-                SetTimer(Some(self.hwnd()), TIMER_DAILY, DAILY_MS, None);
-                self.tx.send(AppEvent::DailyWallpaper);
-            } else {
-                let _ = KillTimer(Some(self.hwnd()), TIMER_DAILY);
+    /// Updates the closed-island now-playing state from a GSMTC snapshot.
+    fn on_media(&mut self, snap: Option<MediaSnapshot>) {
+        let before = self.live_media.as_ref().map(|l| l.color);
+        let Some(s) = snap.filter(|s| s.playing) else {
+            self.live_media = None;
+            self.live_art_bytes = None;
+            if !self.rest_changed() {
+                if needs_redraw(self.size, before.is_some(), before, None) {
+                    self.redraw();
+                }
+                self.update_bars();
             }
+            self.refresh_rest();
+            return;
+        };
+        let (art, color) = if s.art == self.live_art_bytes {
+            self.live_media
+                .as_ref()
+                .map(|l| (l.art.clone(), l.color))
+                .unwrap_or((None, Rgba(0xFF, 0xFF, 0xFF, 0xFF)))
+        } else {
+            self.live_art_bytes = s.art.clone();
+            match s.art.as_deref().and_then(|b| decode_art(&self.dev, b, 64).ok()) {
+                Some(a) => (Some(a.bitmap), a.accent.unwrap_or(Rgba(0xFF, 0xFF, 0xFF, 0xFF))),
+                None => (None, Rgba(0xFF, 0xFF, 0xFF, 0xFF)),
+            }
+        };
+        let after = Some(color);
+        self.live_media = Some(Live { art, color, playing: true, title: s.title, artist: s.artist });
+        if !self.rest_changed() {
+            if needs_redraw(self.size, true, before, after) {
+                self.redraw();
+            }
+            self.update_bars();
         }
+        self.refresh_rest();
     }
 
     /// The volume keys are ours exactly while the notch would show their
@@ -839,7 +723,7 @@ impl App {
 
     /// The size the island takes while closed.
     fn rest_size(&self) -> SizeClass {
-        let live = self.panels.iter().any(|p| p.live().is_some());
+        let live = self.live_media.is_some();
         let island = &self.cfg.current.island;
         rest_size(self.presence, live, island.idle, island.music_line, island.music_title)
     }
@@ -975,11 +859,8 @@ impl App {
         let marker = self.tab_slide.frame(Self::now_ms());
         let order: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
         let popup_kind = self.popups.current(Self::now_ms()).cloned();
-        let live = self.panels.iter().find_map(|p| p.live());
-        let glow = slim_glow(live.as_ref().map(|l| l.color), self.cfg.current.music.tint);
-        // Without a picture there is no colour of its own to take.
-        self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
-        let clock_on = self.cfg.current.music.clock;
+        let live = self.live_media.clone();
+        self.follow_music_colour(None);
         let scale = self.scale();
         let panels = &mut self.panels;
         let mut hits = Vec::new();
@@ -992,15 +873,10 @@ impl App {
                     }
                     panels[active].draw(p, area, &mut hits);
                 }
-                SizeClass::Slim => {
-                    // No room for art here: the line may glow in the music's colour.
-                    if let Some(c) = glow {
-                        p.round_rect(full, full.h / 2.0, c);
-                    }
-                }
+                SizeClass::Slim => {}
                 SizeClass::Idle => {
                     let dot = panels.iter().find_map(|p| p.strip_indicator());
-                    draw_idle(p, full, &theme, dot, panels.iter().find_map(|p| p.countdown()));
+                    draw_idle(p, full, &theme, dot, None);
                 }
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
@@ -1014,13 +890,8 @@ impl App {
                             Some(bmp) => p.image(bmp, r, 7.0),
                             None => p.icon('\u{E8D6}', r, 13.0, l.color),
                         }
-                        match live_middle(size, clock_on) {
-                            LiveMiddle::Title => draw_live_title(p, live_title_area(full), l, &theme),
-                            LiveMiddle::Clock => {
-                                let dot = panels.iter().find_map(|p| p.strip_indicator());
-                                draw_idle(p, live_title_area(full), &theme, dot, panels.iter().find_map(|p| p.countdown()));
-                            }
-                            LiveMiddle::Empty => {}
+                        if live_middle(size, false) == LiveMiddle::Title {
+                            draw_live_title(p, live_title_area(full), l, &theme);
                         }
                     }
                 }
@@ -1044,12 +915,9 @@ impl App {
         self.update_tick();
     }
 
-    /// Whether the closed island shows the time, which then moves on each
-    /// minute: when idle, or beside the music (#57).
+    /// Whether the closed island shows the time, which then moves on each minute.
     fn shows_clock(&self) -> bool {
-        let live = self.panels.iter().any(|p| p.live().is_some());
         self.size == SizeClass::Idle
-            || (matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && live && live_middle(self.size, self.cfg.current.music.clock) == LiveMiddle::Clock)
     }
 
     /// Use the panel rate again as soon as the tab marker settles.
@@ -1067,8 +935,7 @@ impl App {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
             }
             if self.shows_clock() {
-                let counting = self.panels.iter().any(|p| p.countdown().is_some());
-                SetTimer(Some(self.hwnd()), TIMER_IDLE, if counting { COUNTDOWN_MS } else { clock::delay_now() }, None);
+                SetTimer(Some(self.hwnd()), TIMER_IDLE, clock::delay_now(), None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
             }
@@ -1077,9 +944,8 @@ impl App {
 
     /// Equaliser bars on the closed pill while something plays.
     fn update_bars(&mut self) {
-        let live = self.panels.iter().find_map(|p| p.live());
         let show = matches!(self.size, SizeClass::Collapsed | SizeClass::Music) && !self.paused && self.presence != Presence::Hidden;
-        let place = match (show, live) {
+        let place = match (show, &self.live_media) {
             (true, Some(l)) => {
                 let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
                 let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
@@ -1096,13 +962,13 @@ impl App {
     /// Gives an event to every panel; redraws if any of them changed.
     fn route_to_panels(&mut self, e: &AppEvent) {
         let hwnd = self.tx.hwnd();
-        let before = self.panels.iter().find_map(|p| p.live()).map(|l| l.color);
+        let before = self.live_media.as_ref().map(|l| l.color);
         let mut changed = false;
         for p in self.panels.iter_mut() {
             let mut ctx = Ctx { cfg: &self.cfg.current, tx: &self.tx, hwnd, dev: &self.dev };
             changed |= p.on_event(e, &mut ctx);
         }
-        let after = self.panels.iter().find_map(|p| p.live()).map(|l| l.color);
+        let after = self.live_media.as_ref().map(|l| l.color);
         // About to change size: drawn again once it has.
         if !self.rest_changed() {
             if needs_redraw(self.size, changed, before, after) {
@@ -1169,33 +1035,9 @@ impl App {
         f(self.panels[self.active].as_mut(), &mut ctx)
     }
 
-    /// The dock's battery was clicked: the notch's Quick Controls, or
-    /// Windows' own quick settings when the notch can't show them.
+    /// The dock's battery/quick button was clicked: open Windows' quick settings.
     fn open_controls(&mut self) {
-        let tab = self.panels.iter().position(|p| p.id() == PanelId::Controls);
-        let can = tab.is_some() && !self.paused && self.presence != Presence::Hidden;
-        let open = self.size == SizeClass::Expanded;
-        match (controls_action(can), tab) {
-            // A second click closes it, like Windows' own quick settings.
-            (ControlsAction::Notch, Some(idx)) if open && self.active == idx => self.collapse(),
-            (ControlsAction::Notch, Some(_)) if open => self.select_tab(PanelId::Controls),
-            (ControlsAction::Notch, Some(idx)) => {
-                // Collapsed: open straight onto the tab (expand opens it).
-                self.active = idx;
-                self.expand();
-                if self.size == SizeClass::Expanded {
-                    self.held_until = Some(unsafe { GetTickCount64() } + DOCK_HOLD_MS);
-                }
-            }
-            _ => crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'A')]),
-        }
-    }
-
-    /// Opened by the pointer: the calendar instead of an empty Music tab.
-    fn pick_first_tab(&mut self) {
-        let at = |id| self.panels.iter().position(|p| p.id() == id);
-        let playing = self.panels.iter().any(|p| p.live().is_some());
-        (self.active, self.stood_in) = first_tab(self.active, at(PanelId::Music), at(PanelId::Calendar), playing, self.stood_in);
+        crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'A')]);
     }
 
     /// Wheel steps towards the next tab (`delta` > 0) or the one before.
@@ -1208,7 +1050,6 @@ impl App {
     }
 
     fn select_tab(&mut self, id: PanelId) {
-        self.stood_in = false;
         let Some(idx) = self.panels.iter().position(|p| p.id() == id) else { return };
         if idx == self.active {
             return;
@@ -1301,14 +1142,12 @@ impl App {
         let redraw = match &hit.action {
             Action::SelectTab(id) => {
                 self.select_tab(*id);
-                // Clicked to search: type at once.
-                *id == PanelId::Search && self.with_active(|p, ctx| p.on_action(&Action::Search(SearchAction::Focus), ctx))
+                false
             }
             Action::Update => {
                 self.install_update();
                 false
             }
-            #[allow(unreachable_patterns)]
             a => self.with_active(|p, ctx| p.on_action(a, ctx)),
         };
         if redraw {
@@ -1318,10 +1157,6 @@ impl App {
 
     pub fn on_event(&mut self, e: AppEvent) {
         taskbar::on_event(&e);
-        // The Quick Controls tab shows these too.
-        if matches!(e, AppEvent::Volume { .. } | AppEvent::MicMuted(_) | AppEvent::Brightness(_)) {
-            self.route_to_panels(&e);
-        }
         match e {
             AppEvent::ConfigChanged => self.reload_config(),
             AppEvent::WorkArea => {
@@ -1333,20 +1168,9 @@ impl App {
             AppEvent::Run(cmd) => self.run_tray(cmd),
             AppEvent::OpenControls => self.open_controls(),
             AppEvent::CloseIsland => self.collapse(),
-            AppEvent::Tool(n) => {
-                self.on_tool(&n);
-                self.route_to_panels(&AppEvent::Tool(n));
-            }
             AppEvent::Shelf(n) => {
                 self.on_shelf(&n);
                 self.route_to_panels(&AppEvent::Shelf(n));
-            }
-            AppEvent::Screenshot { whole } => {
-                self.collapse();
-                self.shot_whole = whole;
-                unsafe {
-                    SetTimer(Some(self.hwnd()), TIMER_SHOT, SHOT_WAIT_MS, None);
-                }
             }
             AppEvent::Preview(n) => {
                 if let Some(p) = &mut self.preview {
@@ -1373,6 +1197,7 @@ impl App {
                     a.rebind();
                 }
             }
+            AppEvent::Media(snap) => self.on_media(snap),
             AppEvent::Volume { level, muted } if self.cfg.current.popups.volume => {
                 self.push_popup(PopupKind::Volume { level, muted });
             }
@@ -1390,23 +1215,13 @@ impl App {
             AppEvent::WifiChanged { name, connected } if self.cfg.current.popups.wifi => {
                 self.push_popup(PopupKind::Wifi { name, connected });
             }
-            AppEvent::Media(_)
-            | AppEvent::Lofi(_)
-            | AppEvent::Lyrics { .. }
-            | AppEvent::Weather { .. }
-            | AppEvent::TimerEnded(_)
+            AppEvent::Lofi(_)
             | AppEvent::ReminderDue
             | AppEvent::CalendarsChanged
             | AppEvent::EventSoon { .. }
             | AppEvent::Mail(_)
-            | AppEvent::Wallpaper(_)
-            | AppEvent::DailyWallpaper
-            | AppEvent::Search(_)
-            | AppEvent::TaskSample(_)
-            | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)
-            | AppEvent::Controls(_)
             | AppEvent::Listen(_)
             | AppEvent::ClaudeChanged => self.route_to_panels(&e),
             AppEvent::Volume { .. }
@@ -1491,9 +1306,9 @@ impl App {
         }
     }
 
-    /// Tints the island with the playing music's colour, or stops.
+    /// Updates whether the closed island is solid.
     fn follow_music_colour(&mut self, live: Option<crate::config::Rgba>) {
-        let want = music_colour(live, self.cfg.current.music.tint, self.size);
+        let want = music_colour(live, false, self.size);
         let solid = solid_closed(self.cfg.current.island.solid, self.size);
         if want != self.tinted || solid != self.solid_now {
             self.tinted = want;
@@ -1510,7 +1325,6 @@ impl App {
         }
         self.set_island_theme();
         crate::calendar::feeds::set_notes(self.cfg.current.calendar.notes);
-        crate::music::session::set_player(&self.cfg.current.music.player);
         self.tray.set_visible(tray_visible(&self.cfg.current));
         let cfg = &self.cfg.current;
         taskbar::sync(cfg, &self.dev, &self.tx);
@@ -1587,10 +1401,10 @@ impl App {
         self.update_bars();
     }
 
-    /// Dragged files go to the tabs there are.
+    /// Dragged files go to the Shelf tab when enabled.
     fn tell_tabs(&self) {
         let has = |id| self.panels.iter().any(|p| p.id() == id);
-        crate::shelf::drop::set_tabs(has(PanelId::Shelf), has(PanelId::Tools));
+        crate::shelf::drop::set_enabled(has(PanelId::Shelf));
     }
 
     /// Foreground hooks run only when something depends on them.
@@ -1641,7 +1455,7 @@ impl App {
         if unsafe { GetCursorPos(&mut pt) }.is_err() {
             return;
         }
-        if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in || self.picker.is_some() {
+        if self.dragging.is_some() || self.tab_drag.is_some() || self.pressed_in {
             return;
         }
         let inside = self.hot_zone().contains(pt.x, pt.y);
@@ -1658,7 +1472,6 @@ impl App {
             return;
         }
         if self.dwell.update(inside, now, delay) {
-            self.pick_first_tab();
             let ids: Vec<PanelId> = self.panels.iter().map(|p| p.id()).collect();
             self.active = tab_on_open(self.popups.current(now), &ids, self.active);
             self.expand();
@@ -1896,12 +1709,6 @@ impl App {
                 }
                 Some(LRESULT(0))
             }
-            WM_CLIPBOARDUPDATE => {
-                unsafe {
-                    SetTimer(Some(self.hwnd()), TIMER_CLIP, CLIP_SETTLE_MS, None);
-                }
-                Some(LRESULT(0))
-            }
             WM_TIMER if wparam.0 == TIMER_AREA => {
                 unsafe {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_AREA);
@@ -1930,17 +1737,6 @@ impl App {
                 }
                 self.on_foreground();
                 taskbar::on_foreground();
-                Some(LRESULT(0))
-            }
-            WM_TIMER if wparam.0 == TIMER_DAILY => {
-                self.route_to_panels(&AppEvent::DailyWallpaper);
-                Some(LRESULT(0))
-            }
-            WM_TIMER if wparam.0 == TIMER_CLIP => {
-                unsafe {
-                    let _ = KillTimer(Some(self.hwnd()), TIMER_CLIP);
-                }
-                self.route_to_panels(&AppEvent::ClipboardChanged);
                 Some(LRESULT(0))
             }
             WM_CHAR if self.size == SizeClass::Expanded => {
@@ -1986,39 +1782,14 @@ impl App {
                 }
                 Some(LRESULT(0))
             }
-            WM_APP_PICKER => {
-                if let Some(s) = picker::Signal::from_id(wparam.0) {
-                    self.on_picker(s, lparam);
-                }
-                Some(LRESULT(0))
-            }
             WM_CLOSE => {
                 // Alt+F4 while typing in the island.
                 self.collapse();
                 Some(LRESULT(0))
             }
-            WM_TIMER if wparam.0 == TIMER_KEYS => {
-                self.update_hotkeys();
-                Some(LRESULT(0))
-            }
-            WM_TIMER if wparam.0 == TIMER_SHOT => {
-                unsafe {
-                    let _ = KillTimer(Some(self.hwnd()), TIMER_SHOT);
-                }
-                self.take_shot(self.shot_whole);
-                Some(LRESULT(0))
-            }
             WM_TIMER if wparam.0 == TIMER_PREVIEW => {
                 if let Some(p) = &mut self.preview {
                     p.on_timer();
-                }
-                Some(LRESULT(0))
-            }
-            WM_HOTKEY => {
-                match Job::from_id(wparam.0) {
-                    Some(Job::Search) if self.picker.is_none() => self.toggle_search(),
-                    Some(Job::Screenshot) => self.take_shot(false),
-                    _ => {}
                 }
                 Some(LRESULT(0))
             }
@@ -2264,7 +2035,6 @@ impl App {
                 Some(LRESULT(0))
             }
             WM_DISPLAYCHANGE | WM_DPICHANGED => {
-                self.picker = None;
                 self.refresh_monitor();
                 self.on_foreground();
                 taskbar::on_displays_changed();
@@ -2283,7 +2053,6 @@ impl App {
 impl Drop for App {
     fn drop(&mut self) {
         taskbar::shutdown();
-        tools::convert::end();
         foreground::stop();
         popup::osd::stop();
         if let Some(h) = self.brightness.take() {
@@ -2365,32 +2134,6 @@ fn held_open(until: Option<u64>, now: u64) -> bool {
     until.is_some_and(|t| now < t)
 }
 
-/// The tab to open with `active` last used, and whether the calendar stands
-/// in for Music: it does while nothing plays, until music is back.
-fn first_tab(active: usize, music: Option<usize>, calendar: Option<usize>, playing: bool, stood_in: bool) -> (usize, bool) {
-    match (music, calendar) {
-        (Some(m), Some(c)) if active == m && !playing => (c, true),
-        (Some(m), Some(c)) if active == c && playing && stood_in => (m, false),
-        _ => (active, stood_in),
-    }
-}
-
-/// What a click on the dock's battery opens.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum ControlsAction {
-    /// The notch, on its Quick Controls tab.
-    Notch,
-    /// Windows' quick settings (Win+A).
-    WindowsQuickSettings,
-}
-
-/// `notch_can`: the notch has its Quick Controls tab and can open now.
-fn controls_action(notch_can: bool) -> ControlsAction {
-    if notch_can { ControlsAction::Notch } else { ControlsAction::WindowsQuickSettings }
-}
-
-/// The music's colour the island takes (`[music] tint`): closed only, so
-/// the open island's text stays easy to read whatever the colour.
 /// Whether the island is solid: asked for, and closed (open, it stays glass).
 fn solid_closed(on: bool, size: SizeClass) -> bool {
     on && size != SizeClass::Expanded
@@ -2513,12 +2256,12 @@ mod tests {
 
     #[test]
     fn a_notification_showing_opens_the_island_on_its_tab() {
-        let ids = [PanelId::Music, PanelId::Notifications, PanelId::Claude];
+        let ids = [PanelId::Lofi, PanelId::Notifications, PanelId::Claude];
         assert_eq!(tab_on_open(Some(&notice("a.b")), &ids, 0), 1);
         assert_eq!(tab_on_open(Some(&PopupKind::ClaudeWaiting { title: "Fix".into(), folder: "App".into() }), &ids, 0), 2);
         assert_eq!(tab_on_open(Some(&PopupKind::Error("x".into())), &ids, 0), 0, "other popups keep the tab");
         assert_eq!(tab_on_open(None, &ids, 0), 0);
-        assert_eq!(tab_on_open(Some(&notice("a.b")), &[PanelId::Music], 0), 0, "no tab to show it in");
+        assert_eq!(tab_on_open(Some(&notice("a.b")), &[PanelId::Lofi], 0), 0, "no tab to show it in");
     }
 
     #[test]
@@ -2533,20 +2276,6 @@ mod tests {
     fn the_listen_tab_is_left_out_of_the_store_build() {
         let ids = panel_ids(&Config::default());
         assert_eq!(ids.contains(&PanelId::Listen), !crate::store::STORE);
-    }
-
-    #[test]
-    fn windows_quick_settings_on_the_battery_takes_the_controls_tab_off_the_island() {
-        use crate::config::BatteryOpens;
-        let mut cfg = Config::default();
-        assert!(panel_ids(&cfg).contains(&PanelId::Controls));
-        cfg.taskbar.battery = BatteryOpens::Windows;
-        // With the dock off, the battery button isn't there: the tab stays.
-        assert!(panel_ids(&cfg).contains(&PanelId::Controls));
-        cfg.taskbar.enabled = true;
-        let ids = panel_ids(&cfg);
-        assert!(!ids.contains(&PanelId::Controls));
-        assert_eq!(ids.len(), panel_ids(&Config::default()).len() - 1);
     }
 
     #[test]
@@ -2579,23 +2308,6 @@ mod tests {
         assert!(held_open(Some(6_000), 1_000));
         assert!(!held_open(Some(6_000), 6_000));
         assert!(!held_open(None, 1_000));
-    }
-
-    #[test]
-    fn the_calendar_stands_in_for_silent_music_only() {
-        let (m, c) = (Some(0), Some(1));
-        assert_eq!(first_tab(0, m, c, false, false), (1, true));
-        assert_eq!(first_tab(1, m, c, true, true), (0, false));
-        // Picked by hand, it stays; other tabs always do.
-        assert_eq!(first_tab(1, m, c, true, false), (1, false));
-        assert_eq!(first_tab(4, m, c, false, false), (4, false));
-        assert_eq!(first_tab(0, m, None, false, false), (0, false));
-    }
-
-    #[test]
-    fn battery_opens_the_notch_tab_or_windows_quick_settings() {
-        assert_eq!(controls_action(true), ControlsAction::Notch);
-        assert_eq!(controls_action(false), ControlsAction::WindowsQuickSettings);
     }
 
     #[test]

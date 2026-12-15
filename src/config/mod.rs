@@ -13,8 +13,17 @@ use std::sync::Mutex;
 
 use serde::{Deserialize, Deserializer};
 
-use crate::wallpaper::sources::Section;
-use crate::window::hotkeys::Hotkey;
+/// Consumes any TOML value for a dropped tab's config section so old config
+/// files load quietly without triggering `deny_unknown_fields`.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct DroppedSection;
+
+impl<'de> Deserialize<'de> for DroppedSection {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        serde::de::IgnoredAny::deserialize(d)?;
+        Ok(DroppedSection)
+    }
+}
 
 /// An RGBA colour, written in the config as `"#RRGGBB"` or `"#RRGGBBAA"`.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -92,14 +101,6 @@ pub enum Backdrop {
     #[default]
     Glass,
     Solid,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum SortBy {
-    #[default]
-    Cpu,
-    Memory,
 }
 
 /// Interface size percentage limits and step (`[general] scale`).
@@ -248,15 +249,15 @@ impl Default for Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 19] = [
-    "music", "lofi", "search", "ai", "claude", "listen", "calendar", "mail", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 8] = [
+    "lofi", "claude", "listen", "calendar", "mail", "notes", "shelf", "notifications",
 ];
 
 /// Which tabs there were when `panels` was written.
 pub const PANELS_VERSION: u32 = 6;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 8] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mail", 3), ("lofi", 4), ("claude", 5), ("listen", 6)];
+const LATER_PANELS: [(&str, u32); 6] = [("notes", 1), ("shelf", 1), ("mail", 3), ("lofi", 4), ("claude", 5), ("listen", 6)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -339,23 +340,6 @@ impl Default for PopupsCfg {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
-#[serde(default, deny_unknown_fields)]
-pub struct MusicCfg {
-    /// Synced lyrics from LRCLIB. The only network feature; off by default.
-    pub lyrics: bool,
-    /// The island takes on the music's colour while it plays.
-    pub tint: bool,
-    /// The player the island follows when several have music: its
-    /// AppUserModelID as Windows' media controls give it; "" = the one
-    /// playing (#27).
-    pub player: String,
-    /// The buttons under the record show only the app icons, no names.
-    pub icons_only: bool,
-    /// The time between the cover and the bars on the closed island (#57).
-    pub clock: bool,
-}
-
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum LofiMood {
@@ -391,25 +375,6 @@ impl Default for LofiCfg {
     }
 }
 
-/// The AI tab (#27): which of the well-known assistants it shows, and the
-/// user's own, apps on this PC or websites.
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
-#[serde(default, deny_unknown_fields)]
-pub struct AiCfg {
-    /// Built-in assistants left out, by their id (`crate::ai::Link::id`).
-    pub hidden: Vec<String>,
-    /// Added ones, after the built-in ones.
-    pub apps: Vec<AiApp>,
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
-#[serde(default, deny_unknown_fields)]
-pub struct AiApp {
-    pub name: String,
-    /// What opens: `https://…`, a program's path or `shell:AppsFolder\<id>`.
-    pub target: String,
-}
-
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct CalendarCfg {
@@ -428,25 +393,6 @@ impl Default for CalendarCfg {
 pub struct MailCfg {
     /// Path to `gws.exe`; searched on `PATH` when absent.
     pub gws: Option<String>,
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct ClipboardCfg {
-    pub enabled: bool,
-    pub max_items: usize,
-    /// Also keep copies from password managers (masked, encrypted on disk).
-    pub capture_private: bool,
-    /// Clicking a card also pastes it into the app you were typing in.
-    pub paste_on_click: bool,
-    /// Programs (file names) whose copies aren't kept (#22).
-    pub skip_apps: Vec<String>,
-}
-
-impl Default for ClipboardCfg {
-    fn default() -> Self {
-        Self { enabled: true, max_items: 200, capture_private: !crate::store::STORE, paste_on_click: true, skip_apps: Vec::new() }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -741,63 +687,6 @@ impl TaskbarCfg {
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
-pub struct TaskMgrCfg {
-    pub rows: usize,
-    pub sort: SortBy,
-}
-
-impl Default for TaskMgrCfg {
-    fn default() -> Self {
-        Self { rows: 8, sort: SortBy::Cpu }
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Deserialize, Default)]
-#[serde(rename_all = "lowercase")]
-pub enum TempUnit {
-    /// As they do where the weather is.
-    #[default]
-    Auto,
-    Celsius,
-    Fahrenheit,
-}
-
-impl TempUnit {
-    pub fn name(self) -> &'static str {
-        match self {
-            TempUnit::Auto => "auto",
-            TempUnit::Celsius => "celsius",
-            TempUnit::Fahrenheit => "fahrenheit",
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
-#[serde(default, deny_unknown_fields)]
-pub struct WidgetsCfg {
-    /// The town whose weather to show; none is asked for while empty.
-    pub place: String,
-    pub units: TempUnit,
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize, Default)]
-#[serde(default, deny_unknown_fields)]
-pub struct WallpapersCfg {
-    /// Put a new picture on the desktop every day by itself.
-    pub daily: bool,
-    /// The section of the Wallpapers tab it comes from.
-    pub from: Section,
-}
-
-impl WallpapersCfg {
-    /// Where a new picture comes from every day, if that is on.
-    pub fn section(&self) -> Option<Section> {
-        self.daily.then_some(self.from)
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(default, deny_unknown_fields)]
 pub struct PreviewCfg {
     /// Space on a file in Explorer shows what is in it.
     pub enabled: bool,
@@ -806,34 +695,6 @@ pub struct PreviewCfg {
 impl Default for PreviewCfg {
     fn default() -> Self {
         Self { enabled: true }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct SearchCfg {
-    /// Opens the Search tab from any app.
-    pub key: Hotkey,
-}
-
-impl Default for SearchCfg {
-    fn default() -> Self {
-        Self { key: Hotkey::parse("alt+space").unwrap_or_default() }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(default, deny_unknown_fields)]
-pub struct ScreenshotsCfg {
-    /// Takes one from any app.
-    pub key: Hotkey,
-    /// Each one goes on the clipboard too, ready to paste.
-    pub copy: bool,
-}
-
-impl Default for ScreenshotsCfg {
-    fn default() -> Self {
-        Self { key: Hotkey::parse("ctrl+printscreen").unwrap_or_default(), copy: true }
     }
 }
 
@@ -888,22 +749,28 @@ pub struct Config {
     /// added to it, those left out on purpose aren't.
     pub panels_version: u32,
     pub popups: PopupsCfg,
-    pub music: MusicCfg,
     pub lofi: LofiCfg,
     pub calendar: CalendarCfg,
     pub mail: MailCfg,
-    pub clipboard: ClipboardCfg,
     pub notifications: NotificationsCfg,
-    pub taskmgr: TaskMgrCfg,
     pub taskbar: TaskbarCfg,
-    pub widgets: WidgetsCfg,
-    pub wallpapers: WallpapersCfg,
-    pub search: SearchCfg,
     pub preview: PreviewCfg,
-    pub screenshots: ScreenshotsCfg,
-    pub ai: AiCfg,
     pub claude: ClaudeCfg,
     pub listen: ListenCfg,
+    // Dropped tab sections: ignored quietly so old config files keep loading.
+    music: DroppedSection,
+    search: DroppedSection,
+    ai: DroppedSection,
+    todo: DroppedSection,
+    widgets: DroppedSection,
+    wallpaper: DroppedSection,
+    wallpapers: DroppedSection,
+    tools: DroppedSection,
+    screenshots: DroppedSection,
+    taskmgr: DroppedSection,
+    screentime: DroppedSection,
+    clipboard: DroppedSection,
+    controls: DroppedSection,
 }
 
 impl Default for Config {
@@ -916,22 +783,27 @@ impl Default for Config {
             panels: PANELS.map(String::from).to_vec(),
             panels_version: 0,
             popups: PopupsCfg::default(),
-            music: MusicCfg::default(),
             lofi: LofiCfg::default(),
             calendar: CalendarCfg::default(),
             mail: MailCfg::default(),
-            clipboard: ClipboardCfg::default(),
             notifications: NotificationsCfg::default(),
-            taskmgr: TaskMgrCfg::default(),
             taskbar: TaskbarCfg::default(),
-            widgets: WidgetsCfg::default(),
-            wallpapers: WallpapersCfg::default(),
-            search: SearchCfg::default(),
             preview: PreviewCfg::default(),
-            screenshots: ScreenshotsCfg::default(),
-            ai: AiCfg::default(),
             claude: ClaudeCfg::default(),
             listen: ListenCfg::default(),
+            music: DroppedSection,
+            search: DroppedSection,
+            ai: DroppedSection,
+            todo: DroppedSection,
+            widgets: DroppedSection,
+            wallpaper: DroppedSection,
+            wallpapers: DroppedSection,
+            tools: DroppedSection,
+            screenshots: DroppedSection,
+            taskmgr: DroppedSection,
+            screentime: DroppedSection,
+            clipboard: DroppedSection,
+            controls: DroppedSection,
         };
         c.add_builtin_themes();
         c
@@ -1097,22 +969,6 @@ mod tests {
     }
 
     #[test]
-    fn the_clock_beside_the_music_is_off_until_chosen() {
-        assert!(!MusicCfg::default().clock);
-        assert!(parse("[music]
-clock = true
-").unwrap().music.clock);
-    }
-
-    #[test]
-    fn the_music_colour_on_the_island_is_off_until_chosen() {
-        assert!(!MusicCfg::default().tint);
-        assert!(parse("[music]
-tint = true
-").unwrap().music.tint);
-    }
-
-    #[test]
     fn the_docks_speed_and_show_desktop_are_read() {
         let d = TaskbarCfg::default();
         assert_eq!((d.speed, d.desktop), (BarSpeed::Normal, false));
@@ -1193,8 +1049,6 @@ speed = \"quick\"
         let c = parse("").unwrap();
         assert_eq!(c.panels, PANELS);
         assert_eq!(c.theme, "glass");
-        assert!(!c.music.lyrics);
-        assert_eq!(c.clipboard.max_items, 200);
         assert_eq!(c.island.collapsed_w, 200.0);
         assert_eq!(c.island.shape, Shape::Hanging);
     }
@@ -1202,14 +1056,68 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["lofi", "claude", "listen", "controls", "calendar", "mail", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "lofi", "claude", "listen", "mail", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "lofi", "claude", "listen", "mail", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "lofi", "claude", "listen", "mail", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "lofi", "claude", "listen", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "claude", "listen", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 5"), ["music", "listen", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 6"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"calendar\", \"notifications\"]"), ["lofi", "claude", "listen", "calendar", "mail", "notes", "shelf", "notifications"]);
+        assert_eq!(panels("panels = [\"calendar\"]\npanels_version = 1"), ["lofi", "claude", "listen", "calendar", "mail"]);
+        assert_eq!(panels("panels = [\"calendar\"]\npanels_version = 3"), ["lofi", "claude", "listen", "calendar"]);
+        assert_eq!(panels("panels = [\"calendar\"]\npanels_version = 4"), ["claude", "listen", "calendar"]);
+        assert_eq!(panels("panels = [\"calendar\"]\npanels_version = 5"), ["listen", "calendar"]);
+        assert_eq!(panels("panels = [\"calendar\"]\npanels_version = 6"), ["calendar"]);
+    }
+
+    #[test]
+    fn dropped_tabs_and_their_config_sections_are_ignored_quietly() {
+        let toml = r#"
+panels = ["music", "lofi", "todo"]
+panels_version = 6
+
+[search]
+key = "alt+space"
+
+[music]
+lyrics = true
+tint = true
+player = "Spotify.exe"
+
+[ai]
+hidden = ["chatgpt"]
+
+[todo]
+anything = 1
+
+[widgets]
+place = "London"
+units = "celsius"
+
+[wallpaper]
+foo = "bar"
+
+[wallpapers]
+daily = true
+from = "bing"
+
+[tools]
+foo = true
+
+[screenshots]
+key = "ctrl+printscreen"
+copy = true
+
+[taskmgr]
+rows = 8
+sort = "cpu"
+
+[screentime]
+enabled = true
+
+[clipboard]
+enabled = true
+max_items = 200
+
+[controls]
+foo = 1
+"#;
+        let cfg = parse(toml).expect("old config with dropped tabs and sections loads without error");
+        assert_eq!(crate::panels::panel_order(&cfg.panels), vec![crate::panels::PanelId::Lofi]);
     }
 
     #[test]

@@ -531,11 +531,55 @@ mod tests {
         }
     }
 
+    /// What the screen shows in `at` right now (BGRA pixels).
+    fn grab_screen(at: RectI) -> Result<Vec<u8>> {
+        use windows::Win32::Graphics::Gdi::{
+            BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CAPTUREBLT, CreateCompatibleDC, CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GdiFlush,
+            GetDC, ReleaseDC, SRCCOPY, SelectObject,
+        };
+        let (w, h) = (at.width(), at.height());
+        if w <= 0 || h <= 0 {
+            return Err(windows::core::Error::empty());
+        }
+        let info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: w,
+                biHeight: -h,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        unsafe {
+            let screen = GetDC(None);
+            let dc = CreateCompatibleDC(Some(screen));
+            let mut bits = std::ptr::null_mut();
+            let made = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0);
+            let copied = made.and_then(|bmp| {
+                let old = SelectObject(dc, bmp.into());
+                let done = BitBlt(dc, 0, 0, w, h, Some(screen), at.left, at.top, SRCCOPY | CAPTUREBLT);
+                let _ = GdiFlush();
+                let px = done.map(|_| std::slice::from_raw_parts(bits.cast::<u8>(), w as usize * h as usize * 4).to_vec());
+                SelectObject(dc, old);
+                let _ = DeleteObject(bmp.into());
+                px
+            });
+            let _ = DeleteDC(dc);
+            ReleaseDC(None, screen);
+            let mut px = copied?;
+            px.chunks_exact_mut(4).for_each(|p| p[3] = 0xFF);
+            Ok(px)
+        }
+    }
+
     /// The box around everything red in the window.
     fn red(at: RectI) -> Option<(i32, i32, i32, i32)> {
-        let shot = crate::tools::capture::grab(at).unwrap();
+        let px = grab_screen(at).unwrap();
         let mut b: Option<(i32, i32, i32, i32)> = None;
-        for (k, p) in shot.px.chunks_exact(4).enumerate() {
+        for (k, p) in px.chunks_exact(4).enumerate() {
             if p[2] > 200 && p[1] < 60 && p[0] < 60 {
                 let (x, y) = (k as i32 % W, k as i32 / W);
                 b = Some(b.map_or((x, y, x + 1, y + 1), |b| (b.0.min(x), b.1.min(y), b.2.max(x + 1), b.3.max(y + 1))));
@@ -717,10 +761,10 @@ mod tests {
         let at = RectI { left: r.left - 40, top: r.top, right: r.right + 40, bottom: r.top + 70 };
         // The island against the wallpaper: brighter than black.
         let edges = || {
-            let shot = crate::tools::capture::grab(at).unwrap();
+            let px = grab_screen(at).unwrap();
             let w = at.width() as usize;
             let mut cols = (0..w).filter(|x| (0..70usize).any(|y| {
-                let p = &shot.px[(y * w + x) * 4..][..4];
+                let p = &px[(y * w + x) * 4..][..4];
                 p[0].max(p[1]).max(p[2]) > 14
             }));
             let left = cols.next();
