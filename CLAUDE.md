@@ -51,9 +51,10 @@ panels push `HitRegion`s; clicks are matched against those.
 `on_open`, `on_close`, `on_action`, `on_event`, and more with defaults
 (`on_press` and `on_press_move` for selecting text, `on_hover` for what the
 wheel is over, `holds_open` while it has the keyboard). A tab costs nothing
-while closed: what it needs starts in `on_open` and stops in `on_close`. Two
-work from the start: reminders are waited for (only while there are any), and
-screen time is counted. Both end when their tab is switched off (`Drop`).
+while closed: what it needs starts in `on_open` and stops in `on_close`. Three
+can work from the start: reminders are waited for (only while there are any),
+screen time is counted, and Listen captures when `[listen] enabled = true`.
+All end when their tab is switched off (`Drop`).
 
 To add a tab: a variant in `PanelId` (names, title, glyph), a line in
 `make_panel` (`app.rs`), its `Action` variant (`ui/hit.rs`), its place in
@@ -76,7 +77,7 @@ comments and order stay.
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
-| `music/`, `lofi/`, `search/`, `ai/`, `claude/`, `calendar/` (with reminders), `mail/`, `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `music/`, `lofi/`, `search/`, `ai/`, `claude/`, `listen/`, `calendar/` (with reminders), `mail/`, `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -245,7 +246,10 @@ it.
   dependencies. `scripts\measure.ps1` measures; results go into
   `docs\footprint.md`.
 - **All data next to the exe**, in `data\`, with limits on its size. Private
-  clipboard text is sealed with DPAPI.
+  clipboard text is sealed with DPAPI. One exception chosen by the owner: Listen
+  transcripts go to `%USERPROFILE%\.pixelperch\transcripts\YYYY-MM-DD.md`
+  (capped at 100 MB total). Listen has no dictation, hotkey or vocabulary file,
+  and is left out of the Store build (`--features store`).
 - **Nothing goes online unasked** except the look for updates, which has a
   switch. New services need a row in the README's "What goes online".
 - **No features that drive other apps' windows.** A tab with mute and end
@@ -393,6 +397,33 @@ short message. While playing or paused, `LofiSmtc` (`lofi/smtc.rs`) registers
 Music tab control play, pause, next and stop; stopping tears down both the
 thread and SMTC. Settings live under `[lofi]` in `config.toml`.
 
+## Listen
+
+`src/listen/` ports Buddy's passive dual-channel transcriber without dictation.
+It is omitted from the Microsoft Store build (`STORE` / `--features store`),
+where `capture.rs` is not compiled and `PanelId::Listen` is filtered out of
+both `panel_ids` and Settings.
+
+- `[listen]` in `config.toml` holds `enabled` (false by default), `model`
+  (`gemini-3.5-transcribe`), `microphone` and `speaker` (empty follows the
+  Windows default; a pinned device falls back to the default while unplugged).
+- The API key comes only from the `GEMINI_API_KEY` environment variable. Without
+  it, nothing is captured and the tab states that in one sentence.
+- While `[listen] enabled` is true and not paused, `CaptureWorker`
+  (`listen/capture.rs`) runs on one `net::spawn` thread from startup whether the
+  tab is open or closed, and stops on `Drop` or when switched off. It drains
+  shared-mode WASAPI microphone and speaker-loopback streams (`IAudioClient`,
+  `IAudioCaptureClient`), resamples both to 16 kHz stereo (`listen/mixer.rs`:
+  left = mic / "Me", right = loopback / "Others"), runs the 30 ms frame RMS/ZCR
+  VAD and 60 s sliding window with 3 s overlap (`listen/vad.rs`), and dispatches
+  speech windows to Gemini `v1beta` (`listen/gemini.rs`) on bounded `net::spawn`
+  upload threads.
+- Diarized turns are attributed to `Me`, `Others`, `Others (spk:N)` or
+  `Speaker N` from channel RMS energy and appended in Buddy's Markdown format to
+  `%USERPROFILE%\.pixelperch\transcripts\YYYY-MM-DD.md` (`listen/transcript.rs`),
+  pruning the oldest day files past 100 MB. Audio, transcript text, device names
+  and API keys are never logged.
+
 ## Claude sessions
 
 `src/claude/` tracks live Claude Code sessions using only documented hooks
@@ -424,6 +455,12 @@ never `~/.claude/sessions` or transcripts.
   Claude Desktop).
 
 ## Where it stands
+
+**This fork is a private tool.** Since 2026-12-15 it is built for its owner's
+own PC only: it is never merged back into the original repository, never
+released on GitHub and never sent to the Microsoft Store. Install it with
+`scripts\install.ps1`; don't run `release.ps1 -Publish` or open pull requests
+upstream.
 
 The owner's list of features is complete as of 1.1.3. They asked for no further
 suggestions: fix what is reported, and build something new only when asked.
