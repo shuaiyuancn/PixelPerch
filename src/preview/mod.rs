@@ -162,7 +162,7 @@ impl Preview {
         }
     }
 
-    pub fn on_news(&mut self, n: News, dev: &RenderDevice, theme: &Theme) {
+    pub fn on_news(&mut self, n: News, dev: &RenderDevice, theme: &Theme, ui_scale: u16) {
         if n.session != self.session || self.explorer.is_none() {
             return;
         }
@@ -176,8 +176,8 @@ impl Preview {
         };
         let explorer = HWND(self.explorer.unwrap_or_default() as *mut _);
         let shown = match &mut self.window {
-            Some(w) => w.show(*file, explorer, dev, &self.text, theme),
-            None => PreviewWindow::open(*file, explorer, self.tx.hwnd(), dev, &self.text, theme).map(|w| self.window = Some(w)),
+            Some(w) => w.show(*file, explorer, dev, &self.text, theme, ui_scale),
+            None => PreviewWindow::open(*file, explorer, self.tx.hwnd(), dev, &self.text, theme, ui_scale).map(|w| self.window = Some(w)),
         };
         match shown {
             Ok(()) => keys::set_open(true),

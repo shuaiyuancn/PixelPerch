@@ -399,6 +399,7 @@ Saved as {}	{}(으)로 저장됨
 Saved just now	방금 저장됨
 Saved {} ago	{} 전에 저장됨
 Say Yes when Windows asks	Windows에서 물으면 예를 선택하세요
+Scales the island, dock and Settings together	아일랜드, 독, 설정을 함께 확대하거나 축소합니다
 Screen	화면
 Screen time	화면 사용 시간
 Screens	화면

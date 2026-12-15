@@ -115,8 +115,10 @@ reminders and new notifications show in the island for a moment. A Wi-Fi
 network joined or left, and a Bluetooth device going away, can too: both are
 off at first, in **Settings, Popups**.
 
-**Colours**: in **Settings, Appearance** there are several sets. "Wallpaper"
-takes its colour from your desktop picture and changes with it.
+**Colours and size**: in **Settings, Appearance** there are several colour sets — "Wallpaper"
+takes its colour from your desktop picture and changes with it — and a **Size**
+slider (`[general] scale`, 80–150% in steps of 10, default 100) that scales
+the island, the dock and the Settings window together.
 
 *The pictures are drawn by the app itself with made-up content.*
 

@@ -399,6 +399,7 @@ Saved as {}	Enregistré sous {}
 Saved just now	Enregistré à l'instant
 Saved {} ago	Enregistré il y a {}
 Say Yes when Windows asks	Répondez Oui quand Windows le demande
+Scales the island, dock and Settings together	Met à l'échelle l'îlot, le dock et les Paramètres ensemble
 Screen	Écran
 Screen time	Temps d'écran
 Screens	Écrans

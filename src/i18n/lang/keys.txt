@@ -471,6 +471,7 @@ Saved as {}
 Saved just now
 Saved {} ago
 Say Yes when Windows asks
+Scales the island, dock and Settings together
 Screen
 Screen time
 Screen {}

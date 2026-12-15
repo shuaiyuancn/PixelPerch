@@ -399,6 +399,7 @@ Saved as {}	已另存为 {}
 Saved just now	刚刚已保存
 Saved {} ago	{}前已保存
 Say Yes when Windows asks	Windows 询问时，请选择“是”
+Scales the island, dock and Settings together	同时缩放灵动岛、程序坞和设置
 Screen	屏幕
 Screen time	屏幕使用时间
 Screens	多个屏幕

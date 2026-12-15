@@ -399,6 +399,7 @@ Saved as {}	Salvo como {}
 Saved just now	Salvo agora mesmo
 Saved {} ago	Salvo há {}
 Say Yes when Windows asks	Diga Sim quando o Windows perguntar
+Scales the island, dock and Settings together	Redimensiona a ilha, o dock e as Configurações juntos
 Screen	Tela
 Screen time	Tempo de tela
 Screens	Telas

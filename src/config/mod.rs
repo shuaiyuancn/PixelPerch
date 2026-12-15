@@ -102,6 +102,27 @@ pub enum SortBy {
     Memory,
 }
 
+/// Interface size percentage limits and step (`[general] scale`).
+pub const SCALE_MIN: u16 = 80;
+pub const SCALE_MAX: u16 = 150;
+pub const SCALE_STEP: u16 = 10;
+pub const SCALE_DEFAULT: u16 = 100;
+
+/// Effective DIP-to-pixel scale: the monitor's DPI scale multiplied by
+/// `[general] scale` / 100.
+pub fn effective_scale(dpi_scale: f32, scale_pct: u16) -> f32 {
+    dpi_scale * (scale_pct as f32 / 100.0)
+}
+
+fn deserialize_scale<'de, D: Deserializer<'de>>(d: D) -> Result<u16, D::Error> {
+    let v = i64::deserialize(d)?;
+    if (SCALE_MIN as i64..=SCALE_MAX as i64).contains(&v) && v % SCALE_STEP as i64 == 0 {
+        Ok(v as u16)
+    } else {
+        Err(serde::de::Error::custom(format!("invalid scale {v}, expected {SCALE_MIN} to {SCALE_MAX} in steps of {SCALE_STEP}")))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct General {
@@ -117,11 +138,23 @@ pub struct General {
     /// `zh-CN`, `es`, `fr`, `de`, `hi`, `ja`, `ko`, `ru`, `vi`, `tr`. Anything else
     /// follows Windows too.
     pub language: String,
+    /// Interface size as a percentage (80 to 150 in steps of 10): scales the
+    /// island, the dock and the Settings window together.
+    #[serde(deserialize_with = "deserialize_scale")]
+    pub scale: u16,
 }
 
 impl Default for General {
     fn default() -> Self {
-        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string() }
+        Self {
+            start_with_windows: true,
+            updates: true,
+            show_tray_icon: true,
+            follow: FollowMode::Follow,
+            fixed_monitor: None,
+            language: crate::i18n::SYSTEM.to_string(),
+            scale: SCALE_DEFAULT,
+        }
     }
 }
 
@@ -1230,5 +1263,24 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     fn unknown_theme_name_falls_back_to_glass() {
         let c = parse("theme=\"nope\"").unwrap();
         assert_eq!(c.active_theme().backdrop, Backdrop::Glass);
+    }
+
+    #[test]
+    fn general_scale_defaults_to_100_accepts_80_to_150_in_steps_of_10_and_rejects_others() {
+        assert_eq!(parse("").unwrap().general.scale, 100);
+        for pct in (80..=150).step_by(10) {
+            assert_eq!(parse(&format!("[general]\nscale = {pct}\n")).unwrap().general.scale, pct);
+        }
+        for bad in [0, 70, 75, 85, 105, 155, 160, -10] {
+            assert!(parse(&format!("[general]\nscale = {bad}\n")).is_err(), "scale {bad} should be rejected");
+        }
+    }
+
+    #[test]
+    fn effective_scale_multiplies_monitor_scale_by_percentage() {
+        assert!((effective_scale(1.0, 100) - 1.0).abs() < 1e-6);
+        assert!((effective_scale(1.25, 80) - 1.0).abs() < 1e-6);
+        assert!((effective_scale(1.25, 150) - 1.875).abs() < 1e-6);
+        assert!((effective_scale(1.5, 120) - 1.8).abs() < 1e-6);
     }
 }

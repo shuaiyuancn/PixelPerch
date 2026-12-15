@@ -74,6 +74,13 @@ pub struct MonitorInfo {
     pub primary: bool,
 }
 
+impl MonitorInfo {
+    /// This monitor with `[general] scale` applied to its DPI scale.
+    pub fn scaled(&self, scale_pct: u16) -> MonitorInfo {
+        MonitorInfo { scale: crate::config::effective_scale(self.scale, scale_pct), ..self.clone() }
+    }
+}
+
 /// Chooses the monitor for the island. Falls back to the primary, then the
 /// first monitor; `None` only when there are no monitors.
 pub fn pick_monitor<'a>(
@@ -192,5 +199,13 @@ mod tests {
         assert!(!is_fullscreen(RectI { bottom: 1040, ..m }, m, "Chrome_WidgetWin_1"));
         let bigger = RectI { left: -8, top: -8, right: 1928, bottom: 1088 };
         assert!(is_fullscreen(bigger, m, "UnrealWindow"));
+    }
+
+    #[test]
+    fn scaled_monitor_multiplies_dpi_scale_by_percentage() {
+        let m = &mons()[1];
+        let s = m.scaled(120);
+        assert_eq!((s.id, s.rect, s.primary), (m.id.clone(), m.rect, m.primary));
+        assert!((s.scale - 1.5).abs() < 1e-6);
     }
 }

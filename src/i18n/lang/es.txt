@@ -399,6 +399,7 @@ Saved as {}	Guardado como {}
 Saved just now	Guardado ahora mismo
 Saved {} ago	Guardado hace {}
 Say Yes when Windows asks	Di Sí cuando Windows pregunte
+Scales the island, dock and Settings together	Escala la isla, el dock y Configuración juntos
 Screen	Pantalla
 Screen time	Tiempo de pantalla
 Screens	Pantallas

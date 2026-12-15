@@ -1552,4 +1552,20 @@ mod tests {
             picture(&format!("film-dock-{i:03}"), THICK + 10.0, |w| Lens { at: w * (0.08 + 0.6 * i as f32 / (FRAMES - 1) as f32), strength, on: true });
         }
     }
+
+    #[test]
+    fn tuck_strip_stays_two_physical_pixels_at_every_scale() {
+        let screen = RectI { left: 0, top: 0, right: 1920, bottom: 1080 };
+        for pct in [80, 100, 150] {
+            let s = crate::config::effective_scale(1.25, pct);
+            let area = geometry::reserve_rect(screen, s, 48.0, 0.0, Side::Bottom);
+            let dock = geometry::dock_rect(area, s, 48.0, 0.0, 600.0, Side::Bottom);
+            let strip = hide::strip_rect(dock, screen, STRIP_PX, Side::Bottom);
+            assert_eq!(strip.height(), 2, "bottom tuck strip must stay 2 px at scale {pct}%");
+            let left_area = geometry::reserve_rect(screen, s, 48.0, 0.0, Side::Left);
+            let left_dock = geometry::dock_rect(left_area, s, 48.0, 0.0, 600.0, Side::Left);
+            let left_strip = hide::strip_rect(left_dock, screen, STRIP_PX, Side::Left);
+            assert_eq!(left_strip.width(), 2, "left tuck strip must stay 2 px at scale {pct}%");
+        }
+    }
 }

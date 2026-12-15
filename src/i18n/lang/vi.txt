@@ -401,6 +401,7 @@ Saved as {}	Đã lưu thành {}
 Saved just now	Vừa lưu xong
 Saved {} ago	Đã lưu {} trước
 Say Yes when Windows asks	Chọn Có khi Windows hỏi
+Scales the island, dock and Settings together	Thu phóng island, dock và Cài đặt cùng nhau
 Screen	Màn hình
 Screen time	Thời gian sử dụng
 Screens	Màn hình

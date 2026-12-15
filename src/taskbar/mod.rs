@@ -241,6 +241,7 @@ struct Host {
     /// Resolved once per start, before Windows' bar is hidden.
     side: Side,
     cfg: TaskbarCfg,
+    scale: u16,
     theme: Theme,
     dev: RenderDevice,
     tx: EventSender,
@@ -376,7 +377,9 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
         && same_bars(&h.cfg, &cfg.taskbar)
     {
         let pins_changed = h.cfg.pinned != cfg.taskbar.pinned;
+        let scale_changed = h.scale != cfg.general.scale;
         h.cfg = cfg.taskbar.clone();
+        h.scale = cfg.general.scale;
         PACE.with(|p| p.set(h.cfg.speed.pace()));
         h.bars.iter_mut().for_each(|b| b.visual.set_pace(h.cfg.speed.pace()));
         if pins_changed {
@@ -385,6 +388,10 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
         h.set_theme(cfg.active_theme());
         h.lang = shown_lang(h.cfg.language);
         h.refresh_tray();
+        if scale_changed {
+            h.on_displays_changed();
+            return;
+        }
         h.arm_live_speed();
         h.redraw_all();
         h.keep_space();
@@ -509,6 +516,7 @@ impl Host {
             mode,
             side: geometry::resolve_side(cfg.taskbar.edge, explorer::windows_side()),
             cfg: cfg.taskbar.clone(),
+            scale: cfg.general.scale,
             theme: cfg.active_theme().clone(),
             dev: dev.clone(),
             tx: tx.clone(),
@@ -563,7 +571,7 @@ impl Host {
             h.keeper = h.marker.and_then(|_| explorer::Keeper::start());
         }
         h.explorer = explorer::explorer_main_tray().map(|t| t.0 as isize);
-        h.add_bars(geometry::wanted_monitors(&monitors::enumerate(), h.cfg.monitors));
+        h.add_bars(geometry::wanted_monitors(&h.scaled_monitors(), h.cfg.monitors));
         if h.bars.is_empty() {
             log::debug("taskbar: no bar could be created; leaving Windows' taskbar as it was");
             return None; // Drop gives Windows' bar back.
@@ -916,8 +924,12 @@ impl Host {
         });
     }
 
+    fn scaled_monitors(&self) -> Vec<MonitorInfo> {
+        monitors::enumerate().into_iter().map(|m| m.scaled(self.scale)).collect()
+    }
+
     fn on_displays_changed(&mut self) {
-        let all = monitors::enumerate();
+        let all = self.scaled_monitors();
         let wanted = geometry::wanted_monitors(&all, self.cfg.monitors);
         let ids: Vec<String> = self.bars.iter().map(|b| b.monitor.id.clone()).collect();
         let (create, remove) = geometry::reconcile(&ids, &wanted);
@@ -937,6 +949,7 @@ impl Host {
         self.icons.clear();
         self.flyout = None;
         self.peek = None;
+        self.tip.hide();
         self.fading.clear();
         self.redraw_all();
         self.refresh_hiding();

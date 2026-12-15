@@ -25,7 +25,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TM
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, KillTimer, SetTimer, WM_TIMER, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetClientRect,
-    GetSystemMetrics, GetWindowLongPtrW, HICON, IDC_ARROW, IMAGE_ICON, IsIconic, LR_DEFAULTCOLOR, LoadCursorW, LoadIconW, LoadImageW, MINMAXINFO,
+    GetSystemMetrics, GetWindowLongPtrW, GetWindowRect, HICON, IDC_ARROW, IMAGE_ICON, IsIconic, LR_DEFAULTCOLOR, LoadCursorW, LoadIconW, LoadImageW, MINMAXINFO,
     SM_CXSMICON, SM_CYSMICON, RegisterClassExW, SW_RESTORE, SW_SHOWNORMAL,
     SWP_NOACTIVATE, SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, ShowWindow, WM_ACTIVATE, WM_CAPTURECHANGED,
     WM_CLOSE, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY,
@@ -136,6 +136,9 @@ struct Win {
     finger: Option<((f32, f32), f32, bool)>,
     /// Windows will say when the mouse leaves.
     tracking: bool,
+    /// Monitor DPI / 96.
+    dpi_scale: f32,
+    /// Effective DIP-to-pixel scale (`dpi_scale * general.scale / 100`).
     scale: f32,
 }
 
@@ -189,6 +192,7 @@ pub fn reread() {
     if let Some(w) = state(HWND(OPEN.get() as *mut _)) {
         w.view.cfg = read_config();
         w.retitle();
+        w.sync_scale();
         w.redraw();
     }
 }
@@ -225,11 +229,13 @@ fn create(dev: &RenderDevice) -> Result<()> {
             Some(instance.into()),
             None,
         )?;
-        let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
-        let _ = SetWindowPos(hwnd, None, 0, 0, (START_W * scale) as i32, (START_H * scale) as i32, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
+        let cfg = read_config();
+        let dpi_scale = GetDpiForWindow(hwnd) as f32 / 96.0;
+        let scale = config::effective_scale(dpi_scale, cfg.general.scale);
         glass(hwnd);
-        let win = Win::new(hwnd, dev.clone(), scale)?;
+        let win = Win::new(hwnd, dev.clone(), dpi_scale, cfg)?;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Box::into_raw(Box::new(win)) as isize);
+        let _ = SetWindowPos(hwnd, None, 0, 0, (START_W * scale).round() as i32, (START_H * scale).round() as i32, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
         OPEN.with(|o| o.set(hwnd.0 as isize));
         let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
         raise(hwnd);
@@ -291,7 +297,9 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
         return unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) };
     }
     if msg == WM_GETMINMAXINFO {
-        let scale = unsafe { GetDpiForWindow(hwnd) } as f32 / 96.0;
+        let dpi_scale = unsafe { GetDpiForWindow(hwnd) } as f32 / 96.0;
+        let scale_pct = state(hwnd).map_or(config::SCALE_DEFAULT, |w| w.view.cfg.general.scale);
+        let scale = config::effective_scale(dpi_scale, scale_pct);
         let info = unsafe { &mut *(lparam.0 as *mut MINMAXINFO) };
         info.ptMinTrackSize.x = (MIN_W * scale) as i32;
         info.ptMinTrackSize.y = (MIN_H * scale) as i32;
@@ -304,7 +312,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
 }
 
 impl Win {
-    fn new(hwnd: HWND, dev: RenderDevice, scale: f32) -> Result<Win> {
+    fn new(hwnd: HWND, dev: RenderDevice, dpi_scale: f32, cfg: Config) -> Result<Win> {
         let c = &dev.compositor;
         let interop: ICompositorDesktopInterop = c.cast()?;
         let target = unsafe { interop.CreateDesktopWindowTarget(hwnd, false)? };
@@ -314,6 +322,7 @@ impl Win {
         let content = c.CreateSpriteVisual()?;
         root.Children()?.InsertAtTop(&content)?;
         let surface = dev.create_surface(1.0, 1.0)?;
+        let scale = config::effective_scale(dpi_scale, cfg.general.scale);
         Ok(Win {
             hwnd,
             dev,
@@ -321,10 +330,11 @@ impl Win {
             content,
             surface,
             text: TextCache::default(),
-            view: View { pages: pages(), page: 0, cfg: read_config(), scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
+            view: View { pages: pages(), page: 0, cfg, scroll: 0.0, drag: None, provider: 0, apps_said: None, ptr: Pointer::default(), size: (0.0, 0.0), flip: None },
             hits: Vec::new(),
             finger: None,
             tracking: false,
+            dpi_scale,
             scale,
         })
     }
@@ -333,7 +343,8 @@ impl Win {
         match msg {
             WM_SIZE => self.layout(),
             WM_DPICHANGED => {
-                self.scale = (wparam.0 & 0xFFFF) as f32 / 96.0;
+                self.dpi_scale = (wparam.0 & 0xFFFF) as f32 / 96.0;
+                self.scale = config::effective_scale(self.dpi_scale, self.view.cfg.general.scale);
                 let r = unsafe { &*(lparam.0 as *const RECT) };
                 unsafe {
                     let _ = SetWindowPos(self.hwnd, None, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
@@ -343,6 +354,7 @@ impl Win {
             WM_ACTIVATE => {
                 // Pick up edits made in the file or the island meanwhile.
                 self.view.cfg = read_config();
+                self.sync_scale();
                 self.redraw();
                 return None;
             }
@@ -682,6 +694,25 @@ impl Win {
         }
     }
 
+    /// Resizes the window and redraws when `[general] scale` changed.
+    fn sync_scale(&mut self) {
+        let next = config::effective_scale(self.dpi_scale, self.view.cfg.general.scale);
+        if (next - self.scale).abs() < 1e-4 {
+            return;
+        }
+        let ratio = next / self.scale;
+        self.scale = next;
+        let mut r = RECT::default();
+        if unsafe { GetWindowRect(self.hwnd, &mut r) }.is_ok() {
+            let w = ((r.right - r.left) as f32 * ratio).round().max(MIN_W * next) as i32;
+            let h = ((r.bottom - r.top) as f32 * ratio).round().max(MIN_H * next) as i32;
+            unsafe {
+                let _ = SetWindowPos(self.hwnd, None, 0, 0, w, h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
+            }
+        }
+        self.layout();
+    }
+
     fn write_all(&mut self, table: &str, keys: &[(&str, &str)]) {
         match super::edit::save_keys(table, keys) {
             Ok(c) => {
@@ -690,6 +721,7 @@ impl Win {
                     self.retitle();
                 }
                 self.view.cfg = c;
+                self.sync_scale();
             }
             Err(e) => log::debug(&format!("settings: {e}")),
         }
@@ -1346,6 +1378,10 @@ mod tests {
         language.clamp_scroll();
         drawn("settings-language", &language);
         drawn("settings-appearance", &view("Appearance", at(120.0, 98.0)));
+        let mut appearance_size = view("Appearance", Pointer::default());
+        appearance_size.scroll = 320.0;
+        appearance_size.clamp_scroll();
+        drawn("settings-appearance-size", &appearance_size);
         drawn("settings-taskbar", &view("Taskbar", Pointer { at: Some((697.0, 282.0)), down: true }));
         drawn("settings-tabs", &view("Tabs", at(780.0, 190.0)));
         drawn("settings-data", &view("Data & about", at(330.0, 205.0)));

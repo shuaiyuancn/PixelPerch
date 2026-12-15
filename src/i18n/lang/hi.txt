@@ -399,6 +399,7 @@ Saved as {}	{} के रूप में सहेजा गया
 Saved just now	अभी सहेजा गया
 Saved {} ago	{} पहले सहेजा गया
 Say Yes when Windows asks	Windows पूछे तो हाँ चुनें
+Scales the island, dock and Settings together	आइलैंड, डॉक और सेटिंग्स का आकार एक साथ बदलता है
 Screen	स्क्रीन
 Screen time	स्क्रीन टाइम
 Screens	स्क्रीन

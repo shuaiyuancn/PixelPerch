@@ -419,6 +419,7 @@ Saved as {}	{} olarak kaydedildi
 Saved just now	Az önce kaydedildi
 Saved {} ago	{} önce kaydedildi
 Say Yes when Windows asks	Windows sorduğunda Evet deyin
+Scales the island, dock and Settings together	Ada, dock ve Ayarlar'ı birlikte ölçeklendirir
 Screen	Ekran
 Screen time	Ekran süresi
 Screens	Ekranlar

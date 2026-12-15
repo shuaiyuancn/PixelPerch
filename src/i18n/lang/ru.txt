@@ -399,6 +399,7 @@ Saved as {}	Сохранено как {}
 Saved just now	Сохранено только что
 Saved {} ago	Сохранено {} назад
 Say Yes when Windows asks	Нажмите «Да», когда Windows спросит
+Scales the island, dock and Settings together	Масштабирует остров, док и параметры вместе
 Screen	Экран
 Screen time	Экранное время
 Screens	Экраны

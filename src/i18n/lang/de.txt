@@ -399,6 +399,7 @@ Saved as {}	Gespeichert als {}
 Saved just now	Gerade gespeichert
 Saved {} ago	Vor {} gespeichert
 Say Yes when Windows asks	Bestätigen Sie mit „Ja“, wenn Windows fragt
+Scales the island, dock and Settings together	Skaliert Insel, Dock und Einstellungen zusammen
 Screen	Bildschirm
 Screen time	Bildschirmzeit
 Screens	Bildschirme

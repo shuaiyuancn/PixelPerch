@@ -700,7 +700,7 @@ impl App {
         if matches!(n, News::Dropped { .. }) {
             self.held_until = Some(Self::now_ms() + DOCK_HOLD_MS);
         }
-        let s = self.monitor.scale;
+        let s = self.scale();
         let (x, y) = ((x - self.target_rect.left) as f32 / s, (y - self.target_rect.top) as f32 / s);
         self.with_active(|p, _| p.on_hover(x, y));
     }
@@ -857,10 +857,15 @@ impl App {
         }
     }
 
+    /// Effective DIP-to-pixel scale for the island on its current monitor.
+    fn scale(&self) -> f32 {
+        config::effective_scale(self.monitor.scale, self.cfg.current.general.scale)
+    }
+
     /// The content surface is always expanded-size; the island clip reveals part of it.
     fn resize_content(&mut self) -> Result<()> {
         let (w, h) = island_size_dip(&self.cfg.current.island, SizeClass::Expanded);
-        let s = self.monitor.scale;
+        let s = self.scale();
         self.visual.resize_content(&self.dev, (w * s).ceil(), (h * s).ceil())
     }
 
@@ -871,7 +876,7 @@ impl App {
     /// moves only for another monitor or island settings.
     pub fn place(&mut self, size: SizeClass, animate: bool) -> Result<()> {
         let island = &self.cfg.current.island;
-        let scale = self.monitor.scale;
+        let scale = self.scale();
         let area = self.island_area();
         let target = island_rect(area, scale, island, size);
         let (radius, hang, shoulder) = shape_of(island, size, scale);
@@ -896,14 +901,14 @@ impl App {
     /// The screen less any bar along its top (#18).
     fn island_area(&self) -> RectI {
         let screen = self.monitor.rect;
-        let clear = (BAR_CLEAR_DIP * self.monitor.scale).round() as i32;
+        let clear = (BAR_CLEAR_DIP * self.scale()).round() as i32;
         crate::layout::island_space(screen, crate::monitors::work_area(screen), clear, self.cfg.current.island.reserve)
     }
 
     /// Has Windows keep the strip above the closed island free, or stop (#28).
     fn keep_room(&mut self) {
         let island = &self.cfg.current.island;
-        let want = island.reserve.then(|| crate::layout::reserved_strip(self.monitor.rect, self.monitor.scale, island));
+        let want = island.reserve.then(|| crate::layout::reserved_strip(self.monitor.rect, self.scale(), island));
         self.reserved = taskbar::appbar::apply(self.hwnd(), taskbar::geometry::Side::Top, self.reserved, want);
         if want.is_some() && self.reserved.is_none() {
             log::debug("island: Windows wouldn't keep room for it");
@@ -912,7 +917,7 @@ impl App {
 
     /// A bar came, went or moved: the island goes below it, or back up.
     fn follow_work_area(&mut self) {
-        let frame = frame_rect(self.island_area(), self.monitor.scale, &self.cfg.current.island);
+        let frame = frame_rect(self.island_area(), self.scale(), &self.cfg.current.island);
         if frame != self.window_rect
             && let Err(e) = self.place(self.size, false)
         {
@@ -970,9 +975,10 @@ impl App {
         // Without a picture there is no colour of its own to take.
         self.follow_music_colour(live.as_ref().filter(|l| l.art.is_some()).map(|l| l.color));
         let clock_on = self.cfg.current.music.clock;
+        let scale = self.scale();
         let panels = &mut self.panels;
         let mut hits = Vec::new();
-        let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, self.monitor.scale, |p| {
+        let res = draw_on(self.visual.content_surface(), &self.dev.dwrite, &self.text, &theme, scale, |p| {
             match size {
                 SizeClass::Expanded => {
                     let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
@@ -1072,7 +1078,7 @@ impl App {
             (true, Some(l)) => {
                 let (w, h) = island_size_dip(&self.cfg.current.island, self.size);
                 let sh = crate::layout::shoulder_dip(&self.cfg.current.island, self.size);
-                let s = self.monitor.scale;
+                let s = self.scale();
                 Some(((w - sh - LIVE_PAD - 4.0 - LIVE_BARS_W) * s, (h - LIVE_BARS_H) / 2.0 * s, LIVE_BARS_H * s, s, l.color))
             }
             _ => None,
@@ -1267,7 +1273,8 @@ impl App {
 
     fn dip_from_lparam(&self, lparam: LPARAM) -> (f32, f32) {
         let (x, y) = self.island_px(lparam);
-        (x as f32 / self.monitor.scale, y as f32 / self.monitor.scale)
+        let s = self.scale();
+        (x as f32 / s, y as f32 / s)
     }
 
     fn drag_to(&mut self, x: f32, done: bool) {
@@ -1284,7 +1291,7 @@ impl App {
     }
 
     fn on_click(&mut self, x_px: i32, y_px: i32) {
-        let s = self.monitor.scale;
+        let s = self.scale();
         let Some(hit) = hit_test(&self.hits, x_px as f32 / s, y_px as f32 / s).cloned() else { return };
         let redraw = match &hit.action {
             Action::SelectTab(id) => {
@@ -1338,7 +1345,7 @@ impl App {
             }
             AppEvent::Preview(n) => {
                 if let Some(p) = &mut self.preview {
-                    p.on_news(n, &self.dev, self.cfg.current.active_theme());
+                    p.on_news(n, &self.dev, self.cfg.current.active_theme(), self.cfg.current.general.scale);
                 }
             }
             AppEvent::WallpaperColours => self.on_wallpaper_colours(),
@@ -1427,11 +1434,15 @@ impl App {
             return;
         }
         self.config_text = text;
+        let old_scale = self.cfg.current.general.scale;
         if let Err(e) = self.cfg.reload(&self.config_text) {
             self.on_event(AppEvent::ConfigError(e));
             return;
         }
         self.apply_config();
+        if self.cfg.current.general.scale != old_scale {
+            crate::settings::window::reread();
+        }
         self.apply_autostart();
         self.look_at_wallpaper(false);
     }
@@ -1567,6 +1578,7 @@ impl App {
             log::debug(&format!("place failed: {e}"));
         }
         self.redraw();
+        self.update_bars();
     }
 
     /// Dragged files go to the tabs there are.
@@ -1762,7 +1774,8 @@ impl App {
         if self.size == SizeClass::Expanded {
             hover_zone(self.target_rect, self.area.top)
         } else {
-            let px = |d: f32| (d * self.monitor.scale).round() as i32;
+            let s = self.scale();
+            let px = |d: f32| (d * s).round() as i32;
             catch_zone(self.target_rect, self.area.top, self.monitor.rect.top, px(BAR_CLEAR_DIP), px(BAR_CATCH_DIP))
         }
     }
@@ -2022,7 +2035,7 @@ impl App {
                 let delta = ((wparam.0 >> 16) & 0xFFFF) as i16 as i32;
                 // The wheel tells where on the screen, everything else where in the window.
                 let (sx, sy) = ((lparam.0 & 0xFFFF) as i16 as i32, ((lparam.0 >> 16) & 0xFFFF) as i16 as i32);
-                let s = self.monitor.scale;
+                let s = self.scale();
                 let (x, y) = ((sx - self.target_rect.left) as f32 / s, (sy - self.target_rect.top) as f32 / s);
                 // Over the tabs it goes from tab to tab: down is the next one.
                 if y < TAB_ROW_HEIGHT {

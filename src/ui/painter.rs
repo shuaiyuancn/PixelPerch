@@ -620,9 +620,12 @@ pub mod shot {
     }
 
     fn keep(name: &str, w: u32, h: u32, back: Rgba, f: impl FnOnce(&mut Painter)) {
-        let px = drawn(&device(), (w * SCALE, h * SCALE), SCALE as f32, (0, 0), back, f);
+        let pct = std::env::var("NP_SCALE").ok().and_then(|v| v.parse().ok()).unwrap_or(crate::config::SCALE_DEFAULT);
+        let s = crate::config::effective_scale(SCALE as f32, pct);
+        let (pw, ph) = ((w as f32 * s).round() as u32, (h as f32 * s).round() as u32);
+        let px = drawn(&device(), (pw, ph), s, (0, 0), back, f);
         if let Some(dir) = std::env::var_os("NP_SHOTS") {
-            std::fs::write(std::path::Path::new(&dir).join(format!("{name}-{}x{}.raw", w * SCALE, h * SCALE)), px).unwrap();
+            std::fs::write(std::path::Path::new(&dir).join(format!("{name}-{pw}x{ph}.raw")), px).unwrap();
         }
     }
 }

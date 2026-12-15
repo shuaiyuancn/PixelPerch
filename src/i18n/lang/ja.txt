@@ -399,6 +399,7 @@ Saved as {}	{} として保存しました
 Saved just now	たった今保存しました
 Saved {} ago	{}前に保存しました
 Say Yes when Windows asks	Windows から確認されたら [はい] を選んでください
+Scales the island, dock and Settings together	アイランド、ドック、設定をまとめて拡大・縮小します
 Screen	画面
 Screen time	スクリーン タイム
 Screens	複数の画面

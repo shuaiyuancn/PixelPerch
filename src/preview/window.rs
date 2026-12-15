@@ -1,6 +1,7 @@
 //! The preview's window: glass in the middle of the screen, never taking
 //! the keyboard.
 
+use std::cell::Cell;
 use std::sync::Once;
 
 use windows::Foundation::Numerics::Vector2;
@@ -18,7 +19,7 @@ use windows::core::{BOOL, PCWSTR, Result, w};
 
 use super::Signal;
 use super::content::{Body, Loaded};
-use crate::config::{Rgba, Theme};
+use crate::config::{Rgba, SCALE_DEFAULT, Theme, effective_scale};
 use crate::events::WM_APP_PREVIEW;
 use crate::layout::RectF;
 use crate::log;
@@ -27,6 +28,10 @@ use crate::render::device::RenderDevice;
 use crate::render::image::upload_pbgra;
 use crate::render::island::IslandVisual;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
+
+thread_local! {
+    static UI_SCALE: Cell<u16> = const { Cell::new(SCALE_DEFAULT) };
+}
 
 const CLASS: PCWSTR = w!("PixelPerchPreview");
 
@@ -122,7 +127,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
             WM_LBUTTONUP => {
                 let mut r = Default::default();
                 let _ = GetClientRect(hwnd, &mut r);
-                let scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
+                let dpi_scale = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd).max(96) as f32 / 96.0;
+                let scale = effective_scale(dpi_scale, UI_SCALE.get());
                 let (x, y) = ((lp.0 & 0xFFFF) as i16 as f32 / scale, ((lp.0 >> 16) & 0xFFFF) as i16 as f32 / scale);
                 let [open, close] = buttons(r.right as f32 / scale);
                 if close.contains(x, y) {
@@ -154,7 +160,7 @@ pub struct PreviewWindow {
 }
 
 impl PreviewWindow {
-    pub fn open(file: Loaded, explorer: HWND, island: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<PreviewWindow> {
+    pub fn open(file: Loaded, explorer: HWND, island: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme, ui_scale: u16) -> Result<PreviewWindow> {
         register_class();
         let ex = WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_NOREDIRECTIONBITMAP;
         let hwnd =
@@ -170,7 +176,7 @@ impl PreviewWindow {
         // From here on dropping it destroys the window.
         let mut w = PreviewWindow { hwnd, visual, file, picture: None, lines: Vec::new(), top: 0, size: LEAST, scale: 1.0 };
         w.visual.set_theme(&dense(theme))?;
-        w.refresh(explorer, dev, text, theme)?;
+        w.refresh(explorer, dev, text, theme, ui_scale)?;
         let middle = Vector2 { x: w.size.0 * w.scale / 2.0, y: w.size.1 * w.scale / 2.0 };
         w.visual.pop(middle, true)?;
         Ok(w)
@@ -181,14 +187,15 @@ impl PreviewWindow {
     }
 
     /// Shows another file in the same window.
-    pub fn show(&mut self, file: Loaded, explorer: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<()> {
+    pub fn show(&mut self, file: Loaded, explorer: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme, ui_scale: u16) -> Result<()> {
         self.file = file;
-        self.refresh(explorer, dev, text, theme)
+        self.refresh(explorer, dev, text, theme, ui_scale)
     }
 
-    fn refresh(&mut self, explorer: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme) -> Result<()> {
+    fn refresh(&mut self, explorer: HWND, dev: &RenderDevice, text: &TextCache, theme: &Theme, ui_scale: u16) -> Result<()> {
+        UI_SCALE.set(ui_scale);
         let mon: MonitorInfo = monitors::info_for(unsafe { MonitorFromWindow(explorer, MONITOR_DEFAULTTONEAREST) }).ok_or_else(windows::core::Error::empty)?;
-        let s = mon.scale;
+        let s = effective_scale(mon.scale, ui_scale);
         self.scale = s;
         let (bw, bh) = body_size(&self.file.body, (mon.rect.width() as f32 / s, mon.rect.height() as f32 / s), s);
         self.size = (bw.max(LEAST.0) + 2.0 * PAD, bh.max(LEAST.1) + HEAD + PAD);

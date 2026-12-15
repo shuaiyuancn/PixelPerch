@@ -41,7 +41,10 @@ thread from `net::spawn` (COM ready, multithreaded) and answers with an
 **Drawing.** The glass, sizes and springs are Windows.UI.Composition visuals
 (`src/render/island.rs`), animated by Windows itself: the app does no work per
 frame. Content is drawn with Direct2D and DirectWrite through `Painter`
-(`src/ui/painter.rs`), in DIPs, only when something changed. While drawing,
+(`src/ui/painter.rs`), in DIPs, only when something changed. DIPs become pixels
+through `config::effective_scale` (`monitor.scale * [general] scale / 100`,
+80–150% in steps of 10, default 100) for the island, its popups, the dock and
+the Settings window. While drawing,
 panels push `HitRegion`s; clicks are matched against those.
 
 **Panels.** Each tab implements `Panel` (`src/panels/mod.rs`): `draw`,
