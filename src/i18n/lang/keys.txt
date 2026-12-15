@@ -3,7 +3,10 @@
 +{} more
 0 min
 1 event
+1 session
+5h limit
 7 days
+7d limit
 A note before events
 A thin strip at the end of the dock
 AI
@@ -69,6 +72,11 @@ Checking the link…
 Chill
 Choose files
 City
+Claude
+Claude Code
+Claude Code already has a status line set.
+Claude Code's settings.json couldn't be read.
+Claude waiting
 Clear
 Clear all
 Clear all?
@@ -98,6 +106,8 @@ Color filters
 Colors
 Colours of the island
 Connect
+Connect Claude Code
+Connect again to update PixelPerch's path in Claude Code.
 Connected
 Connected, secured
 Convert
@@ -115,6 +125,7 @@ Couldn't keep a copy of your own wallpaper, so nothing was changed
 Couldn't reach Gmail.
 Couldn't save the picture
 Couldn't save the picture: {}
+Couldn't update Claude Code's settings.
 Counts an app's new notifications on its icon
 Ctrl+Print Screen
 Ctrl+Shift+S
@@ -132,6 +143,7 @@ Desktop PCs only
 Disconnect
 Disconnected
 Display
+Done
 Down and up beside the icon, every second
 Drag all
 Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
@@ -320,6 +332,7 @@ Night light can't be changed on this Windows build
 No
 No AI apps found on this PC.
 No Wi-Fi adapter
+No active sessions
 No app is playing sound
 No app matches
 No lyrics for this track
@@ -415,6 +428,7 @@ PixelPerch is running
 PixelPerch is still in use: {}
 PixelPerch is still running and couldn't be closed: {}
 PixelPerch isn't in that folder any more
+PixelPerch moved
 PixelPerch needs Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings
 PixelPerch's own dock
@@ -471,6 +485,7 @@ Search on the dock
 Search the web for “{}”
 Second screen only
 Secured
+See live sessions, alerts and usage from Claude Code hooks.
 Set up
 Setting up
 Settings
@@ -504,6 +519,7 @@ Space
 Space between an island dock and the screen edge
 Speakers
 Start
+Start a session in Claude Code to see it here.
 Start button
 Start on the dock
 Start settings
@@ -624,6 +640,7 @@ Volume per app
 Volume with the wheel
 Volume, Wi-Fi and more in one click
 Wait for this one first
+Waiting for you
 Wallpaper
 Wallpapers
 Weather
@@ -632,6 +649,7 @@ What drops down from the island
 What the closed island shows
 What you copy, kept for later
 Whatever you start shows up here
+When a Claude Code session needs your input
 When a network connects or disconnects
 When nothing is playing
 When several apps have music, the island shows this one
@@ -678,6 +696,7 @@ With Auto-hide on
 With more than one screen
 Without it, right-click the island for Settings and Quit
 Without it, the strip lights up only under the pointer
+Working
 Working on it…
 Write something down…
 W{}
@@ -714,11 +733,14 @@ under 1 min
 {} on the shelf
 {} pictures
 {} presentations
+{} sessions
 {} sound files
 {} spreadsheets
 {} unread
 {} videos
+{} waiting
 {} — {} windows
+{}% · resets in {}
 {}, feels like {}
 {}: open the island and click Update
 {}d

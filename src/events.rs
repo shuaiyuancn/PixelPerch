@@ -39,6 +39,8 @@ pub const WM_APP_APPBAR: u32 = WM_APP + 12;
 pub const WM_APP_PINS: u32 = WM_APP + 13;
 /// The network connection changed, for the dock's network button.
 pub const WM_APP_NET: u32 = WM_APP + 14;
+/// Posted by `--claude-hook` or `--claude-status` after updating `data\claude.json`.
+pub const WM_APP_CLAUDE: u32 = WM_APP + 15;
 
 #[derive(Debug)]
 pub enum AppEvent {
@@ -117,6 +119,8 @@ pub enum AppEvent {
     Identity(crate::setup::identity::Outcome),
     /// An app added, changed or removed a tray icon.
     TrayChanged,
+    /// `data\claude.json` was updated by a Claude Code hook or status line.
+    ClaudeChanged,
 }
 
 /// Cloneable, thread-safe handle for sending events to the UI thread.

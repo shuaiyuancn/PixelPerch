@@ -731,3 +731,25 @@ Ambience	环境音
 Vinyl crackle	黑胶底噪
 Press play to start	点击播放开始
 Audio device lost. Press play to retry.	音频设备已断开，点击播放重试。
+1 session	1 个会话
+5h limit	5 小时限额
+7d limit	7 天限额
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code 已设置了其他状态栏。
+Claude Code's settings.json couldn't be read.	无法读取 Claude Code 的 settings.json。
+Claude waiting	Claude 等待回复
+Connect Claude Code	连接 Claude Code
+Connect again to update PixelPerch's path in Claude Code.	请重新连接以更新 Claude Code 中的 PixelPerch 路径。
+Couldn't update Claude Code's settings.	无法更新 Claude Code 的设置。
+Done	已完成
+No active sessions	暂无活动会话
+PixelPerch moved	PixelPerch 已移动
+See live sessions, alerts and usage from Claude Code hooks.	通过 Claude Code 钩子查看实时会话、提醒和用量。
+Start a session in Claude Code to see it here.	在 Claude Code 中启动会话后将显示在这里。
+Waiting for you	等待你的输入
+When a Claude Code session needs your input	当 Claude Code 会话需要你回复时
+Working	运行中
+{} sessions	{} 个会话
+{} waiting	{} 个等待中
+{}% · resets in {}	{}% · {} 后重置

@@ -108,6 +108,8 @@ in **Settings, General**.
 | **Mail**: your Gmail inbox through the Google Workspace CLI (`gws`), with Archive, Delete (Trash), Open, and Yes / Maybe / No RSVP on calendar invitations. | **Lofi**: endless generated lofi music made on your PC, with Focus, Chill and Sleepy moods, vinyl crackle and rain. Keeps playing after the tab closes, and shows up in Windows' media controls. |
 | **Todo**: tasks to tick off. Write "pay rent friday" and it gets that day; overdue ones turn red, and done ones fold away under "3 done". | |
 
+**Claude**: live state and usage of your Claude Code sessions (waiting for you, working, or done), with title, folder, per-session context and cost, and 5-hour / 7-day plan bars. Click **Connect Claude Code** in the tab to add PixelPerch's hooks and status line to Claude Code's settings; it reads only what Claude Code's documented hooks and status line send, on this PC, and never stores prompts, messages, tool inputs or transcripts.
+
 **Popups**: volume, brightness, microphone, Caps Lock, Bluetooth devices,
 reminders and new notifications show in the island for a moment. A Wi-Fi
 network joined or left, and a Bluetooth device going away, can too: both are
@@ -280,6 +282,7 @@ the Store has a folder of its own, which **Settings, Data & about** opens.
 | The links of the calendars you follow, always encrypted (their events are not kept) | `calendars.json` |
 | Where the files on the shelf are, not the files themselves | `shelf.json` |
 | How long each app was in front and in the background, for at most 14 days | `screentime.json` |
+| Claude Code session state and usage from hooks (title, folder, cost, context % and plan bars only; never prompts or transcripts) | `claude.json` |
 
 Copies from password managers are encrypted, so only your Windows account can
 read them. You can also leave them out, in Settings. The copy from the Store

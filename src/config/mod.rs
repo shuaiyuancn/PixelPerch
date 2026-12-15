@@ -215,15 +215,15 @@ impl Default for Theme {
 }
 
 /// Every tab, in the usual order.
-pub const PANELS: [&str; 17] = [
-    "music", "lofi", "search", "ai", "calendar", "mail", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
+pub const PANELS: [&str; 18] = [
+    "music", "lofi", "search", "ai", "claude", "calendar", "mail", "todo", "notes", "widgets", "wallpapers", "tools", "shelf", "taskmgr", "screentime", "clipboard", "notifications", "controls",
 ];
 
 /// Which tabs there were when `panels` was written.
-pub const PANELS_VERSION: u32 = 4;
+pub const PANELS_VERSION: u32 = 5;
 
 /// Tabs that came later, and with which version.
-const LATER_PANELS: [(&str, u32); 6] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mail", 3), ("lofi", 4)];
+const LATER_PANELS: [(&str, u32); 7] = [("notes", 1), ("shelf", 1), ("screentime", 1), ("todo", 2), ("mail", 3), ("lofi", 4), ("claude", 5)];
 
 /// `list` with the tab `name` after the one it usually comes after (or the
 /// next one before that which is there).
@@ -806,6 +806,19 @@ impl Default for ScreenshotsCfg {
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
+pub struct ClaudeCfg {
+    /// Pop up on the island when a Claude Code session starts waiting for you.
+    pub popup: bool,
+}
+
+impl Default for ClaudeCfg {
+    fn default() -> Self {
+        Self { popup: true }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
 pub struct Config {
     pub general: General,
     pub island: IslandCfg,
@@ -830,6 +843,7 @@ pub struct Config {
     pub preview: PreviewCfg,
     pub screenshots: ScreenshotsCfg,
     pub ai: AiCfg,
+    pub claude: ClaudeCfg,
 }
 
 impl Default for Config {
@@ -856,6 +870,7 @@ impl Default for Config {
             preview: PreviewCfg::default(),
             screenshots: ScreenshotsCfg::default(),
             ai: AiCfg::default(),
+            claude: ClaudeCfg::default(),
         };
         c.add_builtin_themes();
         c
@@ -1126,12 +1141,13 @@ speed = \"quick\"
     #[test]
     fn new_tabs_join_an_older_list_once() {
         let panels = |text: &str| parse(text).unwrap().panels;
-        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["lofi", "controls", "calendar", "mail", "todo", "notes", "shelf", "screentime", "clipboard"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "lofi", "mail", "todo", "notes", "tools", "shelf", "screentime"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "lofi", "mail", "todo", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "lofi", "mail", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "lofi", "tools"]);
-        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "tools"]);
+        assert_eq!(panels("panels = [\"controls\", \"calendar\", \"clipboard\"]"), ["lofi", "claude", "controls", "calendar", "mail", "todo", "notes", "shelf", "screentime", "clipboard"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]"), ["music", "lofi", "claude", "mail", "todo", "notes", "tools", "shelf", "screentime"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 1"), ["music", "lofi", "claude", "mail", "todo", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 2"), ["music", "lofi", "claude", "mail", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 3"), ["music", "lofi", "claude", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 4"), ["music", "claude", "tools"]);
+        assert_eq!(panels("panels = [\"music\", \"tools\"]\npanels_version = 5"), ["music", "tools"]);
     }
 
     #[test]
@@ -1153,6 +1169,12 @@ speed = \"quick\"
 
         assert!(parse("[lofi]\nmood = \"metal\"").is_err());
         assert!(parse("[lofi]\nunknown_key = true").is_err());
+    }
+
+    #[test]
+    fn claude_popup_is_on_until_turned_off() {
+        assert!(parse("").unwrap().claude.popup);
+        assert!(!parse("[claude]\npopup = false\n").unwrap().claude.popup);
     }
 
     #[test]

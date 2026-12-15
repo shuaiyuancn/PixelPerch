@@ -731,3 +731,25 @@ Ambience	環境音
 Vinyl crackle	レコードノイズ
 Press play to start	再生を押して開始
 Audio device lost. Press play to retry.	オーディオデバイスが失われました。再生を押して再試行してください。
+1 session	1 件のセッション
+5h limit	5 時間上限
+7d limit	7 日間上限
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code には既にステータスラインが設定されています。
+Claude Code's settings.json couldn't be read.	Claude Code の settings.json を読み込めませんでした。
+Claude waiting	Claude の入力待ち
+Connect Claude Code	Claude Code に接続
+Connect again to update PixelPerch's path in Claude Code.	Claude Code 内の PixelPerch のパスを更新するには再接続してください。
+Couldn't update Claude Code's settings.	Claude Code の設定を更新できませんでした。
+Done	完了
+No active sessions	アクティブなセッションはありません
+PixelPerch moved	PixelPerch が移動されました
+See live sessions, alerts and usage from Claude Code hooks.	Claude Code のフックからセッション状況、通知、使用量を表示します。
+Start a session in Claude Code to see it here.	Claude Code でセッションを開始するとここに表示されます。
+Waiting for you	入力待ち
+When a Claude Code session needs your input	Claude Code のセッションが入力を待っているとき
+Working	作業中
+{} sessions	{} 件のセッション
+{} waiting	{} 件待機中
+{}% · resets in {}	{}% · {} 後にリセット

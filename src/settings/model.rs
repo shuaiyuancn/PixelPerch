@@ -253,6 +253,7 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Bluetooth devices disconnecting"), "", toggle("popups", "bluetooth_gone", |c| c.popups.bluetooth_gone)),
                 row(k!("Wi-Fi"), k!("When a network connects or disconnects"), toggle("popups", "wifi", |c| c.popups.wifi)),
                 row(k!("Notifications"), k!("New notifications drop down from the island"), toggle("popups", "notifications", |c| c.popups.notifications)),
+                row(k!("Claude waiting"), k!("When a Claude Code session needs your input"), toggle("claude", "popup", |c| c.claude.popup)),
             ],
         },
         Page {

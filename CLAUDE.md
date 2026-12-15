@@ -73,7 +73,7 @@ comments and order stay.
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
 | `window/` | the overlay window, tray icon, hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
-| `music/`, `lofi/`, `search/`, `ai/`, `calendar/` (with reminders), `mail/`, `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
+| `music/`, `lofi/`, `search/`, `ai/`, `claude/`, `calendar/` (with reminders), `mail/`, `todo/`, `notes/`, `widgets/`, `wallpaper/`, `tools/`, `shelf/`, `taskmgr/`, `screentime/`, `clipboard/`, `notifications/`, `controls/` | one per tab |
 | `popups/` | volume, brightness, Caps Lock and so on, and keeping Windows' own popups away |
 | `preview/` | Space on a file in Explorer |
 | `taskbar/` | the dock |
@@ -149,6 +149,7 @@ There is **one exe with several jobs** (`src/setup/mod.rs`):
 | `--uninstall` | copies itself to the temp folder and continues there as `--uninstall-from <dir>` |
 | `--trust`, `--untrust` | as administrator: the certificate, nothing else |
 | `--settings`, `--watchdog <pid>` | opens Settings; see "The dock" |
+| `--claude-hook`, `--claude-status` | invoked by Claude Code hooks and status line; updates `data\claude.json`, wakes the running app, exits 0 |
 | anything else | the app |
 
 Installing is per user: no administrator, an entry in `HKCU\...\Uninstall`, a
@@ -388,6 +389,36 @@ short message. While playing or paused, `LofiSmtc` (`lofi/smtc.rs`) registers
 `SystemMediaTransportControls` on the overlay `HWND` so media keys and the
 Music tab control play, pause, next and stop; stopping tears down both the
 thread and SMTC. Settings live under `[lofi]` in `config.toml`.
+
+## Claude sessions
+
+`src/claude/` tracks live Claude Code sessions using only documented hooks
+(`SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`,
+`Notification`, `Stop`, `SessionEnd`) and the documented `statusLine` command —
+never `~/.claude/sessions` or transcripts.
+
+- `--claude-hook` and `--claude-status` run at the very start of `main.rs`,
+  before config, COM or UI initialisation, always exit 0, and ignore malformed
+  stdin. Writes to `data\claude.json` are serialised by a bounded named mutex
+  (`Local\PixelPerch.Claude.Store`) and go through `kept.rs`. Only session id,
+  title, folder name, state, timestamps, cost, context %, model and plan
+  rate-limit windows are kept; prompts, messages, tool inputs and transcript
+  paths are never stored or logged.
+- After saving, the hook process posts `WM_APP_CLAUDE` to `PixelPerchOverlay`
+  so the running app updates at once with no polling and pushes a
+  `PopupKind::ClaudeWaiting` popup (which obeys `PopupKind::can_wait`, on by
+  default via `[claude] popup`) when a session transitions to waiting.
+- Connecting (`claude/settings.rs`) backs up `~/.claude/settings.json`
+  (respecting `CLAUDE_CONFIG_DIR`) to `settings.json.pixelperch.bak`, merges
+  exec-form async hooks (`command` + `args: ["--claude-hook"]`) and a
+  `statusLine` command using forward slashes, refuses if a non-PixelPerch
+  `statusLine` is already set, and removes only what it added on Disconnect.
+- **Opening a session:** Claude Code has no documented deep link to focus an
+  active session by ID (`claude-cli://open` and `claude://code/new` only open
+  new sessions, and `claude --desktop --resume` does not move an active
+  session). Clicking a session brings the Claude desktop app window forward
+  (or a matching Claude terminal window if Desktop isn't open, else launches
+  Claude Desktop).
 
 ## Where it stands
 

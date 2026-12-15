@@ -731,3 +731,25 @@ Ambience	Atmosphäre
 Vinyl crackle	Vinyl-Knistern
 Press play to start	Zum Starten Wiedergabe drücken
 Audio device lost. Press play to retry.	Audiogerät verloren. Zum erneuten Versuch Wiedergabe drücken.
+1 session	1 Sitzung
+5h limit	5-Std.-Limit
+7d limit	7-Tage-Limit
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code hat bereits eine Statuszeile.
+Claude Code's settings.json couldn't be read.	Die settings.json von Claude Code konnte nicht gelesen werden.
+Claude waiting	Claude wartet
+Connect Claude Code	Claude Code verbinden
+Connect again to update PixelPerch's path in Claude Code.	Erneut verbinden, um den Pfad von PixelPerch in Claude Code zu aktualisieren.
+Couldn't update Claude Code's settings.	Die Einstellungen von Claude Code konnten nicht aktualisiert werden.
+Done	Fertig
+No active sessions	Keine aktiven Sitzungen
+PixelPerch moved	PixelPerch wurde verschoben
+See live sessions, alerts and usage from Claude Code hooks.	Aktive Sitzungen, Hinweise und Nutzung über Claude Code-Hooks anzeigen.
+Start a session in Claude Code to see it here.	Starte eine Sitzung in Claude Code, um sie hier zu sehen.
+Waiting for you	Wartet auf dich
+When a Claude Code session needs your input	Wenn eine Claude Code-Sitzung deine Eingabe braucht
+Working	Arbeitet
+{} sessions	{} Sitzungen
+{} waiting	{} wartend
+{}% · resets in {}	{}% · zurückgesetzt in {}
