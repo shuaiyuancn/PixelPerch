@@ -710,3 +710,25 @@ On the closed island, between the cover and the bars	बंद आइलैं�
 Disconnected	डिस्कनेक्ट हुआ
 When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
 Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
+1 session	1 सत्र
+5h limit	5 घंटे की सीमा
+7d limit	7 दिन की सीमा
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code में पहले से एक स्टेटस लाइन सेट है।
+Claude Code's settings.json couldn't be read.	Claude Code की settings.json पढ़ी नहीं जा सकी।
+Claude waiting	Claude प्रतीक्षा में
+Connect Claude Code	Claude Code जोड़ें
+Connect again to update PixelPerch's path in Claude Code.	Claude Code में PixelPerch का पथ अपडेट करने के लिए फिर से जोड़ें।
+Couldn't update Claude Code's settings.	Claude Code की सेटिंग्स अपडेट नहीं हो सकीं।
+Done	पूर्ण
+No active sessions	कोई सक्रिय सत्र नहीं
+PixelPerch moved	PixelPerch का स्थान बदल गया
+See live sessions, alerts and usage from Claude Code hooks.	Claude Code हुक्स से लाइव सत्र, अलर्ट और उपयोग देखें।
+Start a session in Claude Code to see it here.	यहाँ देखने के लिए Claude Code में एक सत्र शुरू करें।
+Waiting for you	आपकी प्रतीक्षा में
+When a Claude Code session needs your input	जब Claude Code सत्र को आपके इनपुट की आवश्यकता हो
+Working	कार्यरत
+{} sessions	{} सत्र
+{} waiting	{} प्रतीक्षा में
+{}% · resets in {}	{}% · {} में रीसेट

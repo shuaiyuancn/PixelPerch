@@ -710,3 +710,25 @@ On the closed island, between the cover and the bars	Na ilha fechada, entre a ca
 Disconnected	Desconectado
 When a network connects or disconnects	Quando uma rede se conecta ou se desconecta
 Bluetooth devices disconnecting	Dispositivos Bluetooth desconectando
+1 session	1 sessão
+5h limit	Limite 5 h
+7d limit	Limite 7 d
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	O Claude Code já tem uma linha de status definida.
+Claude Code's settings.json couldn't be read.	Não foi possível ler o settings.json do Claude Code.
+Claude waiting	Claude aguardando
+Connect Claude Code	Conectar Claude Code
+Connect again to update PixelPerch's path in Claude Code.	Conecte novamente para atualizar o caminho do PixelPerch no Claude Code.
+Couldn't update Claude Code's settings.	Não foi possível atualizar as configurações do Claude Code.
+Done	Concluído
+No active sessions	Nenhuma sessão ativa
+PixelPerch moved	O PixelPerch foi movido
+See live sessions, alerts and usage from Claude Code hooks.	Veja sessões ao vivo, alertas e uso pelos hooks do Claude Code.
+Start a session in Claude Code to see it here.	Inicie uma sessão no Claude Code para vê-la aqui.
+Waiting for you	Aguardando você
+When a Claude Code session needs your input	Quando uma sessão do Claude Code precisar da sua resposta
+Working	Trabalhando
+{} sessions	{} sessões
+{} waiting	{} aguardando
+{}% · resets in {}	{}% · reinicia em {}

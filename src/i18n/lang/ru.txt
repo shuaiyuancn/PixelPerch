@@ -710,3 +710,25 @@ On the closed island, between the cover and the bars	На закрытом ос�
 Disconnected	Отключено
 When a network connects or disconnects	Когда сеть подключается или отключается
 Bluetooth devices disconnecting	Отключение устройств Bluetooth
+1 session	1 сессия
+5h limit	Лимит 5 ч
+7d limit	Лимит 7 д
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	В Claude Code уже настроена строка состояния.
+Claude Code's settings.json couldn't be read.	Не удалось прочитать settings.json Claude Code.
+Claude waiting	Claude ждёт ответа
+Connect Claude Code	Подключить Claude Code
+Connect again to update PixelPerch's path in Claude Code.	Подключите снова, чтобы обновить путь PixelPerch в Claude Code.
+Couldn't update Claude Code's settings.	Не удалось обновить настройки Claude Code.
+Done	Готово
+No active sessions	Нет активных сессий
+PixelPerch moved	PixelPerch перемещён
+See live sessions, alerts and usage from Claude Code hooks.	Отслеживайте сессии, уведомления и расход через хуки Claude Code.
+Start a session in Claude Code to see it here.	Запустите сессию в Claude Code, чтобы увидеть её здесь.
+Waiting for you	Ждёт вас
+When a Claude Code session needs your input	Когда сессия Claude Code ждёт вашего ввода
+Working	Работает
+{} sessions	Сессий: {}
+{} waiting	Ждут: {}
+{}% · resets in {}	{}% · сброс через {}

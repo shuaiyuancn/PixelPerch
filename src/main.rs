@@ -8,6 +8,7 @@ mod ai;
 mod app;
 mod autostart;
 mod calendar;
+mod claude;
 mod clipboard;
 mod controls;
 mod notes;
@@ -75,6 +76,12 @@ pub fn ui_thread() -> Result<DispatcherQueueController> {
 fn run() -> Result<()> {
     // `pixelperch.exe --settings` opens the Settings window.
     let args: Vec<String> = std::env::args().collect();
+    // `pixelperch.exe --claude-hook` / `--claude-status`: invoked by Claude Code.
+    // Runs before any UI or config init and always exits 0.
+    if let Some(mode) = claude::hook::mode(&args) {
+        claude::hook::run(mode);
+        return Ok(());
+    }
     // `pixelperch.exe --watchdog <pid>` restores Windows' taskbar if that
     // process dies while it is hidden. Not a second instance of the app.
     if let Some(pid) = taskbar::watchdog::watchdog_pid(&args) {

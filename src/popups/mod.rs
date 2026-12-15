@@ -34,6 +34,8 @@ pub enum PopupKind {
     Notification { app: String, title: String, aumid: String },
     /// Something the Tools tab has done (or couldn't do).
     Note { glyph: char, title: String, detail: String },
+    /// A Claude Code session started waiting for user input.
+    ClaudeWaiting { title: String, folder: String },
 }
 
 const ERROR_MS: u64 = 5000;
@@ -46,6 +48,7 @@ impl PopupKind {
     fn duration(&self, configured: u64) -> u64 {
         match self {
             PopupKind::Error(_) => ERROR_MS,
+            PopupKind::ClaudeWaiting { .. } => ERROR_MS,
             PopupKind::Timer { .. } => TIMER_MS,
             PopupKind::Reminder { .. } => REMINDER_MS,
             PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => LONG_MS,
@@ -57,7 +60,7 @@ impl PopupKind {
     pub fn size(&self) -> SizeClass {
         match self {
             PopupKind::Volume { .. } | PopupKind::Brightness(_) | PopupKind::Mic(_) | PopupKind::Caps(_) => SizeClass::Level,
-            PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } => {
+            PopupKind::Bluetooth { .. } | PopupKind::BluetoothGone { .. } | PopupKind::Wifi { .. } | PopupKind::Error(_) | PopupKind::Timer { .. } | PopupKind::Reminder { .. } | PopupKind::Notification { .. } | PopupKind::Note { .. } | PopupKind::ClaudeWaiting { .. } => {
                 SizeClass::Popup
             },
         }
@@ -70,7 +73,7 @@ impl PopupKind {
 
     /// Waits until it can be seen, when the island is hidden or open.
     pub fn can_wait(&self) -> bool {
-        matches!(self, PopupKind::Reminder { .. })
+        matches!(self, PopupKind::Reminder { .. } | PopupKind::ClaudeWaiting { .. })
     }
 
     /// `other` takes its place; two reminders both show.
@@ -183,6 +186,21 @@ pub fn popup_content(k: &PopupKind) -> PopupContent {
         PopupKind::Reminder { what, when } => ('\u{E787}', what.clone(), when.clone(), None),
         PopupKind::Notification { app, title, .. } => ('\u{EA8F}', app.clone(), title.clone(), None),
         PopupKind::Note { glyph, title, detail } => (*glyph, title.clone(), detail.clone(), None),
+        PopupKind::ClaudeWaiting { title, folder } => {
+            let head = if !title.is_empty() {
+                title.clone()
+            } else if !folder.is_empty() {
+                folder.clone()
+            } else {
+                tr("Claude Code").into()
+            };
+            let sub = if !title.is_empty() && !folder.is_empty() {
+                format!("{} · {folder}", tr("Waiting for you"))
+            } else {
+                tr("Waiting for you").into()
+            };
+            ('\u{E756}', head, sub, None)
+        }
     };
     let muted = matches!(k, PopupKind::Volume { muted: true, .. });
     PopupContent { glyph, title, detail, level, muted }
@@ -353,5 +371,15 @@ mod tests {
         q.push(PopupKind::Volume { level: 0.1, muted: false }, 0, 1000);
         q.push(PopupKind::Volume { level: 0.9, muted: false }, 10, 1000);
         assert_eq!(q.current(1001), Some(&PopupKind::Volume { level: 0.9, muted: false }));
+    }
+
+    #[test]
+    fn claude_waiting_popup_waits_when_island_is_busy_and_shows_title() {
+        let p = PopupKind::ClaudeWaiting { title: "Fix dock".into(), folder: "PixelPerch".into() };
+        assert!(p.can_wait());
+        assert_eq!(p.size(), SizeClass::Popup);
+        let c = popup_content(&p);
+        assert_eq!(c.title, "Fix dock");
+        assert_eq!(c.detail, "Waiting for you · PixelPerch");
     }
 }

@@ -5,6 +5,7 @@
 //! poll watches the cursor and opens the island after it rests there for
 //! `hover_delay_ms`. The open island takes mouse input normally.
 
+use std::collections::HashMap;
 use std::sync::mpsc::Receiver;
 
 use windows::Foundation::Numerics::Vector2;
@@ -24,7 +25,7 @@ use windows::core::{HSTRING, Result, w};
 use crate::i18n::{tr, trf};
 use crate::config::{self, Config, ConfigHolder, Dodge, FollowMode};
 use crate::events::{
-    AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_PICKER, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
+    AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_CLAUDE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_PICKER, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
 };
 use crate::layout::{RectF, RectI, SizeClass, corner_radius, frame_rect, island_rect, island_size_dip};
 use crate::log;
@@ -206,6 +207,8 @@ pub struct App {
     taskbar_created: u32,
     /// Single-instance mutex; released early on Restart.
     mutex: HANDLE,
+    /// Last seen state per Claude Code session, to pop up only on transitions to Waiting.
+    claude_states: HashMap<String, crate::claude::SessionState>,
 }
 
 /// Corner radius (px), whether the top is flush with the screen edge, and
@@ -353,6 +356,7 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
     match id {
         PanelId::Music => Box::new(MusicPanel::new(tx.clone())),
         PanelId::Ai => Box::new(crate::ai::panel::AiPanel::default()),
+        PanelId::Claude => Box::new(crate::claude::panel::ClaudePanel::new()),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
         PanelId::Todo => Box::new(crate::todo::panel::TodoPanel::new()),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
@@ -369,10 +373,11 @@ fn make_panel(id: PanelId, tx: &EventSender) -> Box<dyn Panel> {
     }
 }
 
-/// The tab the island opens on: a notification's own while one shows.
+/// The tab the island opens on: a notification's or Claude's own while one shows.
 fn tab_on_open(popup: Option<&PopupKind>, ids: &[PanelId], active: usize) -> usize {
     match popup {
         Some(PopupKind::Notification { .. }) => ids.iter().position(|i| *i == PanelId::Notifications).unwrap_or(active),
+        Some(PopupKind::ClaudeWaiting { .. }) => ids.iter().position(|i| *i == PanelId::Claude).unwrap_or(active),
         _ => active,
     }
 }
@@ -490,6 +495,7 @@ impl App {
             tray,
             taskbar_created,
             mutex,
+            claude_states: crate::claude::state_map(&crate::claude::load_store()),
         };
         app.resize_content()?;
         overlay::set_click_through(hwnd, true);
@@ -769,9 +775,9 @@ impl App {
     fn show_current_popup(&mut self) {
         let now = Self::now_ms();
         let current = self.popups.current(now);
-        // A notification can be clicked to open its app; the rest let
-        // clicks through to what is under them.
-        let clickable = app_of_popup(current).is_some();
+        // A notification or Claude waiting alert can be clicked to open its app;
+        // the rest let clicks through to what is under them.
+        let clickable = app_of_popup(current).is_some() || matches!(current, Some(PopupKind::ClaudeWaiting { .. }));
         let showing = current.map(PopupKind::size);
         if self.size != SizeClass::Expanded {
             overlay::set_click_through(self.hwnd(), !clickable);
@@ -1384,7 +1390,8 @@ impl App {
             | AppEvent::ClipboardChanged
             | AppEvent::Notifications(_)
             | AppEvent::NotificationAccess(_)
-            | AppEvent::Controls(_) => self.route_to_panels(&e),
+            | AppEvent::Controls(_)
+            | AppEvent::ClaudeChanged => self.route_to_panels(&e),
             AppEvent::Volume { .. }
             | AppEvent::MicMuted(_)
             | AppEvent::CapsLock(_)
@@ -1394,6 +1401,19 @@ impl App {
             | AppEvent::WifiChanged { .. }
             | AppEvent::TrayChanged => {}
         }
+    }
+
+    /// Re-reads `data\claude.json` after a hook or status line update: pops up
+    /// for sessions that just started waiting, and refreshes the Claude tab.
+    fn on_claude_changed(&mut self) {
+        let store = crate::claude::load_store();
+        if self.cfg.current.claude.popup {
+            for (title, folder) in crate::claude::newly_waiting(&self.claude_states, &store) {
+                self.push_popup(PopupKind::ClaudeWaiting { title, folder });
+            }
+        }
+        self.claude_states = crate::claude::state_map(&store);
+        self.route_to_panels(&AppEvent::ClaudeChanged);
     }
 
     /// Re-reads config.toml; on a parse error the last good config stays.
@@ -1786,6 +1806,10 @@ impl App {
                 }
                 None
             }
+            WM_APP_CLAUDE => {
+                self.on_claude_changed();
+                Some(LRESULT(0))
+            }
             WM_APP_SHOW => {
                 self.set_paused(false);
                 if wparam.0 == 1 {
@@ -2108,9 +2132,20 @@ impl App {
                 Some(LRESULT(1))
             }
             WM_LBUTTONUP if self.size.is_popup() => {
-                if let Some(id) = app_of_popup(self.popups.current(Self::now_ms())).map(str::to_owned) {
-                    // Checked and opened as a shell item, never as a command line.
-                    crate::taskbar::pins::launch_app(&id);
+                let cur = self.popups.current(Self::now_ms()).cloned();
+                let handled = match cur {
+                    Some(PopupKind::Notification { aumid, .. }) if !aumid.is_empty() => {
+                        // Checked and opened as a shell item, never as a command line.
+                        crate::taskbar::pins::launch_app(&aumid);
+                        true
+                    }
+                    Some(PopupKind::ClaudeWaiting { title, folder }) => {
+                        crate::claude::open_session(&title, &folder);
+                        true
+                    }
+                    _ => false,
+                };
+                if handled {
                     self.waiting.extend(self.popups.clear());
                     unsafe {
                         let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
@@ -2454,8 +2489,9 @@ mod tests {
 
     #[test]
     fn a_notification_showing_opens_the_island_on_its_tab() {
-        let ids = [PanelId::Music, PanelId::Notifications];
+        let ids = [PanelId::Music, PanelId::Notifications, PanelId::Claude];
         assert_eq!(tab_on_open(Some(&notice("a.b")), &ids, 0), 1);
+        assert_eq!(tab_on_open(Some(&PopupKind::ClaudeWaiting { title: "Fix".into(), folder: "App".into() }), &ids, 0), 2);
         assert_eq!(tab_on_open(Some(&PopupKind::Error("x".into())), &ids, 0), 0, "other popups keep the tab");
         assert_eq!(tab_on_open(None, &ids, 0), 0);
         assert_eq!(tab_on_open(Some(&notice("a.b")), &[PanelId::Music], 0), 0, "no tab to show it in");

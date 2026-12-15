@@ -710,3 +710,25 @@ On the closed island, between the cover and the bars	Trên đảo khi đóng, gi
 Disconnected	Đã ngắt kết nối
 When a network connects or disconnects	Khi mạng được kết nối hoặc ngắt kết nối
 Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
+1 session	1 phiên
+5h limit	Giới hạn 5 giờ
+7d limit	Giới hạn 7 ngày
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code đã có sẵn dòng trạng thái.
+Claude Code's settings.json couldn't be read.	Không thể đọc tệp settings.json của Claude Code.
+Claude waiting	Claude đang chờ
+Connect Claude Code	Kết nối Claude Code
+Connect again to update PixelPerch's path in Claude Code.	Kết nối lại để cập nhật đường dẫn PixelPerch trong Claude Code.
+Couldn't update Claude Code's settings.	Không thể cập nhật cài đặt của Claude Code.
+Done	Xong
+No active sessions	Không có phiên nào đang chạy
+PixelPerch moved	PixelPerch đã di chuyển
+See live sessions, alerts and usage from Claude Code hooks.	Xem phiên đang chạy, thông báo và mức dùng từ hook của Claude Code.
+Start a session in Claude Code to see it here.	Bắt đầu một phiên trong Claude Code để xem tại đây.
+Waiting for you	Đang chờ bạn
+When a Claude Code session needs your input	Khi một phiên Claude Code cần bạn phản hồi
+Working	Đang chạy
+{} sessions	{} phiên
+{} waiting	{} đang chờ
+{}% · resets in {}	{}% · đặt lại sau {}

@@ -710,3 +710,25 @@ On the closed island, between the cover and the bars	Kapalı adada, kapak ile ç
 Disconnected	Bağlantı kesildi
 When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
 Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
+1 session	1 oturum
+5h limit	5 sa limit
+7d limit	7 gün limit
+Claude	Claude
+Claude Code	Claude Code
+Claude Code already has a status line set.	Claude Code için zaten bir durum satırı ayarlı.
+Claude Code's settings.json couldn't be read.	Claude Code settings.json dosyası okunamadı.
+Claude waiting	Claude bekliyor
+Connect Claude Code	Claude Code'u bağla
+Connect again to update PixelPerch's path in Claude Code.	Claude Code'daki PixelPerch yolunu güncellemek için yeniden bağlayın.
+Couldn't update Claude Code's settings.	Claude Code ayarları güncellenemedi.
+Done	Bitti
+No active sessions	Etkin oturum yok
+PixelPerch moved	PixelPerch taşındı
+See live sessions, alerts and usage from Claude Code hooks.	Claude Code kancalarından canlı oturumları, uyarıları ve kullanımı görün.
+Start a session in Claude Code to see it here.	Burada görmek için Claude Code'da bir oturum başlatın.
+Waiting for you	Sizi bekliyor
+When a Claude Code session needs your input	Bir Claude Code oturumu girişinizi beklediğinde
+Working	Çalışıyor
+{} sessions	{} oturum
+{} waiting	{} bekliyor
+{}% · resets in {}	{}% · {} sonra sıfırlanır
