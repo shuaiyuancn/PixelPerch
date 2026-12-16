@@ -42,6 +42,15 @@ impl Rgba {
             _ => None,
         }
     }
+
+    /// Formats as `"#RRGGBB"` when opaque, else `"#RRGGBBAA"`.
+    pub fn to_hex(self) -> String {
+        if self.3 == 0xFF {
+            format!("#{:02X}{:02X}{:02X}", self.0, self.1, self.2)
+        } else {
+            format!("#{:02X}{:02X}{:02X}{:02X}", self.0, self.1, self.2, self.3)
+        }
+    }
 }
 
 impl<'de> Deserialize<'de> for Rgba {
@@ -160,6 +169,10 @@ impl Default for General {
     }
 }
 
+/// Default thin-line glow colours (`[island]`).
+pub const LINE_LISTENING_COLOUR: Rgba = Rgba(0xFF, 0x3B, 0x30, 0xFF);
+pub const LINE_WAITING_COLOUR: Rgba = Rgba(0xFF, 0x95, 0x00, 0xFF);
+
 /// Island geometry. All sizes are in DIPs (scaled by monitor DPI at runtime).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -181,6 +194,12 @@ pub struct IslandCfg {
     pub idle: Idle,
     pub slim_w: f32,
     pub slim_h: f32,
+    /// Colour of the idle thin line (`#RRGGBB`); unset keeps the theme's look.
+    pub line_colour: Option<Rgba>,
+    /// Glow colour of the thin line while Listen is transcribing (`#RRGGBB`).
+    pub line_listening_colour: Rgba,
+    /// Glow colour of the thin line while a Claude Code session waits (`#RRGGBB`).
+    pub line_waiting_colour: Rgba,
     /// The closed island in its theme's colour, solid: what is behind it
     /// doesn't show through (the music's colour still does).
     pub solid: bool,
@@ -212,6 +231,9 @@ impl Default for IslandCfg {
             idle: Idle::Clock,
             slim_w: 120.0,
             slim_h: 6.0,
+            line_colour: None,
+            line_listening_colour: LINE_LISTENING_COLOUR,
+            line_waiting_colour: LINE_WAITING_COLOUR,
             solid: false,
             music_line: false,
             music_title: false,
@@ -1201,6 +1223,33 @@ foo = 1
     #[test]
     fn bad_color_is_error() {
         assert!(parse("[themes.x]\ntint=\"blue\"").is_err());
+    }
+
+    #[test]
+    fn thin_line_colours_default_parse_and_reject_bad_values() {
+        let d = parse("").unwrap().island;
+        assert_eq!(d.line_colour, None);
+        assert_eq!(d.line_listening_colour, Rgba(0xFF, 0x3B, 0x30, 0xFF));
+        assert_eq!(d.line_waiting_colour, Rgba(0xFF, 0x95, 0x00, 0xFF));
+        assert_eq!(d.line_listening_colour.to_hex(), "#FF3B30");
+        assert_eq!(d.line_waiting_colour.to_hex(), "#FF9500");
+        assert_eq!(Rgba(0x12, 0x34, 0x56, 0x80).to_hex(), "#12345680");
+
+        let custom = parse(
+            "[island]\nline_colour = \"#2BE4EA\"\nline_listening_colour = \"#cc2233\"\nline_waiting_colour = \"#ffaa00\"\n",
+        )
+        .unwrap()
+        .island;
+        assert_eq!(custom.line_colour, Some(Rgba(0x2B, 0xE4, 0xEA, 0xFF)));
+        assert_eq!(custom.line_listening_colour, Rgba(0xCC, 0x22, 0x33, 0xFF));
+        assert_eq!(custom.line_waiting_colour, Rgba(0xFF, 0xAA, 0x00, 0xFF));
+
+        for key in ["line_colour", "line_listening_colour", "line_waiting_colour"] {
+            for bad in ["red", "#123", "FF3B30", "#GGGGGG", ""] {
+                let err = parse(&format!("[island]\n{key} = \"{bad}\"\n")).unwrap_err();
+                assert_eq!(err.line, Some(2), "{key} = {bad:?} should fail on line 2");
+            }
+        }
     }
 
     #[test]

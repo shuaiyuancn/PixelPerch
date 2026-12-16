@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code には既にステータスラインが設定されています。
 Claude Code's settings.json couldn't be read.	Claude Code の settings.json を読み込めませんでした。
 Claude waiting	Claude の入力待ち
+Claude waiting glow colour	Claude 待機時の発光色
 Clear	クリア
 Clear all	すべてクリア
 Clear all?	すべてクリア？
@@ -89,6 +90,7 @@ Empty pill	空のピル
 End task	タスクの終了
 Events from the calendars you use	使っているカレンダーの予定
 Every screen	すべての画面
+Fast glow while a Claude session waits	Claude セッションが入力待ちのときに速く点滅
 File shelf	ファイル シェルフ
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	「カレンダー購読 URL」（またはプロジェクトの「プロジェクト カレンダー フィード」）を探します。
 Fit	合わせる
@@ -161,6 +163,7 @@ Light	ライト
 Line on Show desktop	デスクトップの表示の線
 Listen	文字起こし
 Listening	聞き取り中
+Listening glow colour	聞き取り中の発光色
 Listening is off	聞き取りはオフです
 Lofi	Lofi
 Mail	メール
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを�
 Side	位置
 Size	サイズ
 Sleepy	おやすみ
+Slow glow while Listen is transcribing	文字起こしが録音中のときにゆっくり点滅
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
 Song title on the closed island	閉じたアイランドに曲名を表示
@@ -331,6 +335,7 @@ Start button	スタート ボタン
 Start on the dock	ドックにスタート
 Start with Windows	Windows と一緒に起動
 Startup and where the island shows	起動とアイランドの表示場所
+Still colour when the closed island is a line	閉じたアイランドが細い線のときの静止色
 Sunset	サンセット
 Support PixelPerch	PixelPerch を支援
 Switch it on to transcribe your mic and speakers.	オンにするとマイクとスピーカーを文字起こしします。
@@ -356,6 +361,7 @@ Theme, shape and size of the island	アイランドのテーマ、形状、サ�
 Then go to another folder or app and drag them out again	その後、別のフォルダーやアプリにドラッグして取り出します
 These never pop up	これらのアプリの通知はアイランドにポップアップしません
 Thin line	細い線
+Thin line colour	細い線の色
 Thin line thickness	細い線の太さ
 Thin line while music plays	音楽再生中も細い線
 This file can't be read: {}	このファイルを読み取れません：{}

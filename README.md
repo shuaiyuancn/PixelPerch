@@ -119,6 +119,15 @@ off at first, in **Settings, Popups**.
 and a **Size** slider (`[general] scale`, 80–150% in steps of 10, default 100)
 that scales the island, the dock and the Settings window together.
 
+**Thin line glow**: when the closed island shrinks to a thin line (with
+`[island] idle = "line"` or over a maximised window), it stays still in your
+chosen `line_colour` (or the current theme when unset). While Listen is
+transcribing, the line pulses slowly in red (`#FF3B30`). While a Claude Code
+session waits for you, it pulses faster in orange (`#FF9500`), taking priority
+over Listen. All three colours can be changed in **Settings, Appearance** or
+with `[island] line_colour`, `line_listening_colour` and `line_waiting_colour`
+(`#RRGGBB`).
+
 *The pictures are drawn by the app itself with made-up content.*
 
 ### Keys

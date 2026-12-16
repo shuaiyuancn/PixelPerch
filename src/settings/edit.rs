@@ -61,6 +61,45 @@ pub fn set_value(text: &str, table: &str, key: &str, value: &str) -> String {
     out
 }
 
+/// `text` with `key` removed from `[table]` ("" = top level), if present.
+pub fn remove_key(text: &str, table: &str, key: &str) -> String {
+    let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    let is_header = |l: &str| l.trim_start().starts_with('[') && l.contains(']');
+    let start = if table.is_empty() {
+        Some(0)
+    } else {
+        lines
+            .iter()
+            .position(|l| {
+                let head = l.split('#').next().unwrap_or("").trim();
+                head.strip_prefix('[').and_then(|s| s.strip_suffix(']')).is_some_and(|s| name(s) == table)
+            })
+            .map(|i| i + 1)
+    };
+    let Some(start) = start else {
+        return text.to_string();
+    };
+    let mut i = start;
+    while i < lines.len() && !is_header(&lines[i]) {
+        if let Some(k) = key_of(&lines[i]) {
+            let last = value_end(&lines, i);
+            if k == key {
+                lines.drain(i..=last);
+                if lines.is_empty() {
+                    return String::new();
+                }
+                let mut out = lines.join(nl);
+                out.push_str(nl);
+                return out;
+            }
+            i = last;
+        }
+        i += 1;
+    }
+    text.to_string()
+}
+
 // Settings writes simple names, which TOML also allows in quotes.
 fn name(s: &str) -> &str {
     let s = s.trim();
@@ -124,6 +163,21 @@ pub fn save_keys(table: &str, keys: &[(&str, &str)]) -> Result<crate::config::Co
     };
     let new = keys.iter().fold(old, |text, (key, value)| set_value(&text, table, key, value));
     let cfg = crate::config::parse(&new).map_err(|e| format!("refused {table} {keys:?}: {e}"))?;
+    let tmp = path.with_extension("toml.tmp");
+    std::fs::write(&tmp, &new).and_then(|_| std::fs::rename(&tmp, &path)).map_err(|e| format!("save failed: {e}"))?;
+    Ok(cfg)
+}
+
+/// Removes one key from config.toml on disk so it falls back to its default.
+pub fn delete_key(table: &str, key: &str) -> Result<crate::config::Config, String> {
+    let path = crate::config::config_path();
+    let old = match std::fs::read_to_string(&path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(crate::config::Config::default()),
+        Err(e) => return Err(format!("can't read the settings: {e}")),
+    };
+    let new = remove_key(&old, table, key);
+    let cfg = crate::config::parse(&new).map_err(|e| format!("refused removing {table}.{key}: {e}"))?;
     let tmp = path.with_extension("toml.tmp");
     std::fs::write(&tmp, &new).and_then(|_| std::fs::rename(&tmp, &path)).map_err(|e| format!("save failed: {e}"))?;
     Ok(cfg)
@@ -261,5 +315,16 @@ mod tests {
         assert_eq!(toml_string("a\r\nb\tc"), r#""a\r\nb\tc""#);
         assert_eq!(toml_string("café\u{0}\u{7f}"), r#""café\u0000\u007F""#);
         assert_eq!(toml_array(&["a\nb".into()]), r#"["a\nb"]"#);
+    }
+
+    #[test]
+    fn remove_key_deletes_only_the_target_key_in_its_table() {
+        let t = "[island]\nidle = \"line\"\nline_colour = \"#2BE4EA\"\n[other]\nline_colour = \"#FFFFFF\"\n";
+        assert_eq!(
+            remove_key(t, "island", "line_colour"),
+            "[island]\nidle = \"line\"\n[other]\nline_colour = \"#FFFFFF\"\n"
+        );
+        assert_eq!(remove_key(t, "island", "missing"), t);
+        assert_eq!(remove_key(t, "missing", "line_colour"), t);
     }
 }

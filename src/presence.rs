@@ -1,8 +1,64 @@
 //! Whether the island should be hidden, slim or normal, and hover dwell.
 //! Pure logic; the Win32 side lives in `app.rs`.
 
-use crate::config::{Dodge, Idle, IslandCfg};
+use crate::config::{Dodge, Idle, IslandCfg, Rgba};
 use crate::layout::{RectI, SizeClass};
+use crate::listen::ListenStatus;
+
+/// Pulse periods (ms) for the thin line's compositor glow animation.
+pub const LINE_LISTEN_PERIOD_MS: i64 = 3000;
+pub const LINE_WAIT_PERIOD_MS: i64 = 800;
+
+/// What the thin line (`SizeClass::Slim`) should convey.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LineState {
+    /// Still, in `line_colour` (or the theme's usual look when unset).
+    Idle,
+    /// Slow glow while Listen is actively transcribing.
+    Listening,
+    /// Fast glow while a Claude Code session waits for input.
+    Waiting,
+}
+
+/// Picks the thin line's state: waiting beats listening, and listening counts
+/// only while Listen is on, not paused and actively capturing.
+pub fn line_state(claude_waiting: bool, listen_enabled: bool, listen_paused: bool, listen_status: ListenStatus) -> LineState {
+    if claude_waiting {
+        return LineState::Waiting;
+    }
+    if listen_enabled && !listen_paused && listen_status.is_capturing() {
+        return LineState::Listening;
+    }
+    LineState::Idle
+}
+
+/// How the thin line's colour/glow visual should be configured right now.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum LineLook {
+    /// Keep the island's usual theme look, with no glow animation.
+    Theme,
+    /// Still colour on the thin line, with no glow animation.
+    Still(Rgba),
+    /// Looping opacity pulse on the thin line with the given period (ms).
+    Pulse { colour: Rgba, period_ms: i64 },
+}
+
+/// Computes the thin line's visual look. Only applies while the island is
+/// visible and shown as the thin line (`SizeClass::Slim`), never on the open
+/// island, clock, pill or popups.
+pub fn line_look(size: SizeClass, visible: bool, state: LineState, cfg: &IslandCfg) -> LineLook {
+    if !visible || size != SizeClass::Slim {
+        return LineLook::Theme;
+    }
+    match state {
+        LineState::Waiting => LineLook::Pulse { colour: cfg.line_waiting_colour, period_ms: LINE_WAIT_PERIOD_MS },
+        LineState::Listening => LineLook::Pulse { colour: cfg.line_listening_colour, period_ms: LINE_LISTEN_PERIOD_MS },
+        LineState::Idle => match cfg.line_colour {
+            Some(c) => LineLook::Still(c),
+            None => LineLook::Theme,
+        },
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Presence {
@@ -191,5 +247,58 @@ mod tests {
     fn zero_delay_fires_immediately() {
         let mut d = HoverDwell::default();
         assert!(d.update(true, 5, 0));
+    }
+
+    #[test]
+    fn line_state_waiting_beats_listening_and_paused_or_off_is_idle() {
+        // Waiting beats listening regardless of Listen's state.
+        assert_eq!(line_state(true, true, false, ListenStatus::Listening), LineState::Waiting);
+        assert_eq!(line_state(true, true, false, ListenStatus::SpeechHeard), LineState::Waiting);
+        assert_eq!(line_state(true, false, false, ListenStatus::Off), LineState::Waiting);
+        assert_eq!(line_state(true, true, true, ListenStatus::Paused), LineState::Waiting);
+
+        // Listening is active only when enabled, not paused and actively capturing.
+        assert_eq!(line_state(false, true, false, ListenStatus::Listening), LineState::Listening);
+        assert_eq!(line_state(false, true, false, ListenStatus::SpeechHeard), LineState::Listening);
+
+        // Listening is off while paused or disabled or unable to capture.
+        assert_eq!(line_state(false, true, true, ListenStatus::Listening), LineState::Idle);
+        assert_eq!(line_state(false, true, true, ListenStatus::Paused), LineState::Idle);
+        assert_eq!(line_state(false, true, true, ListenStatus::PausedUntil), LineState::Idle);
+        assert_eq!(line_state(false, true, false, ListenStatus::Paused), LineState::Idle);
+        assert_eq!(line_state(false, true, false, ListenStatus::PausedUntil), LineState::Idle);
+        assert_eq!(line_state(false, false, false, ListenStatus::Listening), LineState::Idle);
+        assert_eq!(line_state(false, false, false, ListenStatus::Off), LineState::Idle);
+        assert_eq!(line_state(false, true, false, ListenStatus::Off), LineState::Idle);
+        assert_eq!(line_state(false, true, false, ListenStatus::NoKey), LineState::Idle);
+        assert_eq!(line_state(false, true, false, ListenStatus::NoMicrophone), LineState::Idle);
+        assert_eq!(line_state(false, true, false, ListenStatus::MicBlocked), LineState::Idle);
+    }
+
+    #[test]
+    fn line_look_only_shows_on_the_visible_thin_line() {
+        let mut cfg = IslandCfg::default();
+        // Idle without custom colour keeps the theme's usual look.
+        assert_eq!(line_look(SizeClass::Slim, true, LineState::Idle, &cfg), LineLook::Theme);
+        // Idle with a custom colour is still (no pulse).
+        let cyan = Rgba(0x2B, 0xE4, 0xEA, 0xFF);
+        cfg.line_colour = Some(cyan);
+        assert_eq!(line_look(SizeClass::Slim, true, LineState::Idle, &cfg), LineLook::Still(cyan));
+        // Listening pulses slowly in red; waiting pulses fast in orange.
+        assert_eq!(
+            line_look(SizeClass::Slim, true, LineState::Listening, &cfg),
+            LineLook::Pulse { colour: cfg.line_listening_colour, period_ms: LINE_LISTEN_PERIOD_MS }
+        );
+        assert_eq!(
+            line_look(SizeClass::Slim, true, LineState::Waiting, &cfg),
+            LineLook::Pulse { colour: cfg.line_waiting_colour, period_ms: LINE_WAIT_PERIOD_MS }
+        );
+        // Never shows when hidden or on any non-line size (open, clock, pill, popup).
+        assert_eq!(line_look(SizeClass::Slim, false, LineState::Waiting, &cfg), LineLook::Theme);
+        for other in [SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Level, SizeClass::Popup, SizeClass::Expanded] {
+            assert_eq!(line_look(other, true, LineState::Waiting, &cfg), LineLook::Theme, "{other:?}");
+            assert_eq!(line_look(other, true, LineState::Listening, &cfg), LineLook::Theme, "{other:?}");
+            assert_eq!(line_look(other, true, LineState::Idle, &cfg), LineLook::Theme, "{other:?}");
+        }
     }
 }

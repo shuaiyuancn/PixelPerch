@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code için zaten bir durum satırı ayarlı.
 Claude Code's settings.json couldn't be read.	Claude Code settings.json dosyası okunamadı.
 Claude waiting	Claude bekliyor
+Claude waiting glow colour	Claude bekleme parlama rengi
 Clear	Temizle
 Clear all	Tümünü temizle
 Clear all?	Tümü temizlensin mi?
@@ -89,6 +90,7 @@ Empty pill	Boş kapsül
 End task	Görevi sonlandır
 Events from the calendars you use	Kullandığınız takvimlerdeki etkinlikler
 Every screen	Her ekran
+Fast glow while a Claude session waits	Bir Claude oturumu beklerken hızlı parlama
 File shelf	Dosya rafı
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” öğesini (veya bir projedeki “Project calendar feed” öğesini) bulun.
 Fit	Sığdır
@@ -161,6 +163,7 @@ Light	Açık
 Line on Show desktop	“Masaüstünü göster” çizgisi
 Listen	Dinle
 Listening	Dinliyor
+Listening glow colour	Dinleme parlama rengi
 Listening is off	Dinleme kapalı
 Lofi	Lofi
 Mail	Posta
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	Sekmelerin üzerini örtmemek içi
 Side	Kenar
 Size	Boyut
 Sleepy	Uyku
+Slow glow while Listen is transcribing	Dinle metne dönüştürürken yavaş parlama
 Solid when closed	Kapalıyken opak
 Some files are still in use: {}	Bazı dosyalar hâlâ kullanımda: {}
 Song title on the closed island	Kapalı adada şarkı adı
@@ -331,6 +335,7 @@ Start button	Başlat düğmesi
 Start on the dock	Dock'ta Başlat
 Start with Windows	Windows ile başlat
 Startup and where the island shows	Başlangıç ve adanın görüneceği yer
+Still colour when the closed island is a line	Kapalı ada çizgiyken sabit renk
 Sunset	Gün batımı
 Support PixelPerch	PixelPerch'ü destekle
 Switch it on to transcribe your mic and speakers.	Mikrofon ve hoparlörü yazıya dökmek için açın.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	Adanın teması, şekli ve boyutu
 Then go to another folder or app and drag them out again	Sonra başka bir klasöre veya uygulamaya gidip yeniden dışarı sürükleyin
 These never pop up	Bu uygulamaların bildirimleri açılır pencerede gösterilmez
 Thin line	İnce çizgi
+Thin line colour	İnce çizgi rengi
 Thin line thickness	İnce çizgi kalınlığı
 Thin line while music plays	Müzik çalarken ince çizgi
 This file can't be read: {}	Bu dosya okunamıyor: {}

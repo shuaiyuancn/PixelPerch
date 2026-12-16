@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	В Claude Code уже настроена строка состояния.
 Claude Code's settings.json couldn't be read.	Не удалось прочитать settings.json Claude Code.
 Claude waiting	Claude ждёт ответа
+Claude waiting glow colour	Цвет свечения при ожидании Claude
 Clear	Очистить
 Clear all	Очистить все
 Clear all?	Очистить все?
@@ -89,6 +90,7 @@ Empty pill	Пустая капсула
 End task	Снять задачу
 Events from the calendars you use	События из ваших календарей
 Every screen	Все экраны
+Fast glow while a Claude session waits	Быстрое свечение, пока сессия Claude ждёт ответа
 File shelf	Полка файлов
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Найдите «URL подписки на календарь» (или «Фид календаря проекта» у проекта).
 Fit	По размеру
@@ -161,6 +163,7 @@ Light	Светлая
 Line on Show desktop	Линия на «Показать рабочий стол»
 Listen	Слушать
 Listening	Слушает
+Listening glow colour	Цвет свечения при прослушивании
 Listening is off	Прослушивание выключено
 Lofi	Lofi
 Mail	Почта
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	Сжимать в тонкую л�
 Side	Сторона
 Size	Размер
 Sleepy	Сон
+Slow glow while Listen is transcribing	Медленное свечение, пока Слушать распознаёт речь
 Solid when closed	Непрозрачный в закрытом виде
 Some files are still in use: {}	Некоторые файлы еще используются: {}
 Song title on the closed island	Название песни на закрытом острове
@@ -331,6 +335,7 @@ Start button	Кнопка «Пуск»
 Start on the dock	«Пуск» на доке
 Start with Windows	Запускать вместе с Windows
 Startup and where the island shows	Автозапуск и место отображения острова
+Still colour when the closed island is a line	Постоянный цвет, когда закрытый остров — тонкая линия
 Sunset	Закат
 Support PixelPerch	Поддержать PixelPerch
 Switch it on to transcribe your mic and speakers.	Включите, чтобы расшифровывать микрофон и динамики.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	Тема, форма и размер ост�
 Then go to another folder or app and drag them out again	Затем перейдите в другую папку или приложение и перетащите их туда
 These never pop up	Уведомления этих приложений не всплывают на острове
 Thin line	Тонкая линия
+Thin line colour	Цвет тонкой линии
 Thin line thickness	Толщина тонкой линии
 Thin line while music plays	Тонкая линия во время музыки
 This file can't be read: {}	Не удается прочитать этот файл: {}

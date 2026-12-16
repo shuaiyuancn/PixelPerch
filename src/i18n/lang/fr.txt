@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code a déjà une ligne d'état configurée.
 Claude Code's settings.json couldn't be read.	Impossible de lire le fichier settings.json de Claude Code.
 Claude waiting	Claude en attente
+Claude waiting glow colour	Couleur de lueur quand Claude attend
 Clear	Effacer
 Clear all	Tout effacer
 Clear all?	Tout effacer ?
@@ -89,6 +90,7 @@ Empty pill	Pilule vide
 End task	Fin de tâche
 Events from the calendars you use	Événements de vos calendriers
 Every screen	Tous les écrans
+Fast glow while a Claude session waits	Lueur rapide pendant qu'une session Claude attend
 File shelf	Étagère à fichiers
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Trouvez « Calendar Subscription URL » (ou « Project calendar feed » pour un projet).
 Fit	Ajusté
@@ -161,6 +163,7 @@ Light	Clair
 Line on Show desktop	Ligne sur Afficher le Bureau
 Listen	Écoute
 Listening	À l'écoute
+Listening glow colour	Couleur de lueur à l'écoute
 Listening is off	L'écoute est désactivée
 Lofi	Lofi
 Mail	Courrier
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	Se réduit à une fine ligne pour 
 Side	Côté
 Size	Taille
 Sleepy	Sommeil
+Slow glow while Listen is transcribing	Lueur lente pendant qu'Écoute transcrit
 Solid when closed	Opaque une fois fermé
 Some files are still in use: {}	Certains fichiers sont encore utilisés : {}
 Song title on the closed island	Titre du morceau sur l'île fermée
@@ -331,6 +335,7 @@ Start button	Bouton Démarrer
 Start on the dock	Démarrer sur le dock
 Start with Windows	Lancer avec Windows
 Startup and where the island shows	Démarrage et emplacement de l’îlot
+Still colour when the closed island is a line	Couleur fixe quand l'île fermée est une ligne
 Sunset	Crépuscule
 Support PixelPerch	Soutenir PixelPerch
 Switch it on to transcribe your mic and speakers.	Activez-le pour transcrire votre micro et vos haut-parleurs.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	Thème, forme et taille de l'îlot
 Then go to another folder or app and drag them out again	Puis allez dans un autre dossier ou une autre application et faites-les glisser à nouveau
 These never pop up	Les notifications de ces applications ne surgissent pas dans l’îlot
 Thin line	Ligne fine
+Thin line colour	Couleur de la ligne fine
 Thin line thickness	Épaisseur de la ligne fine
 Thin line while music plays	Ligne fine pendant la musique
 This file can't be read: {}	Ce fichier est illisible : {}

@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code में पहले से एक स्टेटस लाइन सेट है।
 Claude Code's settings.json couldn't be read.	Claude Code की settings.json पढ़ी नहीं जा सकी।
 Claude waiting	Claude प्रतीक्षा में
+Claude waiting glow colour	Claude प्रतीक्षा चमक रंग
 Clear	साफ़ करें
 Clear all	सभी साफ़ करें
 Clear all?	सभी साफ़ करें?
@@ -89,6 +90,7 @@ Empty pill	खाली कैप्सूल
 End task	कार्य समाप्त करें
 Events from the calendars you use	आपके कैलेंडर के इवेंट
 Every screen	हर स्क्रीन
+Fast glow while a Claude session waits	जब Claude सत्र प्रतीक्षा में हो तो तेज़ चमक
 File shelf	फ़ाइल शेल्फ़
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL” (या किसी प्रोजेक्ट का “Project calendar feed”) ढूँढें।
 Fit	फ़िट
@@ -161,6 +163,7 @@ Light	हल्का
 Line on Show desktop	डेस्कटॉप दिखाएँ पर लाइन
 Listen	सुनें
 Listening	सुन रहा है
+Listening glow colour	सुनने की चमक का रंग
 Listening is off	सुनना बंद है
 Lofi	लोफ़ी
 Mail	मेल
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	पतली लाइन मे�
 Side	किनारा
 Size	आकार
 Sleepy	नींद
+Slow glow while Listen is transcribing	जब सुनें ट्रांसक्राइब कर रहा हो तो धीमी चमक
 Solid when closed	बंद होने पर ठोस
 Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
 Song title on the closed island	बंद आइलैंड पर गाने का नाम
@@ -331,6 +335,7 @@ Start button	स्टार्ट बटन
 Start on the dock	डॉक पर Start
 Start with Windows	Windows के साथ प्रारंभ करें
 Startup and where the island shows	स्टार्टअप और आइलैंड कहाँ दिखाई दे
+Still colour when the closed island is a line	जब बंद आइलैंड एक लाइन हो तो स्थिर रंग
 Sunset	सूर्यास्त
 Support PixelPerch	PixelPerch का समर्थन करें
 Switch it on to transcribe your mic and speakers.	अपना माइक और स्पीकर ट्रांसक्राइब करने के लिए इसे चालू करें।
@@ -356,6 +361,7 @@ Theme, shape and size of the island	आइलैंड की थीम, आक�
 Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
 These never pop up	इन ऐप्स की सूचनाएँ आइलैंड पर पॉप अप नहीं होंगी
 Thin line	पतली लाइन
+Thin line colour	पतली लाइन का रंग
 Thin line thickness	पतली लाइन की मोटाई
 Thin line while music plays	संगीत चलते समय पतली लाइन
 This file can't be read: {}	यह फ़ाइल पढ़ी नहीं जा सकती: {}

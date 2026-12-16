@@ -173,6 +173,10 @@ pub trait Panel {
     fn take_popups(&mut self) -> Vec<crate::popups::PopupKind> {
         Vec::new()
     }
+    /// Listen tab's `(enabled_and_capturing, paused, status)` for the thin-line glow.
+    fn listen_state(&self) -> Option<(bool, bool, crate::listen::ListenStatus)> {
+        None
+    }
 }
 
 /// What the closed island shows for a live activity (now playing).

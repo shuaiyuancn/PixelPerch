@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code hat bereits eine Statuszeile.
 Claude Code's settings.json couldn't be read.	Die settings.json von Claude Code konnte nicht gelesen werden.
 Claude waiting	Claude wartet
+Claude waiting glow colour	Leuchtfarbe wenn Claude wartet
 Clear	Löschen
 Clear all	Alle löschen
 Clear all?	Alle löschen?
@@ -89,6 +90,7 @@ Empty pill	Leere Pille
 End task	Task beenden
 Events from the calendars you use	Termine aus Ihren Kalendern
 Every screen	Alle Bildschirme
+Fast glow while a Claude session waits	Schnelles Pulsieren, während eine Claude-Sitzung wartet
 File shelf	Dateiablage
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Suchen Sie „Calendar Subscription URL“ (oder bei einem Projekt „Project calendar feed“).
 Fit	Anpassen
@@ -161,6 +163,7 @@ Light	Hell
 Line on Show desktop	Linie bei Desktop anzeigen
 Listen	Zuhören
 Listening	Hört zu
+Listening glow colour	Leuchtfarbe beim Zuhören
 Listening is off	Zuhören ist aus
 Lofi	Lofi
 Mail	E-Mail
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	Schrumpft zu einer dünnen Linie, 
 Side	Seite
 Size	Größe
 Sleepy	Schläfrig
+Slow glow while Listen is transcribing	Langsames Pulsieren, während Zuhören transkribiert
 Solid when closed	Deckend, wenn geschlossen
 Some files are still in use: {}	Einige Dateien werden noch verwendet: {}
 Song title on the closed island	Songtitel auf der geschlossenen Insel
@@ -331,6 +335,7 @@ Start button	Start-Schaltfläche
 Start on the dock	Start auf dem Dock
 Start with Windows	Mit Windows starten
 Startup and where the island shows	Autostart und Anzeigeort der Insel
+Still colour when the closed island is a line	Ruhige Farbe, wenn die geschlossene Insel eine Linie ist
 Sunset	Abendrot
 Support PixelPerch	PixelPerch unterstützen
 Switch it on to transcribe your mic and speakers.	Schalten Sie es ein, um Mikrofon und Lautsprecher zu transkribieren.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	Design, Form und Größe der Insel
 Then go to another folder or app and drag them out again	Dann in einen anderen Ordner oder eine App wechseln und sie wieder herausziehen
 These never pop up	Für diese Apps erscheinen keine Pop-ups in der Insel
 Thin line	Dünne Linie
+Thin line colour	Farbe der dünnen Linie
 Thin line thickness	Dicke der Linie
 Thin line while music plays	Dünne Linie, während Musik läuft
 This file can't be read: {}	Diese Datei kann nicht gelesen werden: {}

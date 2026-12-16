@@ -39,6 +39,7 @@ Claude Code
 Claude Code already has a status line set.
 Claude Code's settings.json couldn't be read.
 Claude waiting
+Claude waiting glow colour
 Clear
 Clear all
 Clear all?
@@ -82,6 +83,7 @@ Empty pill
 End task
 Events from the calendars you use
 Every screen
+Fast glow while a Claude session waits
 File shelf
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).
 Fit
@@ -154,6 +156,7 @@ Light
 Line on Show desktop
 Listen
 Listening
+Listening glow colour
 Listening is off
 Lofi
 Mail
@@ -308,6 +311,7 @@ Shrink to a thin line so it never covers tabs
 Side
 Size
 Sleepy
+Slow glow while Listen is transcribing
 Solid when closed
 Some files are still in use: {}
 Song title on the closed island
@@ -324,6 +328,7 @@ Start button
 Start on the dock
 Start with Windows
 Startup and where the island shows
+Still colour when the closed island is a line
 Sunset
 Support PixelPerch
 Switch it on to transcribe your mic and speakers.
@@ -349,6 +354,7 @@ Theme, shape and size of the island
 Then go to another folder or app and drag them out again
 These never pop up
 Thin line
+Thin line colour
 Thin line thickness
 Thin line while music plays
 This file can't be read: {}

@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code 已设置了其他状态栏。
 Claude Code's settings.json couldn't be read.	无法读取 Claude Code 的 settings.json。
 Claude waiting	Claude 等待回复
+Claude waiting glow colour	Claude 等待呼吸灯颜色
 Clear	清除
 Clear all	全部清除
 Clear all?	全部清除？
@@ -89,6 +90,7 @@ Empty pill	空胶囊
 End task	结束任务
 Events from the calendars you use	来自你所用日历的日程
 Every screen	所有屏幕
+Fast glow while a Claude session waits	当 Claude 会话等待输入时快速呼吸
 File shelf	文件架
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	找到“日历订阅 URL”（或项目的“项目日历源”）。
 Fit	适应
@@ -161,6 +163,7 @@ Light	浅色
 Line on Show desktop	显示桌面上的线条
 Listen	听写
 Listening	正在监听
+Listening glow colour	听写呼吸灯颜色
 Listening is off	听写已关闭
 Lofi	Lofi
 Mail	邮件
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签�
 Side	位置
 Size	大小
 Sleepy	助眠
+Slow glow while Listen is transcribing	听写正在转录时缓慢呼吸
 Solid when closed	收起时不透明
 Some files are still in use: {}	部分文件仍在使用中：{}
 Song title on the closed island	收起的灵动岛上显示歌名
@@ -331,6 +335,7 @@ Start button	开始按钮
 Start on the dock	在程序坞上显示“开始”
 Start with Windows	随 Windows 启动
 Startup and where the island shows	启动和灵动岛显示位置
+Still colour when the closed island is a line	灵动岛收起为细线时的常亮颜色
 Sunset	日落
 Support PixelPerch	支持 PixelPerch
 Switch it on to transcribe your mic and speakers.	开启后将转写麦克风和扬声器的语音。
@@ -356,6 +361,7 @@ Theme, shape and size of the island	灵动岛的主题、形状和大小
 Then go to another folder or app and drag them out again	然后切换到其他文件夹或应用，再将其拖出
 These never pop up	这些应用的通知不会在灵动岛弹出
 Thin line	细线
+Thin line colour	细线颜色
 Thin line thickness	细线粗细
 Thin line while music plays	播放音乐时保持细线
 This file can't be read: {}	无法读取此文件：{}

@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code đã có sẵn dòng trạng thái.
 Claude Code's settings.json couldn't be read.	Không thể đọc tệp settings.json của Claude Code.
 Claude waiting	Claude đang chờ
+Claude waiting glow colour	Màu phát sáng khi Claude đang chờ
 Clear	Xóa
 Clear all	Xóa tất cả
 Clear all?	Xóa tất cả?
@@ -89,6 +90,7 @@ Empty pill	Dạng con nhộng trống
 End task	Kết thúc tác vụ
 Events from the calendars you use	Sự kiện từ các lịch bạn dùng
 Every screen	Mọi màn hình
+Fast glow while a Claude session waits	Phát sáng nhanh khi một phiên Claude đang chờ
 File shelf	Ngăn tệp
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Tìm “Calendar Subscription URL” (hoặc “Project calendar feed” của một dự án).
 Fit	Vừa khít
@@ -161,6 +163,7 @@ Light	Sáng
 Line on Show desktop	Đường kẻ khi Hiện màn hình nền
 Listen	Nghe
 Listening	Đang nghe
+Listening glow colour	Màu phát sáng khi đang nghe
 Listening is off	Đang tắt nghe
 Lofi	Lofi
 Mail	Thư
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng 
 Side	Cạnh
 Size	Kích thước
 Sleepy	Buồn ngủ
+Slow glow while Listen is transcribing	Phát sáng chậm khi Nghe đang chép lời
 Solid when closed	Không trong suốt khi đóng
 Some files are still in use: {}	Một số tệp vẫn đang được sử dụng: {}
 Song title on the closed island	Tên bài hát trên đảo khi đóng
@@ -331,6 +335,7 @@ Start button	Nút Start
 Start on the dock	Start trên dock
 Start with Windows	Chạy cùng Windows
 Startup and where the island shows	Khởi động và vị trí hiển thị đảo
+Still colour when the closed island is a line	Màu tĩnh khi đảo thu gọn thành đường mỏng
 Sunset	Hoàng hôn
 Support PixelPerch	Ủng hộ PixelPerch
 Switch it on to transcribe your mic and speakers.	Bật lên để chép lời micrô và loa của bạn.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	Chủ đề, hình dạng và kích thước
 Then go to another folder or app and drag them out again	Sau đó chuyển sang thư mục hoặc ứng dụng khác và kéo chúng ra lại
 These never pop up	Những mục này không bao giờ hiện lên
 Thin line	Đường mỏng
+Thin line colour	Màu đường mỏng
 Thin line thickness	Độ dày đường mỏng
 Thin line while music plays	Đường mỏng khi đang phát nhạc
 This file can't be read: {}	Không đọc được tệp này: {}

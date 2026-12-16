@@ -41,6 +41,13 @@ pub enum ListenStatus {
     SpeechHeard,
 }
 
+impl ListenStatus {
+    /// True while Listen is actively capturing audio (not off, paused or blocked).
+    pub fn is_capturing(self) -> bool {
+        matches!(self, ListenStatus::Listening | ListenStatus::SpeechHeard)
+    }
+}
+
 /// Pause state shared between the panel and the background capture worker.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PauseMode {

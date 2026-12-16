@@ -38,7 +38,7 @@ use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
 use crate::popups::{self as popup, PopupKind, PopupQueue};
 use crate::preview::{Preview, Signal};
-use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size};
+use crate::presence::{HoverDwell, LineState, Presence, catch_zone, hover_zone, line_look, line_state, presence, rest_size};
 use crate::render::device::RenderDevice;
 use crate::render::image::decode_art;
 use crate::render::island::IslandVisual;
@@ -781,6 +781,7 @@ impl App {
         self.area = area;
         self.keep_room();
         self.update_volume_keys();
+        self.update_line_glow();
         Ok(())
     }
 
@@ -953,6 +954,29 @@ impl App {
         }
     }
 
+    /// Current thin-line state: Claude waiting beats Listen transcribing,
+    /// otherwise idle.
+    fn current_line_state(&self) -> LineState {
+        let claude_waiting = self.claude_states.values().any(|s| *s == crate::claude::SessionState::Waiting);
+        let (enabled, paused, status) = self
+            .panels
+            .iter()
+            .find_map(|p| p.listen_state())
+            .unwrap_or((false, false, crate::listen::ListenStatus::Off));
+        line_state(claude_waiting, enabled, paused, status)
+    }
+
+    /// Starts, replaces or stops the thin line's colour and looping compositor
+    /// glow on discrete state changes (no timer or per-frame work).
+    fn update_line_glow(&mut self) {
+        let visible = !self.paused && self.presence != Presence::Hidden;
+        let look = line_look(self.size, visible, self.current_line_state(), &self.cfg.current.island);
+        let pace = self.cfg.current.taskbar.speed.pace();
+        if let Err(e) = self.visual.set_line_look(look, pace) {
+            log::debug(&format!("line glow failed: {e}"));
+        }
+    }
+
     /// Gives an event to every panel; redraws if any of them changed.
     fn route_to_panels(&mut self, e: &AppEvent) {
         let hwnd = self.tx.hwnd();
@@ -971,6 +995,7 @@ impl App {
             self.update_bars();
         }
         self.refresh_rest();
+        self.update_line_glow();
         let popups: Vec<PopupKind> = self.panels.iter_mut().flat_map(|p| p.take_popups()).collect();
         for k in popups {
             self.push_popup(k);
@@ -1235,6 +1260,7 @@ impl App {
         }
         self.claude_states = crate::claude::state_map(&store);
         self.route_to_panels(&AppEvent::ClaudeChanged);
+        self.update_line_glow();
     }
 
     /// Re-reads config.toml; on a parse error the last good config stays.
@@ -1336,6 +1362,7 @@ impl App {
         self.apply_visibility();
         self.update_sources();
         self.route_to_panels(&AppEvent::ConfigChanged);
+        self.update_line_glow();
         self.redraw();
     }
 
@@ -1362,6 +1389,7 @@ impl App {
         for p in self.panels.iter_mut() {
             p.on_visibility(show);
         }
+        self.update_line_glow();
     }
 
     fn set_polling(&mut self, on: bool) {
@@ -1602,6 +1630,7 @@ impl App {
             WM_SETTINGCHANGE => {
                 // Transparency effects switched on/off: glass or dense tint.
                 self.set_island_theme();
+                self.update_line_glow();
                 if wparam.0 == SPI_SETDESKWALLPAPER.0 as usize {
                     self.look_at_wallpaper(true);
                 }

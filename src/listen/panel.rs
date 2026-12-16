@@ -892,6 +892,14 @@ impl Panel for ListenPanel {
         }
         true
     }
+
+    fn listen_state(&self) -> Option<(bool, bool, ListenStatus)> {
+        #[cfg(not(feature = "store"))]
+        let has_worker = self.worker.is_some();
+        #[cfg(feature = "store")]
+        let has_worker = false;
+        Some((self.cfg.enabled && has_worker, self.is_paused(), self.status))
+    }
 }
 
 #[cfg(test)]

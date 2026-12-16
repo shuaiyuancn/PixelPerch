@@ -20,6 +20,9 @@ pub enum Control {
     Toggle { table: &'static str, key: &'static str, get: fn(&Config) -> bool },
     Choice { table: &'static str, key: &'static str, options: &'static [(&'static str, &'static str)], get: fn(&Config) -> &'static str },
     Slider { table: &'static str, key: &'static str, min: f32, max: f32, step: f32, unit: &'static str, get: fn(&Config) -> f32 },
+    /// Preset colour swatches for an `#RRGGBB` key; `allow_default` adds a
+    /// "Theme" choice that leaves the key unset.
+    Colour { table: &'static str, key: &'static str, allow_default: bool, get: fn(&Config) -> Option<Rgba> },
     /// One tab on or off (the top-level `panels` list).
     Panel(&'static str),
     /// Theme cards with colour swatches (top-level `theme`).
@@ -35,6 +38,17 @@ pub enum Control {
     /// The languages as chips (`general.language`).
     Language,
 }
+
+/// Colour swatches offered in Settings for the thin line.
+pub const LINE_COLOURS: [(&str, Rgba); 7] = [
+    ("#FFFFFF", Rgba(0xFF, 0xFF, 0xFF, 0xFF)),
+    ("#2BE4EA", Rgba(0x2B, 0xE4, 0xEA, 0xFF)),
+    ("#0A84FF", Rgba(0x0A, 0x84, 0xFF, 0xFF)),
+    ("#34C759", Rgba(0x34, 0xC7, 0x59, 0xFF)),
+    ("#FFD60A", Rgba(0xFF, 0xD6, 0x0A, 0xFF)),
+    ("#FF9500", Rgba(0xFF, 0x95, 0x00, 0xFF)),
+    ("#FF3B30", Rgba(0xFF, 0x3B, 0x30, 0xFF)),
+];
 
 pub struct Row {
     pub label: &'static str,
@@ -110,6 +124,10 @@ fn toggle(table: &'static str, key: &'static str, get: fn(&Config) -> bool) -> C
 #[allow(clippy::too_many_arguments)]
 fn slider(table: &'static str, key: &'static str, min: f32, max: f32, step: f32, unit: &'static str, get: fn(&Config) -> f32) -> Control {
     Control::Slider { table, key, min, max, step, unit, get }
+}
+
+fn colour(table: &'static str, key: &'static str, allow_default: bool, get: fn(&Config) -> Option<Rgba>) -> Control {
+    Control::Colour { table, key, allow_default, get }
 }
 
 pub fn pages() -> Vec<Page> {
@@ -201,6 +219,21 @@ pub fn pages() -> Vec<Page> {
                     k!("Size"),
                     k!("Scales the island, dock and Settings together"),
                     slider("general", "scale", SCALE_MIN as f32, SCALE_MAX as f32, SCALE_STEP as f32, "%", |c| c.general.scale as f32),
+                ),
+                row(
+                    k!("Thin line colour"),
+                    k!("Still colour when the closed island is a line"),
+                    colour("island", "line_colour", true, |c| c.island.line_colour),
+                ).apart(),
+                row(
+                    k!("Listening glow colour"),
+                    k!("Slow glow while Listen is transcribing"),
+                    colour("island", "line_listening_colour", false, |c| Some(c.island.line_listening_colour)),
+                ),
+                row(
+                    k!("Claude waiting glow colour"),
+                    k!("Fast glow while a Claude session waits"),
+                    colour("island", "line_waiting_colour", false, |c| Some(c.island.line_waiting_colour)),
                 ),
                 row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
                 row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
@@ -486,6 +519,18 @@ mod tests {
                     Control::Toggle { table, key, get } => (table, key, get(&c).to_string()),
                     Control::Choice { table, key, get, .. } => (table, key, toml_string(get(&c))),
                     Control::Slider { table, key, step, get, .. } => (table, key, slider_toml(get(&c), step)),
+                    Control::Colour { table, key, allow_default, get } => {
+                        for (hex, _) in LINE_COLOURS {
+                            let text = set_value("", table, key, &toml_string(hex));
+                            assert!(crate::config::parse(&text).is_ok(), "{table}.{key} = {hex}");
+                        }
+                        if allow_default {
+                            let text = crate::settings::edit::remove_key(&set_value("", table, key, "\"#FFFFFF\""), table, key);
+                            assert_eq!(crate::config::parse(&text).unwrap(), c, "{table}.{key} removed must round-trip");
+                            continue;
+                        }
+                        (table, key, toml_string(&get(&c).expect("colour default").to_hex()))
+                    }
                     _ => continue,
                 };
                 let text = set_value("", table, key, &value);
@@ -543,8 +588,8 @@ mod tests {
     #[test]
     fn rows_are_grouped_into_cards() {
         assert_eq!(cards_of("General"), [0..2, 2..7, 7..10, 10..11]);
-        // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..4, 4..8, 8..11]);
+        // The theme cards stand alone; thin-line colours, sizes and corners each have their own card.
+        assert_eq!(cards_of("Appearance"), [0..1, 1..4, 4..7, 7..11, 11..14]);
         let behaviour = cards_of("Behaviour");
         assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..3));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);

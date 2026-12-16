@@ -36,7 +36,7 @@ use windows::core::{BOOL, HSTRING, Interface, PCWSTR, Result, w};
 use super::calendars::{self, CalHit, PROVIDERS};
 use super::edit::{toml_array, toml_string};
 use crate::calendar::feeds::{self, Check};
-use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
+use super::model::{Control, LINE_COLOURS, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
 use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
@@ -95,6 +95,7 @@ enum Hit {
     Nav(usize),
     Toggle(&'static str, &'static str, bool),
     Choice(&'static str, &'static str, &'static str),
+    Colour(&'static str, &'static str, Option<&'static str>),
     Language(&'static str),
     Slider(usize, RectF),
     Panel(&'static str, bool),
@@ -537,6 +538,8 @@ impl Win {
                 self.write(t, k, &on.to_string());
             }
             Hit::Choice(t, k, v) => self.write(t, k, &toml_string(v)),
+            Hit::Colour(t, k, Some(hex)) => self.write(t, k, &toml_string(hex)),
+            Hit::Colour(t, k, None) => self.delete(t, k),
             Hit::Panel(name, on) => {
                 let list = toggle_panel(&self.view.cfg.panels, name, on);
                 if list.is_empty() {
@@ -612,6 +615,17 @@ impl Win {
     /// Sets one key in config.toml (the island reloads it by itself).
     fn write(&mut self, table: &str, key: &str, value: &str) {
         self.write_all(table, &[(key, value)]);
+    }
+
+    /// Removes one key from config.toml so it returns to its default.
+    fn delete(&mut self, table: &str, key: &str) {
+        match super::edit::delete_key(table, key) {
+            Ok(c) => {
+                self.view.cfg = c;
+                self.sync_scale();
+            }
+            Err(e) => log::debug(&format!("settings: {e}")),
+        }
     }
 
     /// The title bar, in the current language.
@@ -786,6 +800,7 @@ impl View {
             }
             Control::Choice { options, .. } => widgets::segments_width(p, &labels(options)),
             Control::Slider { .. } => SLIDER_W + VALUE_W,
+            Control::Colour { allow_default, .. } => colour_control_w(*allow_default),
             _ => 0.0,
         }
     }
@@ -831,6 +846,9 @@ impl View {
                 hits.extend(segs.into_iter().zip(options.iter()).map(|(s, (v, _))| (s, Hit::Choice(table, key, v))));
             }
             Control::Slider { .. } => self.draw_slider(p, right, cy, i, row, hits),
+            Control::Colour { table, key, allow_default, get } => {
+                self.draw_colour(p, right, cy, table, key, *allow_default, get(&self.cfg), hits);
+            }
             Control::Themes => self.draw_themes(p, r, hits),
             Control::Muted => {
                 let hint = tr("None. Use the bell-off button on a notification to mute its app.");
@@ -875,6 +893,66 @@ impl View {
         let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: true, ..TextStyle::default() };
         p.text(&format!("{}{unit}", slider_toml(v, *step)), RectF { x: track.x - VALUE_W, y: cy - 9.0, w: VALUE_W - 16.0, h: 18.0 }, &st);
         hits.push((hit, Hit::Slider(i, track)));
+    }
+
+    fn draw_colour(
+        &self,
+        p: &mut Painter,
+        right: f32,
+        cy: f32,
+        table: &'static str,
+        key: &'static str,
+        allow_default: bool,
+        cur: Option<Rgba>,
+        hits: &mut Vec<(RectF, Hit)>,
+    ) {
+        let count = LINE_COLOURS.len() + usize::from(allow_default);
+        let swatches_w = count as f32 * COLOUR_DOT + (count.saturating_sub(1)) as f32 * COLOUR_GAP;
+        let start_x = right - swatches_w;
+
+        // Current value ("Theme" or "#RRGGBB") in monospace to the left of the swatches.
+        let label = match cur {
+            Some(c) => c.to_hex(),
+            None => tr("Theme").to_string(),
+        };
+        let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: true, ..TextStyle::default() };
+        p.text(&label, RectF { x: start_x - COLOUR_VALUE_W, y: cy - 9.0, w: COLOUR_VALUE_W - 14.0, h: 18.0 }, &st);
+
+        let mut x = start_x;
+        let radius = COLOUR_DOT / 2.0;
+        if allow_default {
+            let r = RectF { x, y: cy - radius, w: COLOUR_DOT, h: COLOUR_DOT };
+            let hit = r.inset(-3.0);
+            let look = self.ptr.look(hit);
+            let t = self.cfg.active_theme();
+            let fill = Rgba(t.tint.0, t.tint.1, t.tint.2, t.tint.3.max(0xD0));
+            p.circle(x + radius, cy, radius, fill);
+            p.round_rect_stroke(r, radius, 1.0, faint(0x55));
+            p.circle(x + radius, cy, 3.0, t.accent);
+            let ring = RectF { x: r.x - 3.0, y: r.y - 3.0, w: r.w + 6.0, h: r.h + 6.0 };
+            if cur.is_none() {
+                p.round_rect_stroke(ring, radius + 3.0, 2.0, p.theme.accent);
+            } else if look != Look::Idle {
+                p.round_rect_stroke(ring, radius + 3.0, 1.5, lit(0x40, look));
+            }
+            hits.push((hit, Hit::Colour(table, key, None)));
+            x += COLOUR_DOT + COLOUR_GAP;
+        }
+        for (hex, col) in LINE_COLOURS {
+            let r = RectF { x, y: cy - radius, w: COLOUR_DOT, h: COLOUR_DOT };
+            let hit = r.inset(-3.0);
+            let look = self.ptr.look(hit);
+            p.circle(x + radius, cy, radius, col);
+            p.round_rect_stroke(r, radius, 1.0, faint(0x28));
+            let ring = RectF { x: r.x - 3.0, y: r.y - 3.0, w: r.w + 6.0, h: r.h + 6.0 };
+            if cur == Some(col) {
+                p.round_rect_stroke(ring, radius + 3.0, 2.0, p.theme.accent);
+            } else if look != Look::Idle {
+                p.round_rect_stroke(ring, radius + 3.0, 1.5, lit(0x40, look));
+            }
+            hits.push((hit, Hit::Colour(table, key, Some(hex))));
+            x += COLOUR_DOT + COLOUR_GAP;
+        }
     }
 
     fn draw_themes(&self, p: &mut Painter, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
@@ -1018,6 +1096,15 @@ const ROW_DESC_H: f32 = 64.0;
 /// A slider's track, and the room for its value to its left.
 const SLIDER_W: f32 = 220.0;
 const VALUE_W: f32 = 80.0;
+/// Thin-line colour swatches and their hex label.
+const COLOUR_DOT: f32 = 18.0;
+const COLOUR_GAP: f32 = 8.0;
+const COLOUR_VALUE_W: f32 = 76.0;
+
+fn colour_control_w(allow_default: bool) -> f32 {
+    let n = LINE_COLOURS.len() + usize::from(allow_default);
+    COLOUR_VALUE_W + n as f32 * COLOUR_DOT + (n.saturating_sub(1)) as f32 * COLOUR_GAP
+}
 
 /// Theme cards.
 const SWATCH_W: f32 = 104.0;

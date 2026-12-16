@@ -5,6 +5,7 @@
 //! └── island (ContainerVisual, rounded geometric clip)
 //!     ├── backdrop (SpriteVisual: host-backdrop blur, or solid colour)
 //!     ├── tint     (SpriteVisual: theme tint colour over the blur)
+//!     ├── line     (SpriteVisual: thin-line colour and compositor glow pulse)
 //!     ├── hl_layer (ContainerVisual, pinned to the window like content)
 //!     │   └── hl   (SpriteVisual: rounded hover highlight; taskbar)
 //!     └── content  (SpriteVisual: D2D drawing surface)
@@ -20,7 +21,7 @@ use windows::UI::Color;
 use windows::UI::Composition::Desktop::DesktopWindowTarget;
 use windows::UI::Composition::{
     AnimationIterationBehavior, CompositionBatchTypes, CompositionBrush, CompositionDrawingSurface, CompositionPropertySet, CompositionRoundedRectangleGeometry,
-    CompositionStretch, Compositor, ContainerVisual, SpriteVisual, Vector2KeyFrameAnimation, Vector3KeyFrameAnimation,
+    CompositionStretch, Compositor, ContainerVisual, ScalarKeyFrameAnimation, SpriteVisual, Vector2KeyFrameAnimation, Vector3KeyFrameAnimation,
 };
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::System::WinRT::Composition::ICompositorDesktopInterop;
@@ -29,12 +30,20 @@ use windows::core::{HSTRING, Interface, Result};
 
 use crate::config::{Backdrop, Rgba, Theme};
 use crate::events::WM_APP_ANIM_DONE;
+use crate::presence::LineLook;
 use crate::render::device::RenderDevice;
 use crate::render::shoulder::{Edge, Shoulders, body_clip};
 
 /// Spring feel: slightly under-damped, quick.
 const SPRING_DAMPING: f32 = 0.82;
 const SPRING_PERIOD_100NS: i64 = 450_000; // 45 ms
+/// Lowest opacity reached during a thin-line glow pulse.
+pub const LINE_PULSE_LOW: f32 = 0.28;
+
+/// Pulse period in milliseconds, scaled by `pace` (`[taskbar] speed`).
+pub fn pulse_duration_ms(period_ms: i64, pace: f32) -> i64 {
+    (period_ms as f32 * pace.clamp(0.25, 4.0)).round().max(100.0) as i64
+}
 
 pub struct IslandVisual {
     _target: DesktopWindowTarget,
@@ -43,6 +52,9 @@ pub struct IslandVisual {
     geometry: CompositionRoundedRectangleGeometry,
     backdrop: SpriteVisual,
     tint: SpriteVisual,
+    /// Colour/glow overlay shown only on the closed thin line (`SizeClass::Slim`).
+    line: SpriteVisual,
+    line_look: Option<(LineLook, u32, bool)>,
     content: SpriteVisual,
     /// The glass highlight under the hovered taskbar icon.
     hl: SpriteVisual,
@@ -112,6 +124,14 @@ fn at_once3(c: &Compositor, v: Vector3) -> Result<Vector3KeyFrameAnimation> {
     Ok(a)
 }
 
+fn at_once_scalar(c: &Compositor, v: f32) -> Result<ScalarKeyFrameAnimation> {
+    let a = c.CreateScalarKeyFrameAnimation()?;
+    a.InsertKeyFrame(0.0, v)?;
+    a.InsertKeyFrame(1.0, v)?;
+    a.SetDuration(AT_ONCE)?;
+    Ok(a)
+}
+
 /// A spring's period, `pace` times the usual.
 fn period(pace: f32) -> TimeSpan {
     TimeSpan { duration: (SPRING_PERIOD_100NS as f32 * pace) as i64 }
@@ -171,6 +191,10 @@ impl IslandVisual {
         backdrop.SetRelativeSizeAdjustment(full)?;
         let tint = c.CreateSpriteVisual()?;
         tint.SetRelativeSizeAdjustment(full)?;
+        let line = c.CreateSpriteVisual()?;
+        line.SetRelativeSizeAdjustment(full)?;
+        line.SetOpacity(0.0)?;
+        line.SetIsVisible(false)?;
         let content = c.CreateSpriteVisual()?;
         let hl_layer = c.CreateContainerVisual()?;
         let hl = c.CreateSpriteVisual()?;
@@ -185,6 +209,7 @@ impl IslandVisual {
         let kids = island.Children()?;
         kids.InsertAtTop(&backdrop)?;
         kids.InsertAtTop(&tint)?;
+        kids.InsertAtTop(&line)?;
         kids.InsertAtTop(&hl_layer)?;
         kids.InsertAtTop(&content)?;
         let bars = c.CreateContainerVisual()?;
@@ -216,6 +241,8 @@ impl IslandVisual {
             geometry,
             backdrop,
             tint,
+            line,
+            line_look: None,
             content,
             hl,
             hl_geo,
@@ -501,6 +528,55 @@ impl IslandVisual {
         self.content.SetSize(Vector2 { x: w, y: h })
     }
 
+    /// Updates the thin line's still colour or looping opacity glow.
+    ///
+    /// Runs entirely inside Windows.UI.Composition so the app does zero
+    /// per-frame work. Unchanged `(look, pace, transparency)` is a no-op so
+    /// unrelated redraws never restart a running pulse.
+    pub fn set_line_look(&mut self, look: LineLook, pace: f32) -> Result<()> {
+        let pace = pace.clamp(0.25, 4.0);
+        let blur = super::transparency_enabled();
+        let key = (look, pace.to_bits(), blur);
+        if self.line_look == Some(key) {
+            return Ok(());
+        }
+        self.line_look = Some(key);
+        let c = &self.dev_compositor;
+        let prop = HSTRING::from("Opacity");
+        match look {
+            LineLook::Theme => {
+                self.line.StopAnimation(&prop)?;
+                self.line.SetOpacity(0.0)?;
+                self.line.StartAnimation(&prop, &at_once_scalar(c, 0.0)?)?;
+                self.line.SetIsVisible(false)?;
+            }
+            LineLook::Still(col) => {
+                let col = super::glass_tint(col, blur);
+                self.line.SetBrush(&c.CreateColorBrushWithColor(color(col))?)?;
+                self.line.StopAnimation(&prop)?;
+                self.line.SetOpacity(1.0)?;
+                self.line.StartAnimation(&prop, &at_once_scalar(c, 1.0)?)?;
+                self.line.SetIsVisible(true)?;
+            }
+            LineLook::Pulse { colour, period_ms } => {
+                let col = super::glass_tint(colour, blur);
+                self.line.SetBrush(&c.CreateColorBrushWithColor(color(col))?)?;
+                let ease = c.CreateCubicBezierEasingFunction(Vector2 { x: 0.42, y: 0.0 }, Vector2 { x: 0.58, y: 1.0 })?;
+                let a = c.CreateScalarKeyFrameAnimation()?;
+                a.InsertKeyFrame(0.0, 1.0)?;
+                a.InsertKeyFrameWithEasingFunction(0.5, LINE_PULSE_LOW, &ease)?;
+                a.InsertKeyFrameWithEasingFunction(1.0, 1.0, &ease)?;
+                a.SetDuration(TimeSpan { duration: pulse_duration_ms(period_ms, pace) * 10_000 })?;
+                a.SetIterationBehavior(AnimationIterationBehavior::Forever)?;
+                self.line.StopAnimation(&prop)?;
+                self.line.SetOpacity(1.0)?;
+                self.line.StartAnimation(&prop, &a)?;
+                self.line.SetIsVisible(true)?;
+            }
+        }
+        Ok(())
+    }
+
     pub fn content_surface(&self) -> &CompositionDrawingSurface {
         &self.surface
     }
@@ -626,6 +702,75 @@ mod tests {
     }
 
     const RED: Rgba = Rgba(255, 0, 0, 255);
+
+    #[test]
+    fn pulse_duration_scales_with_pace_and_clamps() {
+        use crate::config::BarSpeed;
+        use crate::presence::{LINE_LISTEN_PERIOD_MS, LINE_WAIT_PERIOD_MS};
+
+        assert_eq!(pulse_duration_ms(LINE_LISTEN_PERIOD_MS, BarSpeed::Normal.pace()), 3000);
+        assert_eq!(pulse_duration_ms(LINE_WAIT_PERIOD_MS, BarSpeed::Normal.pace()), 800);
+        assert_eq!(pulse_duration_ms(LINE_LISTEN_PERIOD_MS, BarSpeed::Calm.pace()), 4500);
+        assert_eq!(pulse_duration_ms(LINE_WAIT_PERIOD_MS, BarSpeed::Calm.pace()), 1200);
+        assert_eq!(pulse_duration_ms(LINE_LISTEN_PERIOD_MS, BarSpeed::Quick.pace()), 1800);
+        assert_eq!(pulse_duration_ms(LINE_WAIT_PERIOD_MS, BarSpeed::Quick.pace()), 480);
+        assert!(pulse_duration_ms(100, 0.0) >= 100);
+    }
+
+    #[test]
+    #[ignore = "pictures to look at"]
+    fn picture_line_states() {
+        use crate::config::{IslandCfg, LINE_LISTENING_COLOUR, LINE_WAITING_COLOUR};
+        use crate::layout::{SizeClass, corner_radius, island_size_dip};
+        use crate::ui::painter::{TextStyle, shot};
+
+        let cfg = IslandCfg::default();
+        let (lw, lh) = island_size_dip(&cfg, SizeClass::Slim);
+        let radius = corner_radius(&cfg, SizeClass::Slim, 1.0);
+        let theme = Theme::default();
+        let theme_line = crate::render::glass_tint(theme.tint, false);
+        let idle_custom = Rgba(0x2B, 0xE4, 0xEA, 0xFF);
+
+        // Individual thin-line shots at the top edge of a dark desktop strip.
+        let draw_single = |name: &str, fill: Rgba| {
+            shot::take(name, 240, 28, |p| {
+                let x = (240.0 - lw) / 2.0;
+                p.round_rect(RectF { x, y: -radius, w: lw, h: lh + radius }, radius, theme_line);
+                p.round_rect(RectF { x, y: -radius, w: lw, h: lh + radius }, radius, fill);
+            });
+        };
+        draw_single("line-idle-theme", theme_line);
+        draw_single("line-idle-custom", idle_custom);
+        draw_single("line-listening", LINE_LISTENING_COLOUR);
+        draw_single("line-waiting", LINE_WAITING_COLOUR);
+
+        // Side-by-side overview showing all states (and the pulse low/high range).
+        shot::take("line-states", 340, 148, |p| {
+            let label_st = TextStyle { size: 11.5, color: Rgba(0xE8, 0xE8, 0xEC, 0xFF), ..TextStyle::default() };
+            let sub_st = TextStyle { size: 10.0, color: Rgba(0x9E, 0x9E, 0xA6, 0xFF), ..TextStyle::default() };
+            let rows: [(&str, &str, Rgba, bool); 4] = [
+                ("Idle (theme default)", "still", theme_line, false),
+                ("Idle (custom #2BE4EA)", "still", idle_custom, false),
+                ("Listening (#FF3B30)", "slow 3.0s pulse", LINE_LISTENING_COLOUR, true),
+                ("Waiting (#FF9500)", "fast 0.8s pulse", LINE_WAITING_COLOUR, true),
+            ];
+            for (i, (title, sub, col, pulses)) in rows.iter().enumerate() {
+                let y = 14.0 + i as f32 * 33.0;
+                p.text(title, RectF { x: 14.0, y, w: 170.0, h: 15.0 }, &label_st);
+                p.text(sub, RectF { x: 14.0, y: y + 14.0, w: 170.0, h: 13.0 }, &sub_st);
+                let lx = 198.0;
+                let ly = y + 9.0;
+                p.round_rect(RectF { x: lx, y: ly, w: lw, h: lh }, radius, theme_line);
+                p.round_rect(RectF { x: lx, y: ly, w: lw, h: lh }, radius, *col);
+                if *pulses {
+                    // Show the low-phase opacity underneath for comparison.
+                    let low = Rgba(col.0, col.1, col.2, (col.3 as f32 * LINE_PULSE_LOW).round() as u8);
+                    p.round_rect(RectF { x: lx, y: ly + lh + 4.0, w: lw, h: lh }, radius, theme_line);
+                    p.round_rect(RectF { x: lx, y: ly + lh + 4.0, w: lw, h: lh }, radius, low);
+                }
+            }
+        });
+    }
 
     #[test]
     #[ignore = "shows a window and reads its pixels"]

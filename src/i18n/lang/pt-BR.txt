@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	O Claude Code já tem uma linha de status definida.
 Claude Code's settings.json couldn't be read.	Não foi possível ler o settings.json do Claude Code.
 Claude waiting	Claude aguardando
+Claude waiting glow colour	Cor do brilho quando Claude aguarda
 Clear	Limpar
 Clear all	Limpar tudo
 Clear all?	Limpar tudo?
@@ -89,6 +90,7 @@ Empty pill	Pílula vazia
 End task	Finalizar tarefa
 Events from the calendars you use	Eventos dos calendários que você usa
 Every screen	Todas as telas
+Fast glow while a Claude session waits	Brilho rápido enquanto uma sessão do Claude aguarda
 File shelf	Prateleira de arquivos
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Encontre “URL de assinatura do calendário” (ou o “Feed do calendário do projeto” de um projeto).
 Fit	Ajustar
@@ -161,6 +163,7 @@ Light	Claro
 Line on Show desktop	Linha no Mostrar área de trabalho
 Listen	Ouvir
 Listening	Ouvindo
+Listening glow colour	Cor do brilho ao ouvir
 Listening is off	A escuta está desligada
 Lofi	Lofi
 Mail	E-mail
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	Encolher para uma linha fina e nun
 Side	Lado
 Size	Tamanho
 Sleepy	Sono
+Slow glow while Listen is transcribing	Brilho lento enquanto Ouvir transcreve
 Solid when closed	Opaca quando fechada
 Some files are still in use: {}	Alguns arquivos ainda estão em uso: {}
 Song title on the closed island	Título da música na ilha fechada
@@ -331,6 +335,7 @@ Start button	Botão Iniciar
 Start on the dock	Iniciar no dock
 Start with Windows	Iniciar com o Windows
 Startup and where the island shows	Inicialização e onde a ilha aparece
+Still colour when the closed island is a line	Cor fixa quando a ilha fechada é uma linha
 Sunset	Pôr do sol
 Support PixelPerch	Apoiar o PixelPerch
 Switch it on to transcribe your mic and speakers.	Ative para transcrever seu microfone e alto-falantes.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	Tema, forma e tamanho da ilha
 Then go to another folder or app and drag them out again	Depois vá a outra pasta ou aplicativo e arraste-os para fora
 These never pop up	As notificações desses apps não aparecem como pop-ups na ilha
 Thin line	Linha fina
+Thin line colour	Cor da linha fina
 Thin line thickness	Espessura da linha fina
 Thin line while music plays	Linha fina enquanto toca música
 This file can't be read: {}	Não é possível ler este arquivo: {}

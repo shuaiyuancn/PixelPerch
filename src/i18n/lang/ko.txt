@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code에 이미 상태 표시줄이 설정되어 있습니다.
 Claude Code's settings.json couldn't be read.	Claude Code의 settings.json을 읽을 수 없습니다.
 Claude waiting	Claude 입력 대기
+Claude waiting glow colour	Claude 대기 발광 색상
 Clear	지우기
 Clear all	모두 지우기
 Clear all?	모두 지울까요?
@@ -89,6 +90,7 @@ Empty pill	빈 캡슐
 End task	작업 끝내기
 Events from the calendars you use	사용하는 캘린더의 일정
 Every screen	모든 화면
+Fast glow while a Claude session waits	Claude 세션이 입력을 기다리는 동안 빠르게 깜박임
 File shelf	파일 선반
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	“Calendar Subscription URL”(또는 프로젝트의 “Project calendar feed”)을 찾으세요.
 Fit	맞춤
@@ -161,6 +163,7 @@ Light	밝게
 Line on Show desktop	바탕 화면 보기의 선
 Listen	듣기
 Listening	듣는 중
+Listening glow colour	듣기 발광 색상
 Listening is off	듣기가 꺼져 있습니다
 Lofi	로파이
 Mail	메일
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	탭을 가리지 않도록 얇은 
 Side	위치
 Size	크기
 Sleepy	수면
+Slow glow while Listen is transcribing	듣기가 받아쓰는 동안 천천히 깜박임
 Solid when closed	닫혔을 때 불투명
 Some files are still in use: {}	일부 파일이 아직 사용 중입니다: {}
 Song title on the closed island	닫힌 아일랜드에 곡 제목 표시
@@ -331,6 +335,7 @@ Start button	시작 단추
 Start on the dock	독에 시작 단추
 Start with Windows	Windows와 함께 시작
 Startup and where the island shows	시작 및 아일랜드 표시 위치
+Still colour when the closed island is a line	닫힌 아일랜드가 얇은 선일 때의 고정 색상
 Sunset	노을
 Support PixelPerch	PixelPerch 후원하기
 Switch it on to transcribe your mic and speakers.	켜면 마이크와 스피커 소리를 받아씁니다.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	아일랜드의 테마, 모양, 크기
 Then go to another folder or app and drag them out again	그런 다음 다른 폴더나 앱으로 가서 다시 끌어 놓으세요
 These never pop up	이 앱의 알림은 아일랜드에 팝업으로 표시되지 않습니다
 Thin line	얇은 선
+Thin line colour	얇은 선 색상
 Thin line thickness	얇은 선 두께
 Thin line while music plays	음악 재생 중에도 얇은 선
 This file can't be read: {}	이 파일을 읽을 수 없습니다: {}

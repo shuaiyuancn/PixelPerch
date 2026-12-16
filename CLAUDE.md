@@ -46,6 +46,21 @@ through `config::effective_scale` (`monitor.scale * [general] scale / 100`,
 the Settings window. While drawing,
 panels push `HitRegion`s; clicks are matched against those.
 
+**Thin line glow.** While the closed island is visible as `SizeClass::Slim`
+(idle `"line"` or slim dodge over fullscreen/maximised windows), a dedicated
+`SpriteVisual` (`line` in `render/island.rs`) paints the line's still colour or
+runs a looping `ScalarKeyFrameAnimation` on `Opacity` inside
+Windows.UI.Composition. `presence::line_state` chooses the state (Claude
+waiting beats Listen transcribing; paused or off Listen is idle) and
+`presence::line_look` maps it to `Theme`, `Still` or `Pulse` (3 s slow for
+listening, 0.8 s fast for waiting, scaled by `[taskbar] speed` pace, and
+respecting `render::glass_tint` when Transparency effects are off). State
+changes update the visual through `App::update_line_glow` with `StopAnimation`,
+`SetOpacity` and `at_once_scalar`, with no timer or per-frame redraw. Colours
+are configured via `[island] line_colour` (unset keeps the theme),
+`line_listening_colour` (`#FF3B30`) and `line_waiting_colour` (`#FF9500`), and
+exposed as swatch rows in Settings, Appearance.
+
 **Panels.** Each tab implements `Panel` (`src/panels/mod.rs`): `draw`,
 `on_open`, `on_close`, `on_action`, `on_event`, and more with defaults
 (`on_press` and `on_press_move` for selecting text, `on_hover` for what the

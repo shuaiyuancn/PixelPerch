@@ -46,6 +46,7 @@ Claude Code	Claude Code
 Claude Code already has a status line set.	Claude Code ya tiene una línea de estado configurada.
 Claude Code's settings.json couldn't be read.	No se pudo leer el archivo settings.json de Claude Code.
 Claude waiting	Claude esperando
+Claude waiting glow colour	Color de brillo cuando Claude espera
 Clear	Borrar
 Clear all	Borrar todo
 Clear all?	¿Borrar todo?
@@ -89,6 +90,7 @@ Empty pill	Píldora vacía
 End task	Finalizar tarea
 Events from the calendars you use	Eventos de los calendarios que usas
 Every screen	Todas las pantallas
+Fast glow while a Claude session waits	Brillo rápido mientras una sesión de Claude espera
 File shelf	Estante de archivos
 Find “Calendar Subscription URL” (or a project's “Project calendar feed”).	Busca “URL de suscripción al calendario” (o el “Feed del calendario del proyecto” de un proyecto).
 Fit	Ajustar
@@ -161,6 +163,7 @@ Light	Claro
 Line on Show desktop	Línea en Mostrar escritorio
 Listen	Escuchar
 Listening	Escuchando
+Listening glow colour	Color de brillo al escuchar
 Listening is off	La escucha está desactivada
 Lofi	Lofi
 Mail	Correo
@@ -315,6 +318,7 @@ Shrink to a thin line so it never covers tabs	Reducir a una línea fina para no 
 Side	Lado
 Size	Tamaño
 Sleepy	Sueño
+Slow glow while Listen is transcribing	Brillo lento mientras Escuchar transcribe
 Solid when closed	Opaca al cerrarse
 Some files are still in use: {}	Algunos archivos siguen en uso: {}
 Song title on the closed island	Título de la canción en la isla cerrada
@@ -331,6 +335,7 @@ Start button	Botón Inicio
 Start on the dock	Inicio en el dock
 Start with Windows	Iniciar con Windows
 Startup and where the island shows	Inicio y dónde se muestra la isla
+Still colour when the closed island is a line	Color fijo cuando la isla cerrada es una línea
 Sunset	Atardecer
 Support PixelPerch	Apoyar PixelPerch
 Switch it on to transcribe your mic and speakers.	Actívalo para transcribir tu micrófono y altavoces.
@@ -356,6 +361,7 @@ Theme, shape and size of the island	Tema, forma y tamaño de la isla
 Then go to another folder or app and drag them out again	Luego ve a otra carpeta o aplicación y arrástralos fuera
 These never pop up	Las notificaciones de estas apps no se despliegan en la isla
 Thin line	Línea fina
+Thin line colour	Color de la línea fina
 Thin line thickness	Grosor de la línea fina
 Thin line while music plays	Línea fina mientras suena música
 This file can't be read: {}	No se puede leer este archivo: {}
