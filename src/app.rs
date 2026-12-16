@@ -26,7 +26,8 @@ use windows::core::{HSTRING, Result, w};
 use crate::i18n::{tr, trf};
 use crate::config::{self, Config, ConfigHolder, Dodge, FollowMode, Rgba};
 use crate::events::{
-    AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_CLAUDE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW, WM_APP_TRAY,
+    AppEvent, EventSender, WM_APP_ANIM_DONE, WM_APP_CLAUDE, WM_APP_EVENT, WM_APP_FOREGROUND, WM_APP_PREVIEW, WM_APP_QUIT, WM_APP_SHOW,
+    WM_APP_SNIPPET, WM_APP_TRAY,
 };
 use crate::layout::{RectF, RectI, SizeClass, corner_radius, frame_rect, island_rect, island_size_dip};
 use crate::log;
@@ -47,8 +48,9 @@ use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
-use crate::window::hotkeys::{HotkeyAction, Hotkeys, Refused, bindings as hotkey_bindings};
+use crate::window::hotkeys::{Hotkey, HotkeyAction, Hotkeys, Refused, bindings as hotkey_bindings};
 use crate::window::sendkeys;
+use crate::window::snippet_keys::SnippetKeys;
 use crate::window::tray::{Tray, TrayCommand};
 use crate::window::{foreground, overlay};
 
@@ -184,6 +186,10 @@ pub struct App {
     caps_registered: bool,
     hotkeys: Hotkeys,
     refused: Refused,
+    /// Low-level keyboard hook for `[hotkeys] snippets`; installed only while non-empty.
+    snippet_keys: Option<SnippetKeys>,
+    /// Active snippet entries indexed by the `wParam` sent with `WM_APP_SNIPPET`.
+    snippets: Vec<(Hotkey, String)>,
     preview: Option<Preview>,
     /// Watches Windows media sessions for now-playing on the closed island.
     _media: MusicService,
@@ -466,6 +472,8 @@ impl App {
             caps_registered: false,
             hotkeys: Hotkeys::default(),
             refused: Refused::default(),
+            snippet_keys: None,
+            snippets: Vec::new(),
             preview: None,
             _media: media,
             live_media: None,
@@ -559,7 +567,8 @@ impl App {
         }
     }
 
-    /// Registers the configured global hotkeys and retries any taken by another app.
+    /// Registers volume, Lofi and remap hotkeys, retries any taken by another app,
+    /// and keeps the snippet keyboard hook in sync with `[hotkeys] snippets`.
     fn update_hotkeys(&mut self) {
         let hwnd = self.hwnd();
         let lofi_enabled = self.panels.iter().any(|p| p.id() == PanelId::Lofi);
@@ -583,6 +592,28 @@ impl App {
                 }
             }
         }
+        self.update_snippet_keys();
+    }
+
+    /// Installs, updates or removes the snippet keyboard hook to match config.
+    fn update_snippet_keys(&mut self) {
+        let new_snippets: Vec<(Hotkey, String)> =
+            self.cfg.current.hotkeys.snippets.iter().map(|(&k, v)| (k, v.clone())).collect();
+        if new_snippets.is_empty() {
+            self.snippets.clear();
+            self.snippet_keys = None;
+            return;
+        }
+        if new_snippets == self.snippets && self.snippet_keys.is_some() {
+            return;
+        }
+        let chords: Vec<Hotkey> = new_snippets.iter().map(|(k, _)| *k).collect();
+        self.snippets = new_snippets;
+        if let Some(sk) = &self.snippet_keys {
+            sk.update(chords);
+        } else {
+            self.snippet_keys = SnippetKeys::start(self.hwnd(), chords).inspect_err(|e| log::debug(e)).ok();
+        }
     }
 
     fn run_hotkey(&mut self, action: HotkeyAction) {
@@ -603,9 +634,6 @@ impl App {
             }
             HotkeyAction::LofiToggle => {
                 self.route_to_panels(&AppEvent::Lofi(crate::lofi::LofiEvent::TogglePlayPause));
-            }
-            HotkeyAction::Snippet { trigger, text } => {
-                sendkeys::send(&sendkeys::snippet_inputs(trigger, &text));
             }
             HotkeyAction::Remap { trigger, target } => {
                 sendkeys::send(&sendkeys::remap_inputs(trigger, target));
@@ -2090,6 +2118,12 @@ impl App {
             WM_HOTKEY => {
                 if let Some(action) = self.hotkeys.action_by_id(wparam.0) {
                     self.run_hotkey(action);
+                }
+                Some(LRESULT(0))
+            }
+            WM_APP_SNIPPET => {
+                if let Some((trigger, text)) = self.snippets.get(wparam.0) {
+                    sendkeys::send(&sendkeys::snippet_inputs(*trigger, text));
                 }
                 Some(LRESULT(0))
             }

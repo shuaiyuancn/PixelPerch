@@ -1,5 +1,7 @@
-//! Global hotkeys: fixed-level volume shortcuts, Lofi play/pause, text
-//! snippets and key remaps, registered with Windows on the overlay window.
+//! Global hotkeys: fixed-level volume shortcuts, Lofi play/pause and key
+//! remaps, registered with Windows on the overlay window. Text snippets are
+//! handled by `window/snippet_keys.rs` through a low-level keyboard hook
+//! because Windows reserves most `Ctrl+Win` chords.
 
 use std::fmt;
 
@@ -11,33 +13,15 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 
 use crate::config::HotkeysCfg;
 
-/// What a registered global hotkey does when pressed.
-#[derive(Clone, PartialEq, Eq)]
+/// What a `RegisterHotKey`-registered global hotkey does when pressed.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HotkeyAction {
     /// Set the default output's master volume to this percentage (0..=100).
     Volume(u8),
     /// Toggle Lofi playback.
     LofiToggle,
-    /// Type a text snippet into the active window after releasing `trigger`'s modifiers.
-    Snippet { trigger: Hotkey, text: String },
     /// Send `target` as a key chord after releasing `trigger`'s modifiers.
     Remap { trigger: Hotkey, target: Hotkey },
-}
-
-impl fmt::Debug for HotkeyAction {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            HotkeyAction::Volume(v) => f.debug_tuple("Volume").field(v).finish(),
-            HotkeyAction::LofiToggle => f.write_str("LofiToggle"),
-            // Never print snippet text in debug output.
-            HotkeyAction::Snippet { trigger, .. } => {
-                f.debug_struct("Snippet").field("trigger", trigger).field("text", &"<redacted>").finish()
-            }
-            HotkeyAction::Remap { trigger, target } => {
-                f.debug_struct("Remap").field("trigger", trigger).field("target", target).finish()
-            }
-        }
-    }
 }
 
 /// A global key combination: modifier flags and a Win32 virtual key code.
@@ -146,8 +130,9 @@ impl fmt::Display for Hotkey {
     }
 }
 
-/// Maps a hotkey to the action configured for it, if any.
-/// When the Lofi tab is switched off, the Lofi key maps to `None`.
+/// Maps a hotkey to the `RegisterHotKey` action configured for it, if any.
+/// When the Lofi tab is switched off, the Lofi key maps to `None`. Snippets
+/// are handled by the low-level keyboard hook (`snippet_keys`) and return `None`.
 pub fn action_for(cfg: &HotkeysCfg, key: Hotkey, lofi_enabled: bool) -> Option<HotkeyAction> {
     if let Some(&level) = cfg.volume.get(&key) {
         return Some(HotkeyAction::Volume(level));
@@ -155,16 +140,14 @@ pub fn action_for(cfg: &HotkeysCfg, key: Hotkey, lofi_enabled: bool) -> Option<H
     if lofi_enabled && cfg.lofi == Some(key) {
         return Some(HotkeyAction::LofiToggle);
     }
-    if let Some(text) = cfg.snippets.get(&key) {
-        return Some(HotkeyAction::Snippet { trigger: key, text: text.clone() });
-    }
     if let Some(&target) = cfg.remap.get(&key) {
         return Some(HotkeyAction::Remap { trigger: key, target });
     }
     None
 }
 
-/// Active global hotkey bindings for the current config.
+/// Active `RegisterHotKey` bindings for the current config (volume, Lofi and
+/// remaps). Snippets are omitted because they use `snippet_keys` instead.
 pub fn bindings(cfg: &HotkeysCfg, lofi_enabled: bool) -> Vec<(Hotkey, HotkeyAction)> {
     let mut out: Vec<(Hotkey, HotkeyAction)> = cfg
         .volume
@@ -176,9 +159,6 @@ pub fn bindings(cfg: &HotkeysCfg, lofi_enabled: bool) -> Vec<(Hotkey, HotkeyActi
         && !cfg.volume.contains_key(&key)
     {
         out.push((key, HotkeyAction::LofiToggle));
-    }
-    for (&key, text) in &cfg.snippets {
-        out.push((key, HotkeyAction::Snippet { trigger: key, text: text.clone() }));
     }
     for (&key, &target) in &cfg.remap {
         out.push((key, HotkeyAction::Remap { trigger: key, target }));
@@ -333,7 +313,7 @@ mod tests {
     }
 
     #[test]
-    fn action_for_maps_volume_lofi_snippets_and_remaps() {
+    fn action_for_maps_volume_lofi_and_remaps_and_skips_snippets() {
         let mut cfg = HotkeysCfg::default();
         let snip = Hotkey::parse("ctrl+win+0").unwrap();
         cfg.snippets.insert(snip, "example".into());
@@ -353,10 +333,7 @@ mod tests {
         assert_eq!(action_for(&cfg, sf7, true), Some(HotkeyAction::Volume(80)));
         assert_eq!(action_for(&cfg, sf1, true), Some(HotkeyAction::LofiToggle));
         assert_eq!(action_for(&cfg, sf1, false), None, "Lofi off: key does nothing");
-        assert_eq!(
-            action_for(&cfg, snip, true),
-            Some(HotkeyAction::Snippet { trigger: snip, text: "example".into() })
-        );
+        assert_eq!(action_for(&cfg, snip, true), None, "snippets use the keyboard hook, not RegisterHotKey");
         assert_eq!(
             action_for(&cfg, ins, true),
             Some(HotkeyAction::Remap { trigger: ins, target: Hotkey::parse("ctrl+w").unwrap() })
@@ -369,23 +346,17 @@ mod tests {
     }
 
     #[test]
-    fn bindings_omits_lofi_when_tab_is_off() {
-        let cfg = HotkeysCfg::default();
+    fn bindings_omits_lofi_when_tab_is_off_and_excludes_snippets() {
+        let mut cfg = HotkeysCfg::default();
+        let snip = Hotkey::parse("ctrl+win+0").unwrap();
+        cfg.snippets.insert(snip, "example".into());
+
         let on = bindings(&cfg, true);
         let off = bindings(&cfg, false);
         assert_eq!(on.len(), 7);
         assert_eq!(off.len(), 6);
         assert!(on.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
         assert!(!off.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
-    }
-
-    #[test]
-    fn snippet_debug_redacts_text() {
-        let act = HotkeyAction::Snippet {
-            trigger: Hotkey::parse("ctrl+win+0").unwrap(),
-            text: "not-for-logs".into(),
-        };
-        let dbg = format!("{act:?}");
-        assert!(!dbg.contains("not-for-logs"), "debug output must never contain snippet text");
+        assert!(!on.iter().any(|(k, _)| *k == snip));
     }
 }

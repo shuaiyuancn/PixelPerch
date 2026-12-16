@@ -38,6 +38,8 @@ pub const WM_APP_PINS: u32 = WM_APP + 13;
 pub const WM_APP_NET: u32 = WM_APP + 14;
 /// Posted by `--claude-hook` or `--claude-status` after updating `data\claude.json`.
 pub const WM_APP_CLAUDE: u32 = WM_APP + 15;
+/// Posted by the snippet keyboard hook when a snippet chord matches (index in wParam).
+pub const WM_APP_SNIPPET: u32 = WM_APP + 16;
 
 #[derive(Debug)]
 pub enum AppEvent {
