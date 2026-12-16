@@ -81,18 +81,30 @@ What a tab keeps goes through `kept.rs`: a JSON file written whole or not at
 all, and put aside as `.bad` when it can't be read. Text is typed into a
 `Field` (one line) or a `TextBox` (several, with selection and undo).
 
-**Global hotkeys** (`window/hotkeys.rs`). `[hotkeys]` in `config.toml` binds
-`volume` (a map of key to `0..=100`, default `f6 = 10`, `"shift+f6" = 30`,
-`f7 = 60`, `"shift+f7" = 80`) and `lofi` (default `"shift+f1"`). Empty values
-turn them off; edits re-register on reload (`App::update_hotkeys`). Volume
-hotkeys run `controls::audio::Audio::set_volume` on a `net::spawn` thread and
-post `AppEvent::VolumeHotkey` to show `PopupKind::Volume`. The Lofi hotkey
-routes `AppEvent::Lofi(LofiEvent::TogglePlayPause)` through
-`App::route_to_panels`, reaching `LofiPanel` even while closed or never opened
-(syncing `[lofi]` config first), and is omitted from registration when the Lofi
-tab is switched off. Keys already owned by another app are logged with
-`log::debug`, retried via `TIMER_KEYS`, and reported once through
-`PopupKind::Error` while the remaining keys stay active.
+**Global hotkeys** (`window/hotkeys.rs`, `window/sendkeys.rs`). `[hotkeys]` in
+`config.toml` binds `volume` (key to `0..=100`, default `f6 = 10`,
+`"shift+f6" = 30`, `f7 = 60`, `"shift+f7" = 80`), `lofi` (default `"shift+f1"`),
+`snippets` (key to text typed into the active window, empty by default) and
+`remap` (default `insert = "ctrl+w"`, `capslock = "win+space"`). Empty values
+turn a group off, duplicate keys across all four groups are config errors, and
+edits re-register on reload (`App::update_hotkeys`) with `MOD_NOREPEAT`.
+`Hotkey::parse_remap_source` allows bare `capslock` for `remap` so Windows
+intercepts it without toggling Caps Lock. Volume hotkeys run
+`controls::audio::Audio::set_volume` on a `net::spawn` thread and post
+`AppEvent::VolumeHotkey` to show `PopupKind::Volume`. The Lofi hotkey routes
+`AppEvent::Lofi(LofiEvent::TogglePlayPause)` through `App::route_to_panels`,
+reaching `LofiPanel` even while closed or never opened (syncing `[lofi]` config
+first), and is omitted from registration when the Lofi tab is switched off.
+Snippets and remaps build `INPUT` sequences purely in `window/sendkeys.rs` and
+call `SendInput` only in `sendkeys::send`: snippets release the trigger's held
+modifiers first (masking Win/Alt with `VK 0xE8` before their key-ups so Start
+does not open) and type UTF-16 `KEYEVENTF_UNICODE` units without re-pressing
+modifiers; remaps press the target modifiers, tap the target key, mask Win with
+`VK 0xE8` when present, and release the modifiers in reverse order. Snippet
+text is never logged or included in errors or `Debug` output. Keys already
+owned by another app are logged with `log::debug`, retried via `TIMER_KEYS`,
+and reported once through `PopupKind::Error` while the remaining keys stay
+active.
 
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
 keys are reported, and edits take effect at once (`config/watch.rs`). Dropped

@@ -792,16 +792,66 @@ fn deserialize_optional_hotkey<'de, D: Deserializer<'de>>(
     })
 }
 
-/// Global hotkeys (`[hotkeys]`): fixed volume levels and Lofi play/pause.
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+fn deserialize_snippet_hotkeys<'de, D: Deserializer<'de>>(
+    d: D,
+) -> Result<BTreeMap<crate::window::hotkeys::Hotkey, String>, D::Error> {
+    let raw = BTreeMap::<String, String>::deserialize(d)?;
+    let mut out = BTreeMap::new();
+    for (k, text) in raw {
+        let key = crate::window::hotkeys::Hotkey::parse(&k).ok_or_else(|| {
+            serde::de::Error::custom(format!("invalid hotkey {k:?}, expected something like \"ctrl+win+0\""))
+        })?;
+        if out.insert(key, text).is_some() {
+            return Err(serde::de::Error::custom(format!("duplicate hotkey {key}")));
+        }
+    }
+    Ok(out)
+}
+
+fn deserialize_remap_hotkeys<'de, D: Deserializer<'de>>(
+    d: D,
+) -> Result<BTreeMap<crate::window::hotkeys::Hotkey, crate::window::hotkeys::Hotkey>, D::Error> {
+    let raw = BTreeMap::<String, String>::deserialize(d)?;
+    let mut out = BTreeMap::new();
+    for (from, to) in raw {
+        let src = crate::window::hotkeys::Hotkey::parse_remap_source(&from).ok_or_else(|| {
+            serde::de::Error::custom(format!("invalid remap key {from:?}, expected something like \"insert\" or \"capslock\""))
+        })?;
+        let dst = crate::window::hotkeys::Hotkey::parse(&to).ok_or_else(|| {
+            serde::de::Error::custom(format!("invalid remap target {to:?}, expected something like \"ctrl+w\" or \"win+space\""))
+        })?;
+        if out.insert(src, dst).is_some() {
+            return Err(serde::de::Error::custom(format!("duplicate hotkey {src}")));
+        }
+    }
+    Ok(out)
+}
+
+/// Global hotkeys (`[hotkeys]`): fixed volume levels, Lofi play/pause,
+/// text snippets and key remaps.
+#[derive(Clone, PartialEq)]
 pub struct HotkeysCfg {
     /// Map of hotkey string to volume percentage (0..=100). Empty turns them off.
-    #[serde(deserialize_with = "deserialize_volume_hotkeys")]
     pub volume: BTreeMap<crate::window::hotkeys::Hotkey, u8>,
     /// Hotkey to toggle Lofi playback. Empty string or `"off"` turns it off.
-    #[serde(deserialize_with = "deserialize_optional_hotkey")]
     pub lofi: Option<crate::window::hotkeys::Hotkey>,
+    /// Map of hotkey string to text typed into the active window. Empty by default.
+    pub snippets: BTreeMap<crate::window::hotkeys::Hotkey, String>,
+    /// Map of source hotkey to target chord sent instead. Empty turns them off.
+    pub remap: BTreeMap<crate::window::hotkeys::Hotkey, crate::window::hotkeys::Hotkey>,
+}
+
+impl fmt::Debug for HotkeysCfg {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let snippet_keys: Vec<_> = self.snippets.keys().collect();
+        f.debug_struct("HotkeysCfg")
+            .field("volume", &self.volume)
+            .field("lofi", &self.lofi)
+            // Never print snippet text in debug output.
+            .field("snippets", &snippet_keys)
+            .field("remap", &self.remap)
+            .finish()
+    }
 }
 
 impl Default for HotkeysCfg {
@@ -811,10 +861,70 @@ impl Default for HotkeysCfg {
         for (k, level) in [("f6", 10), ("shift+f6", 30), ("f7", 60), ("shift+f7", 80)] {
             volume.insert(Hotkey::parse(k).expect("default volume hotkey is valid"), level);
         }
+        let mut remap = BTreeMap::new();
+        for (from, to) in [("insert", "ctrl+w"), ("capslock", "win+space")] {
+            remap.insert(
+                Hotkey::parse_remap_source(from).expect("default remap source is valid"),
+                Hotkey::parse(to).expect("default remap target is valid"),
+            );
+        }
         Self {
             volume,
             lofi: Some(Hotkey::parse("shift+f1").expect("default lofi hotkey is valid")),
+            snippets: BTreeMap::new(),
+            remap,
         }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct RawHotkeysCfg {
+    #[serde(deserialize_with = "deserialize_volume_hotkeys")]
+    volume: BTreeMap<crate::window::hotkeys::Hotkey, u8>,
+    #[serde(deserialize_with = "deserialize_optional_hotkey")]
+    lofi: Option<crate::window::hotkeys::Hotkey>,
+    #[serde(deserialize_with = "deserialize_snippet_hotkeys")]
+    snippets: BTreeMap<crate::window::hotkeys::Hotkey, String>,
+    #[serde(deserialize_with = "deserialize_remap_hotkeys")]
+    remap: BTreeMap<crate::window::hotkeys::Hotkey, crate::window::hotkeys::Hotkey>,
+}
+
+impl Default for RawHotkeysCfg {
+    fn default() -> Self {
+        let d = HotkeysCfg::default();
+        Self { volume: d.volume, lofi: d.lofi, snippets: d.snippets, remap: d.remap }
+    }
+}
+
+impl<'de> Deserialize<'de> for HotkeysCfg {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let raw = RawHotkeysCfg::deserialize(d)?;
+        let mut seen = std::collections::BTreeSet::new();
+        for &key in raw.volume.keys() {
+            seen.insert(key);
+        }
+        if let Some(key) = raw.lofi
+            && !seen.insert(key)
+        {
+            return Err(serde::de::Error::custom(format!("duplicate hotkey {key}")));
+        }
+        for &key in raw.snippets.keys() {
+            if !seen.insert(key) {
+                return Err(serde::de::Error::custom(format!("duplicate hotkey {key}")));
+            }
+        }
+        for &key in raw.remap.keys() {
+            if !seen.insert(key) {
+                return Err(serde::de::Error::custom(format!("duplicate hotkey {key}")));
+            }
+        }
+        Ok(HotkeysCfg {
+            volume: raw.volume,
+            lofi: raw.lofi,
+            snippets: raw.snippets,
+            remap: raw.remap,
+        })
     }
 }
 
@@ -1360,7 +1470,7 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
     }
 
     #[test]
-    fn hotkeys_defaults_match_volume_presets_and_lofi_toggle() {
+    fn hotkeys_defaults_match_volume_lofi_snippets_and_remap() {
         use crate::window::hotkeys::Hotkey;
         let h = parse("").unwrap().hotkeys;
         assert_eq!(h.volume.len(), 4);
@@ -1369,17 +1479,50 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
         assert_eq!(h.volume.get(&Hotkey::parse("f7").unwrap()), Some(&60));
         assert_eq!(h.volume.get(&Hotkey::parse("shift+f7").unwrap()), Some(&80));
         assert_eq!(h.lofi, Hotkey::parse("shift+f1"));
+        assert!(h.snippets.is_empty());
+        assert_eq!(h.remap.len(), 2);
+        assert_eq!(
+            h.remap.get(&Hotkey::parse_remap_source("insert").unwrap()),
+            Hotkey::parse("ctrl+w").as_ref()
+        );
+        assert_eq!(
+            h.remap.get(&Hotkey::parse_remap_source("capslock").unwrap()),
+            Hotkey::parse("win+space").as_ref()
+        );
     }
 
     #[test]
     fn hotkeys_turn_off_when_empty() {
-        let none = parse("[hotkeys]\nvolume = {}\nlofi = \"\"\n").unwrap().hotkeys;
+        let none = parse("[hotkeys]\nvolume = {}\nlofi = \"\"\nsnippets = {}\nremap = {}\n").unwrap().hotkeys;
         assert!(none.volume.is_empty());
         assert_eq!(none.lofi, None);
+        assert!(none.snippets.is_empty());
+        assert!(none.remap.is_empty());
 
         let lofi_off = parse("[hotkeys]\nlofi = \"off\"\n").unwrap().hotkeys;
         assert_eq!(lofi_off.volume.len(), 4, "volume keeps its defaults");
         assert_eq!(lofi_off.lofi, None);
+        assert_eq!(lofi_off.remap.len(), 2, "remap keeps its defaults");
+    }
+
+    #[test]
+    fn hotkeys_parse_snippets_and_custom_remaps() {
+        use crate::window::hotkeys::Hotkey;
+        let h = parse(
+            "[hotkeys]\nsnippets = { \"ctrl+win+0\" = \"example-zero\", \"ctrl+win+m\" = \"hello@example.test\" }\n",
+        )
+        .unwrap()
+        .hotkeys;
+        assert_eq!(
+            h.snippets.get(&Hotkey::parse("ctrl+win+0").unwrap()).map(String::as_str),
+            Some("example-zero")
+        );
+        assert_eq!(
+            h.snippets.get(&Hotkey::parse("ctrl+win+m").unwrap()).map(String::as_str),
+            Some("hello@example.test")
+        );
+        // Debug output must never leak snippet values.
+        assert!(!format!("{h:?}").contains("example-zero"));
     }
 
     #[test]
@@ -1394,14 +1537,64 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
             "[hotkeys]\nvolume = { \"notakey\" = 50 }\n",
             "[hotkeys]\nvolume = { \"a\" = 50 }\n",
             "[hotkeys]\nvolume = { \"shift+a\" = 50 }\n",
+            "[hotkeys]\nvolume = { \"capslock\" = 50 }\n",
             "[hotkeys]\nvolume = { \"\" = 50 }\n",
             "[hotkeys]\nvolume = { f6 = 10, F6 = 20 }\n",
             "[hotkeys]\nlofi = \"notakey\"\n",
             "[hotkeys]\nlofi = \"a\"\n",
             "[hotkeys]\nlofi = \"shift+a\"\n",
+            "[hotkeys]\nlofi = \"capslock\"\n",
+            "[hotkeys]\nsnippets = { \"a\" = \"sample\" }\n",
+            "[hotkeys]\nsnippets = { \"shift+a\" = \"sample\" }\n",
+            "[hotkeys]\nsnippets = { \"capslock\" = \"sample\" }\n",
+            "[hotkeys]\nsnippets = { \"notakey\" = \"sample\" }\n",
+            "[hotkeys]\nsnippets = { \"\" = \"sample\" }\n",
+            "[hotkeys]\nsnippets = { \"ctrl+win+0\" = \"one\", \"Ctrl+Win+0\" = \"two\" }\n",
+            "[hotkeys]\nremap = { \"a\" = \"ctrl+w\" }\n",
+            "[hotkeys]\nremap = { \"notakey\" = \"ctrl+w\" }\n",
+            "[hotkeys]\nremap = { insert = \"a\" }\n",
+            "[hotkeys]\nremap = { insert = \"notakey\" }\n",
+            "[hotkeys]\nremap = { insert = \"\" }\n",
+            "[hotkeys]\nremap = { insert = \"off\" }\n",
+            "[hotkeys]\nremap = { insert = \"ctrl+w\", INSERT = \"ctrl+t\" }\n",
             "[hotkeys]\nunknown = \"f8\"\n",
         ] {
-            assert!(parse(bad).is_err(), "expected error for:\n{bad}");
+            let err = parse(bad).unwrap_err();
+            assert!(
+                !err.message.contains("sample"),
+                "error for {bad:?} must not include snippet text: {}",
+                err.message
+            );
+        }
+    }
+
+    #[test]
+    fn hotkeys_reject_keys_bound_twice_across_sections() {
+        for dup in [
+            // volume + lofi
+            "[hotkeys]\nlofi = \"f6\"\n",
+            // volume + snippets
+            "[hotkeys]\nsnippets = { f6 = \"never-leak-this\" }\n",
+            // lofi + snippets
+            "[hotkeys]\nsnippets = { \"shift+f1\" = \"never-leak-this\" }\n",
+            // remap + snippets (insert is in default remap)
+            "[hotkeys]\nsnippets = { insert = \"never-leak-this\" }\n",
+            // volume + remap
+            "[hotkeys]\nremap = { f6 = \"ctrl+w\" }\n",
+            // lofi + remap
+            "[hotkeys]\nremap = { \"shift+f1\" = \"ctrl+w\" }\n",
+        ] {
+            let err = parse(dup).unwrap_err();
+            assert!(
+                err.message.contains("duplicate hotkey"),
+                "expected duplicate error for {dup:?}, got: {}",
+                err.message
+            );
+            assert!(
+                !err.message.contains("never-leak-this"),
+                "duplicate error must not include snippet text: {}",
+                err.message
+            );
         }
     }
 }

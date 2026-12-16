@@ -48,6 +48,7 @@ use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
 use crate::window::hotkeys::{HotkeyAction, Hotkeys, Refused, bindings as hotkey_bindings};
+use crate::window::sendkeys;
 use crate::window::tray::{Tray, TrayCommand};
 use crate::window::{foreground, overlay};
 
@@ -602,6 +603,12 @@ impl App {
             }
             HotkeyAction::LofiToggle => {
                 self.route_to_panels(&AppEvent::Lofi(crate::lofi::LofiEvent::TogglePlayPause));
+            }
+            HotkeyAction::Snippet { trigger, text } => {
+                sendkeys::send(&sendkeys::snippet_inputs(trigger, &text));
+            }
+            HotkeyAction::Remap { trigger, target } => {
+                sendkeys::send(&sendkeys::remap_inputs(trigger, target));
             }
         }
     }
