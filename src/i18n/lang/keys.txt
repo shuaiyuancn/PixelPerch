@@ -432,6 +432,7 @@ permission wasn't given
 {} days ago
 {} events
 {} is out of range
+{} is taken by another app.
 {} more, scroll here
 {} on the shelf
 {} sessions

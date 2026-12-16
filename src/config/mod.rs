@@ -760,6 +760,64 @@ impl Default for ClaudeCfg {
     }
 }
 
+fn deserialize_volume_hotkeys<'de, D: Deserializer<'de>>(
+    d: D,
+) -> Result<BTreeMap<crate::window::hotkeys::Hotkey, u8>, D::Error> {
+    let raw = BTreeMap::<String, i64>::deserialize(d)?;
+    let mut out = BTreeMap::new();
+    for (k, v) in raw {
+        let key = crate::window::hotkeys::Hotkey::parse(&k).ok_or_else(|| {
+            serde::de::Error::custom(format!("invalid hotkey {k:?}, expected something like \"f6\" or \"shift+f6\""))
+        })?;
+        if !(0..=100).contains(&v) {
+            return Err(serde::de::Error::custom(format!("volume level {v} for {k:?} must be 0 to 100")));
+        }
+        if out.insert(key, v as u8).is_some() {
+            return Err(serde::de::Error::custom(format!("duplicate hotkey {key}")));
+        }
+    }
+    Ok(out)
+}
+
+fn deserialize_optional_hotkey<'de, D: Deserializer<'de>>(
+    d: D,
+) -> Result<Option<crate::window::hotkeys::Hotkey>, D::Error> {
+    let s = String::deserialize(d)?;
+    let trimmed = s.trim();
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("off") {
+        return Ok(None);
+    }
+    crate::window::hotkeys::Hotkey::parse(trimmed).map(Some).ok_or_else(|| {
+        serde::de::Error::custom(format!("invalid hotkey {s:?}, expected something like \"shift+f1\" or \"\""))
+    })
+}
+
+/// Global hotkeys (`[hotkeys]`): fixed volume levels and Lofi play/pause.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct HotkeysCfg {
+    /// Map of hotkey string to volume percentage (0..=100). Empty turns them off.
+    #[serde(deserialize_with = "deserialize_volume_hotkeys")]
+    pub volume: BTreeMap<crate::window::hotkeys::Hotkey, u8>,
+    /// Hotkey to toggle Lofi playback. Empty string or `"off"` turns it off.
+    #[serde(deserialize_with = "deserialize_optional_hotkey")]
+    pub lofi: Option<crate::window::hotkeys::Hotkey>,
+}
+
+impl Default for HotkeysCfg {
+    fn default() -> Self {
+        use crate::window::hotkeys::Hotkey;
+        let mut volume = BTreeMap::new();
+        for (k, level) in [("f6", 10), ("shift+f6", 30), ("f7", 60), ("shift+f7", 80)] {
+            volume.insert(Hotkey::parse(k).expect("default volume hotkey is valid"), level);
+        }
+        Self {
+            volume,
+            lofi: Some(Hotkey::parse("shift+f1").expect("default lofi hotkey is valid")),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
@@ -780,6 +838,7 @@ pub struct Config {
     pub preview: PreviewCfg,
     pub claude: ClaudeCfg,
     pub listen: ListenCfg,
+    pub hotkeys: HotkeysCfg,
     // Dropped tab sections: ignored quietly so old config files keep loading.
     music: DroppedSection,
     search: DroppedSection,
@@ -814,6 +873,7 @@ impl Default for Config {
             preview: PreviewCfg::default(),
             claude: ClaudeCfg::default(),
             listen: ListenCfg::default(),
+            hotkeys: HotkeysCfg::default(),
             music: DroppedSection,
             search: DroppedSection,
             ai: DroppedSection,
@@ -1297,5 +1357,51 @@ dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
         assert!((effective_scale(1.25, 80) - 1.0).abs() < 1e-6);
         assert!((effective_scale(1.25, 150) - 1.875).abs() < 1e-6);
         assert!((effective_scale(1.5, 120) - 1.8).abs() < 1e-6);
+    }
+
+    #[test]
+    fn hotkeys_defaults_match_volume_presets_and_lofi_toggle() {
+        use crate::window::hotkeys::Hotkey;
+        let h = parse("").unwrap().hotkeys;
+        assert_eq!(h.volume.len(), 4);
+        assert_eq!(h.volume.get(&Hotkey::parse("f6").unwrap()), Some(&10));
+        assert_eq!(h.volume.get(&Hotkey::parse("shift+f6").unwrap()), Some(&30));
+        assert_eq!(h.volume.get(&Hotkey::parse("f7").unwrap()), Some(&60));
+        assert_eq!(h.volume.get(&Hotkey::parse("shift+f7").unwrap()), Some(&80));
+        assert_eq!(h.lofi, Hotkey::parse("shift+f1"));
+    }
+
+    #[test]
+    fn hotkeys_turn_off_when_empty() {
+        let none = parse("[hotkeys]\nvolume = {}\nlofi = \"\"\n").unwrap().hotkeys;
+        assert!(none.volume.is_empty());
+        assert_eq!(none.lofi, None);
+
+        let lofi_off = parse("[hotkeys]\nlofi = \"off\"\n").unwrap().hotkeys;
+        assert_eq!(lofi_off.volume.len(), 4, "volume keeps its defaults");
+        assert_eq!(lofi_off.lofi, None);
+    }
+
+    #[test]
+    fn hotkeys_reject_out_of_range_levels_and_bad_keys() {
+        // Boundary levels 0 and 100 are accepted.
+        let ok = parse("[hotkeys]\nvolume = { f6 = 0, \"shift+f6\" = 100 }\n").unwrap().hotkeys;
+        assert_eq!(ok.volume.len(), 2);
+
+        for bad in [
+            "[hotkeys]\nvolume = { f6 = -1 }\n",
+            "[hotkeys]\nvolume = { f6 = 101 }\n",
+            "[hotkeys]\nvolume = { \"notakey\" = 50 }\n",
+            "[hotkeys]\nvolume = { \"a\" = 50 }\n",
+            "[hotkeys]\nvolume = { \"shift+a\" = 50 }\n",
+            "[hotkeys]\nvolume = { \"\" = 50 }\n",
+            "[hotkeys]\nvolume = { f6 = 10, F6 = 20 }\n",
+            "[hotkeys]\nlofi = \"notakey\"\n",
+            "[hotkeys]\nlofi = \"a\"\n",
+            "[hotkeys]\nlofi = \"shift+a\"\n",
+            "[hotkeys]\nunknown = \"f8\"\n",
+        ] {
+            assert!(parse(bad).is_err(), "expected error for:\n{bad}");
+        }
     }
 }

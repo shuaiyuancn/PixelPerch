@@ -439,6 +439,7 @@ permission wasn't given	권한이 부여되지 않음
 {} days ago	{}일 전
 {} events	일정 {}개
 {} is out of range	{}이(가) 범위를 벗어났습니다
+{} is taken by another app.	{}은(는) 다른 앱에서 사용 중입니다.
 {} more, scroll here	{}개 더 있음, 여기서 스크롤
 {} on the shelf	선반에 {}개
 {} sessions	세션 {}개

@@ -19,7 +19,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, HWND_TOPMOST, KillTimer, PostMessageW, RegisterWindowMessageW, SW_HIDE, SW_SHOWNOACTIVATE,
     SPI_SETDESKWALLPAPER, SW_SHOWNORMAL, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetTimer, SetWindowPos, ShowWindow, WM_CAPTURECHANGED, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_SETTINGCHANGE, WM_LBUTTONDOWN,
     WM_LBUTTONUP,
-    DefWindowProcW, WM_CHAR, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION, WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_CLOSE, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
+    DefWindowProcW, WM_CHAR, WM_IME_COMPOSITION, WM_IME_ENDCOMPOSITION, WM_IME_SETCONTEXT, WM_IME_STARTCOMPOSITION, WM_CLOSE, WM_HOTKEY, WM_KEYDOWN, WM_MOUSEMOVE, WM_SYSCHAR, WM_SYSKEYUP, WM_MOUSEWHEEL, WM_MOUSEHWHEEL, WM_RBUTTONUP, WM_TIMER,
 };
 use windows::core::{HSTRING, Result, w};
 
@@ -47,6 +47,7 @@ use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
+use crate::window::hotkeys::{HotkeyAction, Hotkeys, Refused, bindings as hotkey_bindings};
 use crate::window::tray::{Tray, TrayCommand};
 use crate::window::{foreground, overlay};
 
@@ -180,6 +181,8 @@ pub struct App {
     /// The first brightness broadcast after registering is the current value.
     brightness_primed: bool,
     caps_registered: bool,
+    hotkeys: Hotkeys,
+    refused: Refused,
     preview: Option<Preview>,
     /// Watches Windows media sessions for now-playing on the closed island.
     _media: MusicService,
@@ -460,6 +463,8 @@ impl App {
             brightness: None,
             brightness_primed: false,
             caps_registered: false,
+            hotkeys: Hotkeys::default(),
+            refused: Refused::default(),
             preview: None,
             _media: media,
             live_media: None,
@@ -545,10 +550,59 @@ impl App {
             self.volume_keys = None;
         }
         self.update_volume_keys();
+        self.update_hotkeys();
         if !self.cfg.current.preview.enabled {
             self.preview = None;
         } else if self.preview.is_none() {
             self.preview = Some(Preview::start(self.tx.clone(), TIMER_PREVIEW));
+        }
+    }
+
+    /// Registers the configured global hotkeys and retries any taken by another app.
+    fn update_hotkeys(&mut self) {
+        let hwnd = self.hwnd();
+        let lofi_enabled = self.panels.iter().any(|p| p.id() == PanelId::Lofi);
+        let want = hotkey_bindings(&self.cfg.current.hotkeys, lofi_enabled);
+        let refused = self.hotkeys.sync(hwnd, &want);
+        for key in &refused {
+            if self.refused.is_new(key) {
+                log::debug(&format!("hotkey {key} could not be registered"));
+            }
+        }
+        for key in self.refused.note(&refused) {
+            self.push_popup(PopupKind::Error(trf("{} is taken by another app.", &[&key])));
+        }
+        unsafe {
+            match self.refused.wait() {
+                Some(ms) => {
+                    SetTimer(Some(hwnd), TIMER_KEYS, ms, None);
+                }
+                None => {
+                    let _ = KillTimer(Some(hwnd), TIMER_KEYS);
+                }
+            }
+        }
+    }
+
+    fn run_hotkey(&mut self, action: HotkeyAction) {
+        match action {
+            HotkeyAction::Volume(pct) => {
+                let level = f32::from(pct.min(100)) / 100.0;
+                let tx = self.tx.clone();
+                crate::net::spawn("hotkey-volume", move || {
+                    let res = crate::controls::audio::Audio::new().and_then(|audio| {
+                        audio.set_volume(level)?;
+                        Ok(audio.volume().unwrap_or((level, level <= 0.0)))
+                    });
+                    match res {
+                        Ok((actual, muted)) => tx.send(AppEvent::VolumeHotkey { level: actual, muted }),
+                        Err(e) => log::debug(&format!("volume hotkey failed: {e}")),
+                    }
+                });
+            }
+            HotkeyAction::LofiToggle => {
+                self.route_to_panels(&AppEvent::Lofi(crate::lofi::LofiEvent::TogglePlayPause));
+            }
         }
     }
 
@@ -1213,6 +1267,9 @@ impl App {
             }
             AppEvent::Media(snap) => self.on_media(snap),
             AppEvent::Volume { level, muted } if self.cfg.current.popups.volume => {
+                self.push_popup(PopupKind::Volume { level, muted });
+            }
+            AppEvent::VolumeHotkey { level, muted } => {
                 self.push_popup(PopupKind::Volume { level, muted });
             }
             AppEvent::MicMuted(m) if self.cfg.current.popups.mic => self.push_popup(PopupKind::Mic(m)),
@@ -2016,6 +2073,16 @@ impl App {
             WM_TIMER if wparam.0 == TIMER_TICK => {
                 if self.size == SizeClass::Expanded {
                     self.redraw();
+                }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_KEYS => {
+                self.update_hotkeys();
+                Some(LRESULT(0))
+            }
+            WM_HOTKEY => {
+                if let Some(action) = self.hotkeys.action_by_id(wparam.0) {
+                    self.run_hotkey(action);
                 }
                 Some(LRESULT(0))
             }

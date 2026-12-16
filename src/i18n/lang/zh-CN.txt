@@ -439,6 +439,7 @@ permission wasn't given	未获得许可
 {} days ago	{} 天前
 {} events	{} 个日程
 {} is out of range	{} 不在范围内
+{} is taken by another app.	{} 已被其他应用占用。
 {} more, scroll here	还有 {} 项，在此滚动
 {} on the shelf	文件架上有 {} 项
 {} sessions	{} 个会话

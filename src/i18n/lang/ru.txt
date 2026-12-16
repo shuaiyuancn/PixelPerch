@@ -439,6 +439,7 @@ permission wasn't given	разрешение не получено
 {} days ago	{} дн. назад
 {} events	Событий: {}
 {} is out of range	{} вне зоны доступа
+{} is taken by another app.	Сочетание {} занято другим приложением.
 {} more, scroll here	Еще {}, прокрутите
 {} on the shelf	На полке: {}
 {} sessions	Сессий: {}

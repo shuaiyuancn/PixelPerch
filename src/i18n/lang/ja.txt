@@ -439,6 +439,7 @@ permission wasn't given	許可されませんでした
 {} days ago	{} 日前
 {} events	{} 件の予定
 {} is out of range	{} は範囲外です
+{} is taken by another app.	{} は別のアプリで使われています。
 {} more, scroll here	あと {} 件、ここでスクロール
 {} on the shelf	シェルフに {} 件
 {} sessions	{} 件のセッション

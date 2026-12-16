@@ -81,6 +81,19 @@ What a tab keeps goes through `kept.rs`: a JSON file written whole or not at
 all, and put aside as `.bad` when it can't be read. Text is typed into a
 `Field` (one line) or a `TextBox` (several, with selection and undo).
 
+**Global hotkeys** (`window/hotkeys.rs`). `[hotkeys]` in `config.toml` binds
+`volume` (a map of key to `0..=100`, default `f6 = 10`, `"shift+f6" = 30`,
+`f7 = 60`, `"shift+f7" = 80`) and `lofi` (default `"shift+f1"`). Empty values
+turn them off; edits re-register on reload (`App::update_hotkeys`). Volume
+hotkeys run `controls::audio::Audio::set_volume` on a `net::spawn` thread and
+post `AppEvent::VolumeHotkey` to show `PopupKind::Volume`. The Lofi hotkey
+routes `AppEvent::Lofi(LofiEvent::TogglePlayPause)` through
+`App::route_to_panels`, reaching `LofiPanel` even while closed or never opened
+(syncing `[lofi]` config first), and is omitted from registration when the Lofi
+tab is switched off. Keys already owned by another app are logged with
+`log::debug`, retried via `TIMER_KEYS`, and reported once through
+`PopupKind::Error` while the remaining keys stay active.
+
 **Config.** `data\config.toml` next to the exe. Every key is optional, unknown
 keys are reported, and edits take effect at once (`config/watch.rs`). Dropped
 tab names in `panels` and their old config sections (`[music]`, `[search]`,
@@ -92,7 +105,7 @@ and `[general] updates` are ignored quietly. The Settings window only changes si
 | Folder | What is in it |
 |---|---|
 | `app.rs`, `layout.rs`, `presence.rs`, `monitors.rs` | the island: sizes, when it hides, goes slim or opens, which screen |
-| `window/` | the overlay window, tray icon, keyboard hooks, watching other windows |
+| `window/` | the overlay window, tray icon, global hotkeys, keyboard hooks, watching other windows |
 | `render/`, `ui/` | compositor visuals, devices, pictures; painter, tabs, text field, logos |
 | `lofi/`, `claude/`, `listen/`, `calendar/` (with reminders), `mail/`, `notes/`, `shelf/`, `notifications/` | one per tab |
 | `music/`, `search/`, `wallpaper/`, `taskmgr/`, `clipboard/`, `controls/` | shared helpers kept after dropping those tabs: GSMTC now-playing (`music/`), shell app list and Explorer reveal (`search/`), wallpaper colour sampling for the built-in `wallpaper` theme (`wallpaper/`), process and network counters (`taskmgr/`), DPAPI sealing, OLE drag-out, clipboard text/file reading and time helpers (`clipboard/`), audio, Wi-Fi, registry, system launch/keys and glyph helpers (`controls/`) |

@@ -42,7 +42,7 @@ pub enum MediaCmd {
     Stop,
 }
 
-/// Events sent from the Lofi audio thread and SMTC callbacks to the UI thread.
+/// Events sent from the Lofi audio thread, SMTC callbacks, or the Lofi hotkey to the UI thread.
 #[derive(Clone, Debug, PartialEq)]
 pub enum LofiEvent {
     /// A new tune started (on initial play, next tune, mood change, or natural transition).
@@ -51,6 +51,8 @@ pub enum LofiEvent {
     DeviceLost,
     /// A button was pressed in Windows' media controls.
     MediaKey(MediaCmd),
+    /// Global Lofi hotkey toggled playback.
+    TogglePlayPause,
 }
 
 pub const ALL_MOODS: [LofiMood; 3] = [LofiMood::Focus, LofiMood::Chill, LofiMood::Sleepy];

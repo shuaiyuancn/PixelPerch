@@ -439,6 +439,7 @@ permission wasn't given	izin verilmedi
 {} days ago	{} gün önce
 {} events	{} etkinlik
 {} is out of range	{} kapsama alanı dışında
+{} is taken by another app.	{} başka bir uygulama tarafından kullanılıyor.
 {} more, scroll here	{} tane daha, buradan kaydırın
 {} on the shelf	Rafta {}
 {} sessions	{} oturum

@@ -49,6 +49,8 @@ pub enum AppEvent {
     ConfigError(crate::config::ConfigError),
     /// Master volume changed (0..=1).
     Volume { level: f32, muted: bool },
+    /// Volume set by a global hotkey (0..=1); always shows the volume popup.
+    VolumeHotkey { level: f32, muted: bool },
     MicMuted(bool),
     CapsLock(bool),
     Brightness(u8),

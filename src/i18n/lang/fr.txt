@@ -439,6 +439,7 @@ permission wasn't given	autorisation refusée
 {} days ago	il y a {} jours
 {} events	{} événements
 {} is out of range	{} est hors de portée
+{} is taken by another app.	{} est utilisé par une autre application.
 {} more, scroll here	{} de plus, faites défiler ici
 {} on the shelf	{} sur l'étagère
 {} sessions	{} sessions

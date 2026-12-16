@@ -235,6 +235,18 @@ impl LofiPanel {
         self.sync_smtc();
     }
 
+    fn toggle_play_pause(&mut self, ctx: &Ctx) {
+        if self.playing {
+            self.pause();
+        } else {
+            // If the tab was never opened, pick up [lofi] settings before starting.
+            if self.player.is_none() {
+                self.sync_from_config(&ctx.cfg.lofi);
+            }
+            self.start_or_resume(ctx);
+        }
+    }
+
     fn pause(&mut self) {
         if let Some(player) = &self.player {
             player.pause();
@@ -452,13 +464,7 @@ impl Panel for LofiPanel {
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::Lofi(a) = a else { return false };
         match *a {
-            LofiAction::PlayPause => {
-                if self.playing {
-                    self.pause();
-                } else {
-                    self.start_or_resume(ctx);
-                }
-            }
+            LofiAction::PlayPause => self.toggle_play_pause(ctx),
             LofiAction::Next => {
                 if let Some(p) = &self.player {
                     p.next_tune();
@@ -545,6 +551,10 @@ impl Panel for LofiPanel {
                         }
                         MediaCmd::Stop => self.stop(),
                     }
+                    true
+                }
+                LofiEvent::TogglePlayPause => {
+                    self.toggle_play_pause(ctx);
                     true
                 }
             },

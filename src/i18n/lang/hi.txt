@@ -439,6 +439,7 @@ permission wasn't given	अनुमति नहीं दी गई
 {} days ago	{} दिन पहले
 {} events	{} इवेंट
 {} is out of range	{} रेंज से बाहर है
+{} is taken by another app.	{} किसी दूसरे ऐप द्वारा उपयोग में है।
 {} more, scroll here	{} और, यहाँ स्क्रॉल करें
 {} on the shelf	शेल्फ़ पर {}
 {} sessions	{} सत्र

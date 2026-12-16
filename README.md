@@ -134,8 +134,19 @@ with `[island] line_colour`, `line_listening_colour` and `line_waiting_colour`
 
 | Key | What it does |
 |---|---|
+| F6 / Shift+F6 / F7 / Shift+F7 | Sets the volume to 10%, 30%, 60% or 80% (unmutes if muted) and shows the volume popup |
+| Shift+F1 | Plays or pauses Lofi, even while the Lofi tab is closed (does nothing if the Lofi tab is off) |
 | Space on a file in Explorer | Preview |
 | Win+1 to Win+9 | The dock's apps, while the dock is on |
+
+Change or switch off the volume and Lofi keys under `[hotkeys]` in
+`data\config.toml`. Set `volume = {}` or `lofi = ""` to turn them off:
+
+```toml
+[hotkeys]
+volume = { f6 = 10, "shift+f6" = 30, f7 = 60, "shift+f7" = 80 }
+lofi = "shift+f1"
+```
 
 ### Reminders
 

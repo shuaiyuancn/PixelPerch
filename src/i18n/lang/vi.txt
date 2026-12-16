@@ -439,6 +439,7 @@ permission wasn't given	chưa được cấp quyền
 {} days ago	{} ngày trước
 {} events	{} sự kiện
 {} is out of range	{} nằm ngoài phạm vi
+{} is taken by another app.	{} đang được ứng dụng khác sử dụng.
 {} more, scroll here	{} mục nữa, cuộn ở đây
 {} on the shelf	{} trên ngăn tệp
 {} sessions	{} phiên
