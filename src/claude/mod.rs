@@ -28,6 +28,9 @@ pub const EXPIRY_SECS: i64 = 12 * 3600;
 /// Cap the kept file size: at most this many sessions are stored.
 pub const MAX_SESSIONS: usize = 32;
 
+/// How long a finished turn keeps asking for attention when nobody replies.
+pub const TURN_GLOW_SECS: i64 = 10 * 60;
+
 const MAX_ID: usize = 128;
 const MAX_TITLE: usize = 120;
 const MAX_FOLDER: usize = 80;
@@ -72,6 +75,9 @@ pub struct Session {
     pub state_changed_at: i64,
     /// Unix seconds of the last hook or status event (used for 12-hour expiry).
     pub last_seen_at: i64,
+    /// Unix seconds when Claude finished its turn; gone once the user replies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub turn_ended_at: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cost_usd: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -132,6 +138,20 @@ struct HookInput {
     session_title: Option<String>,
     model: Option<String>,
     notification_type: Option<String>,
+    #[serde(default)]
+    background_tasks: Option<Vec<HookTask>>,
+}
+
+#[derive(Deserialize)]
+struct HookTask {
+    #[serde(rename = "type")]
+    kind: Option<String>,
+}
+
+/// Whether Claude is only pausing until its own agents report back. A shell
+/// task doesn't count: it may be a server that never ends.
+fn waits_for_agents(tasks: Option<&[HookTask]>) -> bool {
+    tasks.unwrap_or_default().iter().any(|t| matches!(t.kind.as_deref(), Some("subagent" | "workflow" | "teammate")))
 }
 
 #[derive(Deserialize)]
@@ -226,6 +246,7 @@ fn find_or_insert<'a>(store: &'a mut ClaudeStore, id: String, state: SessionStat
         state,
         state_changed_at: now_s,
         last_seen_at: now_s,
+        turn_ended_at: None,
         cost_usd: None,
         context_pct: None,
         model: None,
@@ -274,6 +295,7 @@ pub fn apply_hook(store: &mut ClaudeStore, input: &[u8], now_s: i64) -> bool {
         session.state_changed_at = now_s;
     }
     session.last_seen_at = now_s;
+    session.turn_ended_at = (event == "Stop" && !waits_for_agents(ev.background_tasks.as_deref())).then_some(now_s);
 
     if let Some(cwd) = ev.cwd.as_deref() {
         let folder = folder_name(cwd);
@@ -431,6 +453,12 @@ pub fn sorted_sessions(store: &ClaudeStore, now_s: i64) -> Vec<&Session> {
 /// Snapshot of session id -> state, for spotting transitions to `Waiting`.
 pub fn state_map(store: &ClaudeStore) -> HashMap<String, SessionState> {
     store.sessions.iter().map(|s| (s.id.clone(), s.state)).collect()
+}
+
+/// Until when (Unix seconds) a finished turn makes the thin line flash, if any
+/// session's turn ended less than `TURN_GLOW_SECS` ago.
+pub fn your_turn_until(store: &ClaudeStore, now_s: i64) -> Option<i64> {
+    store.sessions.iter().filter_map(|s| s.turn_ended_at).max().map(|t| t + TURN_GLOW_SECS).filter(|&until| until > now_s)
 }
 
 /// Sessions that are `Waiting` in `after` and were not `Waiting` in `before`.
@@ -802,6 +830,27 @@ mod tests {
         assert_eq!(s.sessions[0].id, "fresh");
         assert!(s.rate_limits.five_hour.is_none());
         assert!(s.rate_limits.seven_day.is_some());
+    }
+
+    #[test]
+    fn a_finished_turn_asks_for_attention_until_the_user_replies_or_ten_minutes_pass() {
+        let t0 = 1_700_000_000;
+        let mut s = ClaudeStore::default();
+        apply_hook(&mut s, br#"{"session_id":"a","hook_event_name":"SessionStart"}"#, t0);
+        assert_eq!(your_turn_until(&s, t0), None, "opening a session is not a finished turn");
+
+        apply_hook(&mut s, br#"{"session_id":"a","hook_event_name":"Stop","background_tasks":[]}"#, t0 + 10);
+        assert_eq!(your_turn_until(&s, t0 + 11), Some(t0 + 10 + TURN_GLOW_SECS));
+        assert_eq!(your_turn_until(&s, t0 + 10 + TURN_GLOW_SECS), None);
+
+        apply_hook(&mut s, br#"{"session_id":"a","hook_event_name":"UserPromptSubmit"}"#, t0 + 20);
+        assert_eq!(your_turn_until(&s, t0 + 21), None);
+
+        // Claude goes on by itself once its agents are done; a server may run for ever.
+        apply_hook(&mut s, br#"{"session_id":"a","hook_event_name":"Stop","background_tasks":[{"type":"subagent"}]}"#, t0 + 30);
+        assert_eq!(your_turn_until(&s, t0 + 31), None);
+        apply_hook(&mut s, br#"{"session_id":"a","hook_event_name":"Stop","background_tasks":[{"type":"shell"}]}"#, t0 + 40);
+        assert!(your_turn_until(&s, t0 + 41).is_some());
     }
 
     #[test]

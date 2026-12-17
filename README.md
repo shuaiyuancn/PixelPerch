@@ -99,7 +99,7 @@ in **Settings, General**.
 
 | | |
 |---|---|
-| **Lofi**: endless generated lofi music made on your PC, with Focus, Chill and Sleepy moods, vinyl crackle and rain. Keeps playing after the tab closes, and shows up in Windows' media controls. | **Claude**: live state and usage of your Claude Code sessions (waiting for you, working, or done), with title, folder, per-session context and cost, and 5-hour / 7-day plan bars. Click **Connect Claude Code** in the tab to add PixelPerch's hooks and status line to Claude Code's settings; it reads only what Claude Code's documented hooks and status line send, on this PC, and never stores prompts, messages, tool inputs or transcripts. |
+| **Lofi**: endless generated lofi music made on your PC, with Focus, Chill and Sleepy moods, vinyl crackle and rain. Keeps playing after the tab closes, and shows up in Windows' media controls. | **Claude**: live state and usage of your Claude Code sessions (waiting for you, working, or done), with title, folder, per-session context and cost, and 5-hour / 7-day plan bars. Cost, context and plan bars come from sessions in a terminal; the Claude desktop app doesn't report them. Click **Connect Claude Code** in the tab to add PixelPerch's hooks and status line to Claude Code's settings; it reads only what Claude Code's documented hooks and status line send, on this PC, and never stores prompts, messages, tool inputs or transcripts. |
 | **Listen**: background transcription of your microphone ("Me") and speakers ("Others") into daily Markdown logs through Google Gemini. Off at first, reads its key from `GEMINI_API_KEY`, and only in the GitHub copy. | **Calendar**: the month, and reminders. Write "call mum 6pm", and the island tells you then.<br>![Calendar](docs/pictures/calendar.png) |
 | **Mail**: your Gmail inbox through the Google Workspace CLI (`gws`), with Archive, Delete (Trash), Open, and Yes / Maybe / No RSVP on calendar invitations. | **Notes**: write something down. It is saved by itself.<br>![Notes](docs/pictures/notes.png) |
 | **File shelf**: drop files on the island, go to another folder or app, and drag them out again.<br>![File shelf](docs/pictures/shelf.png) | **Notifications**: the same ones as in Windows' notification centre. A small count on the closed island says how many are new; click one to open its app, or swipe it aside.<br>![Notifications](docs/pictures/notifications.png) |
@@ -123,8 +123,8 @@ that scales the island, the dock and the Settings window together.
 `[island] idle = "line"` or over a maximised window), it stays still in your
 chosen `line_colour` (or the current theme when unset). While Listen is
 transcribing, the line pulses slowly in red (`#FF3B30`). While a Claude Code
-session waits for you, it pulses faster in orange (`#FF9500`), taking priority
-over Listen. All three colours can be changed in **Settings, Appearance** or
+session waits for an answer, and for up to 10 minutes after it finishes its
+turn, it pulses faster in orange (`#FF9500`), taking priority over Listen. All three colours can be changed in **Settings, Appearance** or
 with `[island] line_colour`, `line_listening_colour` and `line_waiting_colour`
 (`#RRGGBB`).
 

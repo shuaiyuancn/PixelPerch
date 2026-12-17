@@ -79,6 +79,8 @@ const TIMER_KEYS: usize = 10;
 /// A second look at the work area: Windows can finish moving it a little later.
 const TIMER_AREA: usize = 13;
 const AREA_AGAIN_MS: u32 = 400;
+/// Ends the thin line's flash for a finished Claude turn nobody replied to.
+const TIMER_CLAUDE_TURN: usize = 14;
 /// Room between a bar along the top and the island below it (DIP): more
 /// than a dock grows under the pointer.
 const BAR_CLEAR_DIP: f32 = 6.0;
@@ -201,6 +203,8 @@ pub struct App {
     mutex: HANDLE,
     /// Last seen state per Claude Code session, to pop up only on transitions to Waiting.
     claude_states: HashMap<String, crate::claude::SessionState>,
+    /// Until when (Unix seconds) a finished Claude turn makes the line flash.
+    claude_turn_until: Option<i64>,
 }
 
 /// Corner radius (px), whether the top is flush with the screen edge, and
@@ -424,6 +428,7 @@ impl App {
         let panels = arrange_panels(&panel_ids(&cfg), Vec::new(), &tx, &cfg);
         let media = MusicService::start(tx.clone());
         config::watch::spawn(config::data_dir(), tx.clone());
+        let claude_store = crate::claude::load_store();
         let mut app = App {
             cfg: ConfigHolder { current: cfg },
             config_text: read_config_text(),
@@ -481,7 +486,8 @@ impl App {
             tray,
             taskbar_created,
             mutex,
-            claude_states: crate::claude::state_map(&crate::claude::load_store()),
+            claude_states: crate::claude::state_map(&claude_store),
+            claude_turn_until: crate::claude::your_turn_until(&claude_store, crate::claude::now_unix_s()),
         };
         app.resize_content()?;
         overlay::set_click_through(hwnd, true);
@@ -1050,7 +1056,8 @@ impl App {
     /// Current thin-line state: Claude waiting beats Listen transcribing,
     /// otherwise idle.
     fn current_line_state(&self) -> LineState {
-        let claude_waiting = self.claude_states.values().any(|s| *s == crate::claude::SessionState::Waiting);
+        let claude_waiting = self.claude_states.values().any(|s| *s == crate::claude::SessionState::Waiting)
+            || self.claude_turn_until.is_some_and(|until| until > crate::claude::now_unix_s());
         let (enabled, paused, status) = self
             .panels
             .iter()
@@ -1060,8 +1067,20 @@ impl App {
     }
 
     /// Starts, replaces or stops the thin line's colour and looping compositor
-    /// glow on discrete state changes (no timer or per-frame work).
+    /// glow on discrete state changes (no per-frame work). One timer ends the
+    /// flash of a finished Claude turn.
     fn update_line_glow(&mut self) {
+        if let Some(until) = self.claude_turn_until {
+            let left = until - crate::claude::now_unix_s();
+            unsafe {
+                if left > 0 {
+                    SetTimer(Some(self.hwnd()), TIMER_CLAUDE_TURN, left as u32 * 1000, None);
+                } else {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_CLAUDE_TURN);
+                    self.claude_turn_until = None;
+                }
+            }
+        }
         let visible = !self.paused && self.presence != Presence::Hidden;
         let look = line_look(self.size, visible, self.current_line_state(), &self.cfg.current.island);
         let pace = self.cfg.current.taskbar.speed.pace();
@@ -1355,6 +1374,7 @@ impl App {
             }
         }
         self.claude_states = crate::claude::state_map(&store);
+        self.claude_turn_until = crate::claude::your_turn_until(&store, crate::claude::now_unix_s());
         self.route_to_panels(&AppEvent::ClaudeChanged);
         self.update_line_glow();
     }
@@ -2113,6 +2133,13 @@ impl App {
                 if self.size == SizeClass::Expanded {
                     self.redraw();
                 }
+                Some(LRESULT(0))
+            }
+            WM_TIMER if wparam.0 == TIMER_CLAUDE_TURN => {
+                unsafe {
+                    let _ = KillTimer(Some(self.hwnd()), TIMER_CLAUDE_TURN);
+                }
+                self.update_line_glow();
                 Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_KEYS => {

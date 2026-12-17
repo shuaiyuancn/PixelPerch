@@ -56,7 +56,8 @@ waiting beats Listen transcribing; paused or off Listen is idle) and
 listening, 0.8 s fast for waiting, scaled by `[taskbar] speed` pace, and
 respecting `render::glass_tint` when Transparency effects are off). State
 changes update the visual through `App::update_line_glow` with `StopAnimation`,
-`SetOpacity` and `at_once_scalar`, with no timer or per-frame redraw. Colours
+`SetOpacity` and `at_once_scalar`, with no per-frame redraw; `TIMER_CLAUDE_TURN`
+fires once to end the flash of a finished turn. Colours
 are configured via `[island] line_colour` (unset keeps the theme),
 `line_listening_colour` (`#FF3B30`) and `line_waiting_colour` (`#FF9500`), and
 exposed as swatch rows in Settings, Appearance.
@@ -464,6 +465,12 @@ never `~/.claude/sessions` or transcripts.
   so the running app updates at once with no polling and pushes a
   `PopupKind::ClaudeWaiting` popup (which obeys `PopupKind::can_wait`, on by
   default via `[claude] popup`) when a session transitions to waiting.
+- A finished turn (`Stop`) stays `Done` without a popup, but makes the thin line
+  flash until the user replies, for at most 10 minutes (`turn_ended_at`,
+  `your_turn_until`). Turns that only wait for Claude's own agents don't count.
+- The Claude desktop app runs the hooks but was never seen to run `statusLine`
+  (December 2026). Cost, context % and plan bars therefore come only from
+  sessions in a terminal.
 - Connecting (`claude/settings.rs`) backs up `~/.claude/settings.json`
   (respecting `CLAUDE_CONFIG_DIR`) to `settings.json.pixelperch.bak`, merges
   exec-form async hooks (`command` + `args: ["--claude-hook"]`) and a
