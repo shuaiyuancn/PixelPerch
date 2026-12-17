@@ -2,7 +2,7 @@
 //! ported from Buddy's `transcriber.py`.
 //!
 //! Uses `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`
-//! with `audioTranscriptionConfig.diarization = true` and the API key from the
+//! with `diarization` and `wordTimestamp` on, and the API key from the
 //! `GEMINI_API_KEY` environment variable only.
 
 use std::collections::BTreeSet;
@@ -57,6 +57,8 @@ pub fn base64_encode(bytes: &[u8]) -> String {
 }
 
 /// Builds the Gemini v1beta JSON request body for dual-channel WAV diarization.
+/// Word times are needed to tell "Me" from "Others": without them every turn is
+/// compared over the whole window and goes to its louder channel.
 pub fn build_request_body(wav_bytes: &[u8]) -> String {
     let payload = json!({
         "contents": [
@@ -73,7 +75,8 @@ pub fn build_request_body(wav_bytes: &[u8]) -> String {
         ],
         "generationConfig": {
             "audioTranscriptionConfig": {
-                "diarization": true
+                "diarization": true,
+                "wordTimestamp": true
             }
         }
     });
@@ -397,15 +400,16 @@ mod tests {
     }
 
     #[test]
-    fn gemini_request_uses_v1beta_endpoint_and_diarization_config() {
+    fn gemini_request_asks_for_speakers_and_word_times_on_v1beta() {
         assert_eq!(
-            endpoint_url("gemini-3.5-transcribe"),
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-transcribe:generateContent"
+            endpoint_url("gemini-transcribe-1"),
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-transcribe-1:generateContent"
         );
         let body: Value = serde_json::from_str(&build_request_body(b"RIFF")).unwrap();
         assert_eq!(body["contents"][0]["parts"][0]["inlineData"]["mimeType"], "audio/wav");
         assert_eq!(body["contents"][0]["parts"][0]["inlineData"]["data"], base64_encode(b"RIFF"));
         assert_eq!(body["generationConfig"]["audioTranscriptionConfig"]["diarization"], true);
+        assert_eq!(body["generationConfig"]["audioTranscriptionConfig"]["wordTimestamp"], true);
     }
 
     fn tone(seconds: usize, sr: u32) -> Vec<f32> {

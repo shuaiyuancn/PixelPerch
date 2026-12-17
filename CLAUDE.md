@@ -419,7 +419,7 @@ where `capture.rs` is not compiled and `PanelId::Listen` is filtered out of
 both `panel_ids` and Settings.
 
 - `[listen]` in `config.toml` holds `enabled` (false by default), `model`
-  (`gemini-3.5-transcribe`), `microphone` and `speaker` (empty follows the
+  (`gemini-transcribe-1`), `microphone` and `speaker` (empty follows the
   Windows default; a pinned device falls back to the default while unplugged).
 - The API key comes only from the `GEMINI_API_KEY` environment variable. Without
   it, nothing is captured and the tab states that in one sentence.
@@ -436,7 +436,8 @@ both `panel_ids` and Settings.
   after the already-sent overlap (`Segmenter::flush`), without counting against
   `MAX_PENDING_UPLOADS`.
 - Diarized turns are attributed to `Me`, `Others`, `Others (spk:N)` or
-  `Speaker N` from channel RMS energy and appended in Buddy's Markdown format to
+  `Speaker N` from channel RMS energy between each turn's word times (so
+  `wordTimestamp` must stay on in the request) and appended in Buddy's Markdown format to
   `%USERPROFILE%\.pixelperch\transcripts\YYYY-MM-DD.md` (`listen/transcript.rs`),
   pruning the oldest day files past 100 MB. Audio, transcript text, device names
   and API keys are never logged.

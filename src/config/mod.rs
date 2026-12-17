@@ -721,7 +721,7 @@ impl Default for PreviewCfg {
     }
 }
 
-pub const LISTEN_DEFAULT_MODEL: &str = "gemini-3.5-transcribe";
+pub const LISTEN_DEFAULT_MODEL: &str = "gemini-transcribe-1";
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
