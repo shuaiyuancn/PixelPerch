@@ -239,7 +239,7 @@ files is sent.
 | Service | When | What it gets |
 |---|---|---|
 | Your calendar's service (Google Calendar, Outlook, Todoist) | every half hour, once you pasted its link in Settings, Calendar | a request for that calendar, by its link |
-| Gmail and Google Calendar (through `gws`) | only while the Mail tab is open (on open and every 2 minutes), and when you click an action | inbox headers/invitations, archive/trash changes, and RSVP updates |
+| Gmail and Google Calendar (through `gws`) | while the Mail tab is switched on: at start and every 3 minutes, also while it is closed, and when you click an action | inbox headers/invitations, archive/trash changes, and RSVP updates |
 | Google Gemini | only with the GitHub copy: while Listen is switched on (off at first) and speech is heard | stereo audio segments (microphone and speaker loopback) for transcription, using your own `GEMINI_API_KEY` |
 
 **Lofi** generates all music locally on your PC and uses no network.

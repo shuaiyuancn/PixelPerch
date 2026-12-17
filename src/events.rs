@@ -75,7 +75,7 @@ pub enum AppEvent {
     CalendarsChanged,
     /// A calendar event starts soon (local minutes).
     EventSoon { what: String, at: i64 },
-    /// Gmail inbox or action result from `gws` (only while Mail is open).
+    /// Gmail inbox or action result from `gws` (every 3 minutes while the Mail tab is on).
     Mail(crate::mail::MailNews),
     /// The colours taken from the desktop's picture are others now.
     WallpaperColours,

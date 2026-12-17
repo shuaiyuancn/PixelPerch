@@ -65,8 +65,9 @@ exposed as swatch rows in Settings, Appearance.
 `on_open`, `on_close`, `on_action`, `on_event`, and more with defaults
 (`on_press` and `on_press_move` for selecting text, `on_hover` for what the
 wheel is over, `holds_open` while it has the keyboard). A tab costs nothing
-while closed: what it needs starts in `on_open` and stops in `on_close`. Two
+while closed: what it needs starts in `on_open` and stops in `on_close`. Three
 can work from the start: reminders are waited for (only while there are any),
+Mail fetches the inbox every 3 minutes while its tab is switched on,
 and Listen captures when `[listen] enabled = true`.
 All end when their tab is switched off (`Drop`).
 
@@ -269,7 +270,8 @@ it.
 
 ## Decisions already made
 
-- **Light above all.** No background polling beyond the cursor check of the
+- **Light above all.** No background polling beyond Mail's inbox check (every 3
+  minutes, chosen by the owner) and the cursor check of the
   closed island; no web view, few dependencies. `scripts\measure.ps1` measures;
   results go into `docs\footprint.md`.
 - **All data next to the exe**, in `data\`, with limits on its size. One
@@ -390,9 +392,11 @@ and npm global `gws.cmd` sibling `node_modules\@googleworkspace\cli\bin\gws.exe`
 and runs it with `CREATE_NO_WINDOW` on `net::spawn` threads, parsing stdout JSON
 only. `mail/parse.rs` parses Gmail messages, extracts RFC 5545 `UID`s from
 `text/calendar` parts or `.ics` attachments, and builds Calendar `attendees`
-patch bodies. `mail/panel.rs` fetches the latest 20 `in:inbox` messages on open
-and refreshes every 2 minutes only while open, caching parsed messages and
-invite lookups in memory in the worker loop (dropped in `on_close`) so each
+patch bodies. A `gws` call that takes over a minute is ended. `mail/panel.rs`
+fetches the latest 20 `in:inbox` messages at start and every 3 minutes, with the
+tab open or closed, and stops when the tab is switched off (`Drop`). Opening the
+tab fetches only when the list is older than that or the last try failed. Parsed
+messages and invite lookups are cached in memory in the worker loop, so each
 refresh lists `in:inbox` and `in:inbox is:unread` and only fetches new ids.
 Subjects, senders, addresses, and message bodies are never logged.
 

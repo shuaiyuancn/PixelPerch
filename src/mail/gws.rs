@@ -2,14 +2,18 @@
 //! window, plus pure argument builders and error classification.
 
 use std::collections::HashSet;
+use std::io::Read;
+use std::os::windows::io::AsRawHandle;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use serde_json::{Value, json};
-use windows::Win32::System::Threading::CREATE_NO_WINDOW;
+use windows::Win32::Foundation::{HANDLE, WAIT_OBJECT_0};
+use windows::Win32::System::Threading::{CREATE_NO_WINDOW, WaitForSingleObject};
 
 use super::parse::{build_rsvp_patch_body, extract_ics_uid, parse_attachment_data, parse_calendar_event, parse_message, parse_message_list};
 use super::{MailError, MailMessage, RsvpStatus};
@@ -19,6 +23,9 @@ use crate::log;
 pub const INBOX_MAX: usize = 20;
 /// Worker threads used in parallel when fetching message details.
 const FETCH_WORKERS: usize = 4;
+/// A `gws` still running after this is ended: one stuck call (the PC slept
+/// halfway) would otherwise stop the background checks for good.
+const GWS_LIMIT: Duration = Duration::from_secs(60);
 
 /// Finds `gws.exe`: uses `configured` if given, otherwise searches each `PATH`
 /// directory for `gws.exe`, and for directories holding `gws.cmd` also tries
@@ -198,18 +205,45 @@ pub fn classify_gws_error(_code: Option<i32>, stdout: &str, stderr: &str) -> Mai
     MailError::Failed
 }
 
+/// Runs `cmd` to its end and collects its output, or ends it after `limit`
+/// and returns `None`.
+fn output_within(cmd: &mut Command, limit: Duration) -> std::io::Result<Option<Output>> {
+    let mut child = cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+    let mut out = child.stdout.take();
+    let mut err = child.stderr.take();
+    // Both pipes are read while waiting: a full one would block the program.
+    std::thread::scope(|s| {
+        let out = s.spawn(move || read_all(out.as_mut()));
+        let err = s.spawn(move || read_all(err.as_mut()));
+        let waited = unsafe { WaitForSingleObject(HANDLE(child.as_raw_handle()), limit.as_millis() as u32) };
+        let in_time = waited == WAIT_OBJECT_0;
+        if !in_time {
+            let _ = child.kill();
+        }
+        let status = child.wait()?;
+        let (stdout, stderr) = (out.join().unwrap_or_default(), err.join().unwrap_or_default());
+        Ok(in_time.then_some(Output { status, stdout, stderr }))
+    })
+}
+
+fn read_all(pipe: Option<&mut impl Read>) -> Vec<u8> {
+    let mut buf = Vec::new();
+    if let Some(p) = pipe {
+        let _ = p.read_to_end(&mut buf);
+    }
+    buf
+}
+
 /// Runs `gws.exe` without showing a console window. Never logs mail contents.
 fn run_gws(exe: &Path, label: &str, args: &[String]) -> Result<String, MailError> {
-    let output = Command::new(exe)
-        .args(args)
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .creation_flags(CREATE_NO_WINDOW.0)
-        .output()
+    let output = output_within(Command::new(exe).args(args).creation_flags(CREATE_NO_WINDOW.0), GWS_LIMIT)
         .map_err(|e| {
             log::debug(&format!("mail: gws {label} failed to start: {}", e.kind()));
             if e.kind() == std::io::ErrorKind::NotFound { MailError::NotFound } else { MailError::Failed }
+        })?
+        .ok_or_else(|| {
+            log::debug(&format!("mail: gws {label} took too long and was ended"));
+            MailError::Failed
         })?;
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     if output.status.success() {
@@ -387,6 +421,21 @@ pub fn send_rsvp(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stuck_program_is_ended_and_a_quick_one_gives_its_output() {
+        let run = |args: &[&str], limit| {
+            output_within(Command::new("cmd.exe").args(args).creation_flags(CREATE_NO_WINDOW.0), limit).unwrap()
+        };
+        let quick = run(&["/c", "echo hello"], Duration::from_secs(20)).expect("finished in time");
+        assert!(quick.status.success());
+        assert_eq!(String::from_utf8_lossy(&quick.stdout).trim(), "hello");
+        let started = std::time::Instant::now();
+        let mut ping = Command::new("ping.exe");
+        ping.args(["-n", "30", "127.0.0.1"]).creation_flags(CREATE_NO_WINDOW.0);
+        assert!(output_within(&mut ping, Duration::from_millis(200)).unwrap().is_none());
+        assert!(started.elapsed() < Duration::from_secs(15));
+    }
     use std::collections::HashSet;
 
     #[test]

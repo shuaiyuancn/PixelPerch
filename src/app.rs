@@ -350,7 +350,7 @@ fn make_panel(id: PanelId, tx: &EventSender, cfg: &Config) -> Box<dyn Panel> {
         PanelId::Claude => Box::new(crate::claude::panel::ClaudePanel::new()),
         PanelId::Listen => Box::new(crate::listen::panel::ListenPanel::new(&cfg.listen, tx.clone())),
         PanelId::Calendar => Box::new(crate::calendar::panel::CalendarPanel::new(tx)),
-        PanelId::Mail => Box::new(crate::mail::panel::MailPanel::new()),
+        PanelId::Mail => Box::new(crate::mail::panel::MailPanel::new(&cfg.mail, tx.clone())),
         PanelId::Notes => Box::new(crate::notes::panel::NotesPanel::new()),
         PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
         PanelId::Notifications => Box::new(crate::notifications::panel::NotifPanel::new(tx)),

@@ -1,6 +1,6 @@
 //! Gmail inbox through the Google Workspace CLI (`gws`).
 //!
-//! Nothing runs while the Mail tab is closed. When opened, `gws.exe` is run on
+//! While the Mail tab is switched on, open or closed, `gws.exe` is run on
 //! background threads (`net::spawn`) with `CREATE_NO_WINDOW`; results arrive on
 //! the UI thread via `AppEvent::Mail`.
 

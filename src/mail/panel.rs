@@ -1,8 +1,9 @@
 //! The Mail tab: Gmail inbox via `gws` with quick actions (Archive, Delete,
 //! Open) and RSVP (Yes / Maybe / No) for calendar invitations.
 //!
-//! Nothing runs while the tab is closed. Opening starts a background loop that
-//! fetches right away and every 2 minutes; closing stops it immediately.
+//! One background loop fetches at start and every 3 minutes, whether the tab is
+//! open or closed, so the inbox is there when the tab opens. It ends when the
+//! tab is switched off (`Drop`).
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -14,7 +15,7 @@ use std::time::{Duration, Instant};
 use super::gws::{self, find_gws};
 use super::parse::{gmail_thread_url, short_date_local};
 use super::{InviteInfo, MailError, MailMessage, MailNews, RowAction, RsvpStatus};
-use crate::config::Rgba;
+use crate::config::{MailCfg, Rgba};
 use crate::controls::system;
 use crate::events::{AppEvent, EventSender};
 use crate::i18n::{tr, trf};
@@ -33,8 +34,8 @@ const CARD_RADIUS: f32 = 10.0;
 const BTN_SIZE: f32 = 26.0;
 const BTN_GAP: f32 = 3.0;
 const WHEEL_STEP: f32 = 44.0;
-/// Refresh interval while the Mail tab stays open.
-const REFRESH_EVERY: Duration = Duration::from_secs(120);
+/// How often the inbox is fetched, with the tab open or closed.
+const REFRESH_EVERY: Duration = Duration::from_secs(180);
 
 const DANGER: Rgba = Rgba(0xFF, 0x6B, 0x62, 0xFF);
 const GREEN: Rgba = Rgba(0x34, 0xC7, 0x59, 0xFF);
@@ -91,12 +92,20 @@ pub struct MailPanel {
     pending_restore: HashMap<String, (usize, MailMessage)>,
     loading: bool,
     loaded_once: bool,
+    /// When the inbox last arrived without an error.
+    fetched_at: Option<Instant>,
     error: Option<MailError>,
     scroll: f32,
     run: u64,
     worker: Option<Worker>,
     /// Last configured gws path, kept for quick actions.
     gws_cfg: Option<String>,
+}
+
+/// Whether opening the tab should fetch at once: the last try failed, or the
+/// list is older than a background round (the PC slept).
+fn due_on_open(loading: bool, failed: bool, age: Option<Duration>) -> bool {
+    !loading && (failed || age.is_none_or(|a| a > REFRESH_EVERY))
 }
 
 fn faint(c: Rgba, a: u8) -> Rgba {
@@ -132,8 +141,12 @@ pub fn action_buttons(card: RectF) -> [RectF; 3] {
 }
 
 impl MailPanel {
-    pub fn new() -> Self {
-        Self::default()
+    /// Starts fetching at once, so the list is ready before the tab first opens.
+    pub fn new(cfg: &MailCfg, tx: EventSender) -> Self {
+        let mut p = Self::default();
+        p.gws_cfg = cfg.gws.clone();
+        p.start_worker(tx, cfg.gws.clone());
+        p
     }
 
     fn stop_worker(&mut self) {
@@ -480,8 +493,8 @@ fn refresh_once(
     Ok((msgs, new_invites))
 }
 
-/// Background worker loop started in `on_open` and stopped in `on_close`.
-/// Its cache lives only in memory for the lifetime of this open tab.
+/// Background worker loop, running from `MailPanel::new` until `Drop`.
+/// Its cache lives only in memory.
 fn run_refresh_loop(tx: &EventSender, rx: &mpsc::Receiver<WorkerCmd>, stop: &AtomicBool, run: u64, gws_cfg: Option<&str>) {
     let mut cache: HashMap<String, CachedMsg> = HashMap::new();
     loop {
@@ -566,13 +579,13 @@ impl Panel for MailPanel {
     }
 
     fn on_open(&mut self, ctx: &mut Ctx) {
-        self.gws_cfg = ctx.cfg.mail.gws.clone();
-        self.start_worker(ctx.tx.clone(), self.gws_cfg.clone());
+        if due_on_open(self.loading, self.error.is_some(), self.fetched_at.map(|t| t.elapsed())) {
+            self.request_refresh(ctx.tx);
+        }
     }
 
     fn on_close(&mut self, _ctx: &mut Ctx) {
-        self.stop_worker();
-        self.loading = false;
+        // Fetching goes on, so the inbox is there the next time.
     }
 
     fn draw(&mut self, p: &mut Painter, area: RectF, hits: &mut Vec<HitRegion>) {
@@ -625,7 +638,15 @@ impl Panel for MailPanel {
         }
     }
 
-    fn on_event(&mut self, e: &AppEvent, _ctx: &mut Ctx) -> bool {
+    fn on_event(&mut self, e: &AppEvent, ctx: &mut Ctx) -> bool {
+        if matches!(e, AppEvent::ConfigChanged) {
+            if self.gws_cfg == ctx.cfg.mail.gws {
+                return false;
+            }
+            self.gws_cfg = ctx.cfg.mail.gws.clone();
+            self.start_worker(ctx.tx.clone(), self.gws_cfg.clone());
+            return true;
+        }
         let AppEvent::Mail(news) = e else { return false };
         match news {
             MailNews::Inbox { run, result } => {
@@ -657,6 +678,7 @@ impl Panel for MailPanel {
                         msgs.retain(|m| !self.pending_restore.contains_key(&m.id));
                         self.messages = msgs;
                         self.error = None;
+                        self.fetched_at = Some(Instant::now());
                     }
                     Err(err) => {
                         self.error = Some(*err);
@@ -754,7 +776,7 @@ mod tests {
 
     #[test]
     fn optimistic_remove_restores_row_and_sets_error_when_gws_fails() {
-        let mut p = MailPanel::new();
+        let mut p = MailPanel::default();
         p.messages = vec![
             sample_msg("1", "Ada", "First", true, None),
             sample_msg("2", "Ben", "Second", false, None),
@@ -766,6 +788,17 @@ mod tests {
         p.restore_failed("2", MailError::Failed);
         assert_eq!(p.messages.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["1", "2", "3"]);
         assert_eq!(p.error, Some(MailError::Failed));
+    }
+
+    #[test]
+    fn opening_the_tab_fetches_only_when_the_list_is_stale_or_failed() {
+        let fresh = Some(Duration::from_secs(60));
+        let stale = Some(REFRESH_EVERY + Duration::from_secs(1));
+        assert!(!due_on_open(false, false, fresh));
+        assert!(due_on_open(false, false, stale));
+        assert!(due_on_open(false, true, fresh));
+        assert!(due_on_open(false, false, None));
+        assert!(!due_on_open(true, true, stale), "a fetch is already on its way");
     }
 
     #[test]
@@ -822,7 +855,7 @@ mod tests {
     #[ignore = "a picture for the README"]
     fn picture_mail() {
         let now = now_unix_ms();
-        let mut p = MailPanel::new();
+        let mut p = MailPanel::default();
         p.loaded_once = true;
         p.messages = vec![
             MailMessage {
