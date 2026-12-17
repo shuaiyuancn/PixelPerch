@@ -84,20 +84,23 @@ all, and put aside as `.bad` when it can't be read. Text is typed into a
 **Global hotkeys** (`window/hotkeys.rs`, `window/snippet_keys.rs`,
 `window/sendkeys.rs`). `[hotkeys]` in `config.toml` binds `volume` (key to
 `0..=100`, default `f6 = 10`, `"shift+f6" = 30`, `f7 = 60`, `"shift+f7" = 80`),
-`lofi` (default `"shift+f1"`), `snippets` (key to text typed into the active
-window, empty by default) and `remap` (default `insert = "ctrl+w"`,
-`capslock = "win+space"`). Empty values turn a group off, duplicate keys
-across all four groups are config errors, and edits take effect on reload
-(`App::update_hotkeys`).
+`lofi` (default `"shift+f1"`), `listen` (default `"shift+f2"`), `snippets` (key
+to text typed into the active window, empty by default) and `remap` (default
+`insert = "ctrl+w"`, `capslock = "win+space"`). Empty values turn a group off,
+duplicate keys across all five groups are config errors, and edits take effect
+on reload (`App::update_hotkeys`).
 
-Volume, Lofi and remap keys use `RegisterHotKey` with `MOD_NOREPEAT`.
+Volume, Lofi, Listen and remap keys use `RegisterHotKey` with `MOD_NOREPEAT`.
 `Hotkey::parse_remap_source` allows bare `capslock` for `remap` so Windows
 intercepts it without toggling Caps Lock. Volume hotkeys run
 `controls::audio::Audio::set_volume` on a `net::spawn` thread and post
 `AppEvent::VolumeHotkey` to show `PopupKind::Volume`. The Lofi hotkey routes
 `AppEvent::Lofi(LofiEvent::TogglePlayPause)` through `App::route_to_panels`,
 reaching `LofiPanel` even while closed or never opened (syncing `[lofi]` config
-first), and is omitted from registration when the Lofi tab is switched off.
+first), and is omitted from registration when the Lofi tab is switched off. The
+Listen hotkey routes `AppEvent::Listen(ListenEvent::ToggleEnabled)` the same
+way (toggling `[listen] enabled`, showing a `PopupKind::Note` through
+`take_popups`, and omitted when the Listen tab is off or in Store builds).
 Registered keys already owned by another app are logged with `log::debug`,
 retried via `TIMER_KEYS`, and reported once through `PopupKind::Error` while
 the remaining keys stay active.

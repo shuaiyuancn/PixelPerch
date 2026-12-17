@@ -567,12 +567,13 @@ impl App {
         }
     }
 
-    /// Registers volume, Lofi and remap hotkeys, retries any taken by another app,
+    /// Registers volume, Lofi, Listen and remap hotkeys, retries any taken by another app,
     /// and keeps the snippet keyboard hook in sync with `[hotkeys] snippets`.
     fn update_hotkeys(&mut self) {
         let hwnd = self.hwnd();
         let lofi_enabled = self.panels.iter().any(|p| p.id() == PanelId::Lofi);
-        let want = hotkey_bindings(&self.cfg.current.hotkeys, lofi_enabled);
+        let listen_enabled = self.panels.iter().any(|p| p.id() == PanelId::Listen);
+        let want = hotkey_bindings(&self.cfg.current.hotkeys, lofi_enabled, listen_enabled);
         let refused = self.hotkeys.sync(hwnd, &want);
         for key in &refused {
             if self.refused.is_new(key) {
@@ -634,6 +635,9 @@ impl App {
             }
             HotkeyAction::LofiToggle => {
                 self.route_to_panels(&AppEvent::Lofi(crate::lofi::LofiEvent::TogglePlayPause));
+            }
+            HotkeyAction::ListenToggle => {
+                self.route_to_panels(&AppEvent::Listen(crate::listen::ListenEvent::ToggleEnabled));
             }
             HotkeyAction::Remap { trigger, target } => {
                 sendkeys::send(&sendkeys::remap_inputs(trigger, target));

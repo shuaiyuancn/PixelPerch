@@ -21,6 +21,7 @@ use crate::i18n::tr;
 use crate::layout::RectF;
 use crate::log;
 use crate::panels::{Ctx, Panel, PanelId};
+use crate::popups::PopupKind;
 use crate::settings::edit::{save_key, toml_string};
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
@@ -139,6 +140,7 @@ pub struct ListenPanel {
     pin_bottom: bool,
     picker_scroll: f32,
     error: Option<&'static str>,
+    popups: Vec<PopupKind>,
 }
 
 impl ListenPanel {
@@ -172,6 +174,7 @@ impl ListenPanel {
             pin_bottom: true,
             picker_scroll: 0.0,
             error: None,
+            popups: Vec::new(),
         };
         panel.sync_worker(&tx);
         panel
@@ -197,6 +200,7 @@ impl ListenPanel {
             pin_bottom: true,
             picker_scroll: 0.0,
             error: None,
+            popups: Vec::new(),
         }
     }
 
@@ -245,6 +249,24 @@ impl ListenPanel {
 
     fn can_capture(&self) -> bool {
         self.has_key && !self.no_mic()
+    }
+
+    fn can_toggle(&self) -> bool {
+        self.can_capture() || self.cfg.enabled
+    }
+
+    fn toggle_enabled(&mut self, tx: &EventSender) -> bool {
+        if !self.can_toggle() {
+            return false;
+        }
+        self.error = None;
+        self.cfg.enabled = !self.cfg.enabled;
+        if !self.cfg.enabled {
+            self.pause = PauseMode::Active;
+        }
+        Self::save("enabled", if self.cfg.enabled { "true" } else { "false" });
+        self.sync_worker(tx);
+        true
     }
 
     fn is_paused(&self) -> bool {
@@ -307,7 +329,7 @@ impl ListenPanel {
             &TextStyle { size: 12.0, weight: 600, color: theme.text, ..TextStyle::default() },
         );
 
-        let can_toggle = self.can_capture() || self.cfg.enabled;
+        let can_toggle = self.can_toggle();
         let on = self.cfg.enabled && self.has_key && !self.no_mic();
         let pill_bg = if !can_toggle {
             faint(theme.text, 0x0C)
@@ -725,6 +747,24 @@ fn short_hhmm(time: &str) -> &str {
     }
 }
 
+/// Chooses the `(glyph, detail)` for the Listen hotkey popup after a toggle attempt.
+fn hotkey_popup(toggled: bool, enabled: bool, has_key: bool, no_mic: bool) -> (char, &'static str) {
+    if toggled && !enabled {
+        return (GLYPH_MIC_OFF, "Off");
+    }
+    if !has_key {
+        return (GLYPH_MIC_OFF, "No API key");
+    }
+    if no_mic {
+        return (GLYPH_MIC_OFF, "No microphone");
+    }
+    if enabled {
+        (GLYPH_MIC, "On")
+    } else {
+        (GLYPH_MIC_OFF, "Off")
+    }
+}
+
 impl Panel for ListenPanel {
     fn id(&self) -> PanelId {
         PanelId::Listen
@@ -761,15 +801,7 @@ impl Panel for ListenPanel {
     fn on_action(&mut self, a: &Action, ctx: &mut Ctx) -> bool {
         let Action::ListenTab(act) = a else { return false };
         match act {
-            ListenAction::ToggleEnabled => {
-                self.error = None;
-                self.cfg.enabled = !self.cfg.enabled;
-                if !self.cfg.enabled {
-                    self.pause = PauseMode::Active;
-                }
-                Self::save("enabled", if self.cfg.enabled { "true" } else { "false" });
-                self.sync_worker(ctx.tx);
-            }
+            ListenAction::ToggleEnabled => return self.toggle_enabled(ctx.tx),
             ListenAction::TogglePause => {
                 if !self.cfg.enabled || !self.can_capture() {
                     return false;
@@ -877,9 +909,29 @@ impl Panel for ListenPanel {
                     self.error = Some(*msg);
                     true
                 }
+                ListenEvent::ToggleEnabled => {
+                    let toggled = self.toggle_enabled(ctx.tx);
+                    // A microphone may have been plugged in since: the next press knows.
+                    #[cfg(not(feature = "store"))]
+                    if !toggled && self.no_mic() {
+                        capture::fetch_devices_async(ctx.tx.clone());
+                    }
+                    let (glyph, detail) =
+                        hotkey_popup(toggled, self.cfg.enabled, self.has_key, self.no_mic());
+                    self.popups.push(PopupKind::Note {
+                        glyph,
+                        title: tr("Listen").into(),
+                        detail: tr(detail).into(),
+                    });
+                    true
+                }
             },
             _ => false,
         }
+    }
+
+    fn take_popups(&mut self) -> Vec<PopupKind> {
+        std::mem::take(&mut self.popups)
     }
 
     fn on_wheel(&mut self, delta: i32) -> bool {
@@ -906,6 +958,21 @@ impl Panel for ListenPanel {
 mod tests {
     use super::*;
     use crate::ui::painter::shot;
+
+    #[test]
+    fn hotkey_popup_reports_result_and_blocking_reasons() {
+        assert_eq!(hotkey_popup(true, true, true, false), (GLYPH_MIC, "On"));
+        assert_eq!(hotkey_popup(true, false, true, false), (GLYPH_MIC_OFF, "Off"));
+        // Turning Listen off still reports Off even if key or mic went away.
+        assert_eq!(hotkey_popup(true, false, false, false), (GLYPH_MIC_OFF, "Off"));
+        assert_eq!(hotkey_popup(true, false, true, true), (GLYPH_MIC_OFF, "Off"));
+        // Refused start reports why it cannot start.
+        assert_eq!(hotkey_popup(false, false, false, false), (GLYPH_MIC_OFF, "No API key"));
+        assert_eq!(hotkey_popup(false, false, true, true), (GLYPH_MIC_OFF, "No microphone"));
+        assert_eq!(hotkey_popup(false, false, false, true), (GLYPH_MIC_OFF, "No API key"));
+        // Stale key discovered missing during sync_worker.
+        assert_eq!(hotkey_popup(true, true, false, false), (GLYPH_MIC_OFF, "No API key"));
+    }
 
     #[test]
     fn layout_keeps_every_control_inside_area_at_usual_and_narrow_widths() {

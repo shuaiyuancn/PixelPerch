@@ -1,7 +1,7 @@
-//! Global hotkeys: fixed-level volume shortcuts, Lofi play/pause and key
-//! remaps, registered with Windows on the overlay window. Text snippets are
-//! handled by `window/snippet_keys.rs` through a low-level keyboard hook
-//! because Windows reserves most `Ctrl+Win` chords.
+//! Global hotkeys: fixed-level volume shortcuts, Lofi play/pause, Listen
+//! on/off and key remaps, registered with Windows on the overlay window. Text
+//! snippets are handled by `window/snippet_keys.rs` through a low-level
+//! keyboard hook because Windows reserves most `Ctrl+Win` chords.
 
 use std::fmt;
 
@@ -20,6 +20,8 @@ pub enum HotkeyAction {
     Volume(u8),
     /// Toggle Lofi playback.
     LofiToggle,
+    /// Toggle Listen on or off.
+    ListenToggle,
     /// Send `target` as a key chord after releasing `trigger`'s modifiers.
     Remap { trigger: Hotkey, target: Hotkey },
 }
@@ -131,14 +133,23 @@ impl fmt::Display for Hotkey {
 }
 
 /// Maps a hotkey to the `RegisterHotKey` action configured for it, if any.
-/// When the Lofi tab is switched off, the Lofi key maps to `None`. Snippets
-/// are handled by the low-level keyboard hook (`snippet_keys`) and return `None`.
-pub fn action_for(cfg: &HotkeysCfg, key: Hotkey, lofi_enabled: bool) -> Option<HotkeyAction> {
+/// When the Lofi or Listen tab is switched off, its key maps to `None`.
+/// Snippets are handled by the low-level keyboard hook (`snippet_keys`) and
+/// return `None`.
+pub fn action_for(
+    cfg: &HotkeysCfg,
+    key: Hotkey,
+    lofi_enabled: bool,
+    listen_enabled: bool,
+) -> Option<HotkeyAction> {
     if let Some(&level) = cfg.volume.get(&key) {
         return Some(HotkeyAction::Volume(level));
     }
     if lofi_enabled && cfg.lofi == Some(key) {
         return Some(HotkeyAction::LofiToggle);
+    }
+    if listen_enabled && cfg.listen == Some(key) {
+        return Some(HotkeyAction::ListenToggle);
     }
     if let Some(&target) = cfg.remap.get(&key) {
         return Some(HotkeyAction::Remap { trigger: key, target });
@@ -146,9 +157,14 @@ pub fn action_for(cfg: &HotkeysCfg, key: Hotkey, lofi_enabled: bool) -> Option<H
     None
 }
 
-/// Active `RegisterHotKey` bindings for the current config (volume, Lofi and
-/// remaps). Snippets are omitted because they use `snippet_keys` instead.
-pub fn bindings(cfg: &HotkeysCfg, lofi_enabled: bool) -> Vec<(Hotkey, HotkeyAction)> {
+/// Active `RegisterHotKey` bindings for the current config (volume, Lofi,
+/// Listen and remaps). Snippets are omitted because they use `snippet_keys`
+/// instead.
+pub fn bindings(
+    cfg: &HotkeysCfg,
+    lofi_enabled: bool,
+    listen_enabled: bool,
+) -> Vec<(Hotkey, HotkeyAction)> {
     let mut out: Vec<(Hotkey, HotkeyAction)> = cfg
         .volume
         .iter()
@@ -159,6 +175,13 @@ pub fn bindings(cfg: &HotkeysCfg, lofi_enabled: bool) -> Vec<(Hotkey, HotkeyActi
         && !cfg.volume.contains_key(&key)
     {
         out.push((key, HotkeyAction::LofiToggle));
+    }
+    if listen_enabled
+        && let Some(key) = cfg.listen
+        && !cfg.volume.contains_key(&key)
+        && (!lofi_enabled || cfg.lofi != Some(key))
+    {
+        out.push((key, HotkeyAction::ListenToggle));
     }
     for (&key, &target) in &cfg.remap {
         out.push((key, HotkeyAction::Remap { trigger: key, target }));
@@ -274,6 +297,7 @@ mod tests {
         assert_eq!(Hotkey::parse("f7").unwrap().to_string(), "F7");
         assert_eq!(Hotkey::parse("shift+f7").unwrap().to_string(), "Shift+F7");
         assert_eq!(Hotkey::parse("shift+f1").unwrap().to_string(), "Shift+F1");
+        assert_eq!(Hotkey::parse("shift+f2").unwrap().to_string(), "Shift+F2");
         assert_eq!(Hotkey::parse("alt+space").unwrap().to_string(), "Alt+Space");
         assert_eq!(Hotkey::parse(" Ctrl + Shift + x ").unwrap().to_string(), "Ctrl+Shift+X");
         assert_eq!(Hotkey::parse("ctrl+printscreen").unwrap().to_string(), "Ctrl+Print Screen");
@@ -313,7 +337,7 @@ mod tests {
     }
 
     #[test]
-    fn action_for_maps_volume_lofi_and_remaps_and_skips_snippets() {
+    fn action_for_maps_volume_lofi_listen_and_remaps_and_skips_snippets() {
         let mut cfg = HotkeysCfg::default();
         let snip = Hotkey::parse("ctrl+win+0").unwrap();
         cfg.snippets.insert(snip, "example".into());
@@ -323,40 +347,57 @@ mod tests {
         let f7 = Hotkey::parse("f7").unwrap();
         let sf7 = Hotkey::parse("shift+f7").unwrap();
         let sf1 = Hotkey::parse("shift+f1").unwrap();
+        let sf2 = Hotkey::parse("shift+f2").unwrap();
         let ins = Hotkey::parse_remap_source("insert").unwrap();
         let caps = Hotkey::parse_remap_source("capslock").unwrap();
         let f8 = Hotkey::parse("f8").unwrap();
 
-        assert_eq!(action_for(&cfg, f6, true), Some(HotkeyAction::Volume(10)));
-        assert_eq!(action_for(&cfg, sf6, true), Some(HotkeyAction::Volume(30)));
-        assert_eq!(action_for(&cfg, f7, true), Some(HotkeyAction::Volume(60)));
-        assert_eq!(action_for(&cfg, sf7, true), Some(HotkeyAction::Volume(80)));
-        assert_eq!(action_for(&cfg, sf1, true), Some(HotkeyAction::LofiToggle));
-        assert_eq!(action_for(&cfg, sf1, false), None, "Lofi off: key does nothing");
-        assert_eq!(action_for(&cfg, snip, true), None, "snippets use the keyboard hook, not RegisterHotKey");
+        assert_eq!(action_for(&cfg, f6, true, true), Some(HotkeyAction::Volume(10)));
+        assert_eq!(action_for(&cfg, sf6, true, true), Some(HotkeyAction::Volume(30)));
+        assert_eq!(action_for(&cfg, f7, true, true), Some(HotkeyAction::Volume(60)));
+        assert_eq!(action_for(&cfg, sf7, true, true), Some(HotkeyAction::Volume(80)));
+        assert_eq!(action_for(&cfg, sf1, true, true), Some(HotkeyAction::LofiToggle));
+        assert_eq!(action_for(&cfg, sf1, false, true), None, "Lofi off: key does nothing");
+        assert_eq!(action_for(&cfg, sf2, true, true), Some(HotkeyAction::ListenToggle));
+        assert_eq!(action_for(&cfg, sf2, true, false), None, "Listen off: key does nothing");
         assert_eq!(
-            action_for(&cfg, ins, true),
+            action_for(&cfg, snip, true, true),
+            None,
+            "snippets use the keyboard hook, not RegisterHotKey"
+        );
+        assert_eq!(
+            action_for(&cfg, ins, true, true),
             Some(HotkeyAction::Remap { trigger: ins, target: Hotkey::parse("ctrl+w").unwrap() })
         );
         assert_eq!(
-            action_for(&cfg, caps, true),
+            action_for(&cfg, caps, true, true),
             Some(HotkeyAction::Remap { trigger: caps, target: Hotkey::parse("win+space").unwrap() })
         );
-        assert_eq!(action_for(&cfg, f8, true), None, "unbound key");
+        assert_eq!(action_for(&cfg, f8, true, true), None, "unbound key");
     }
 
     #[test]
-    fn bindings_omits_lofi_when_tab_is_off_and_excludes_snippets() {
+    fn bindings_omits_lofi_and_listen_when_tabs_are_off_and_excludes_snippets() {
         let mut cfg = HotkeysCfg::default();
         let snip = Hotkey::parse("ctrl+win+0").unwrap();
         cfg.snippets.insert(snip, "example".into());
 
-        let on = bindings(&cfg, true);
-        let off = bindings(&cfg, false);
-        assert_eq!(on.len(), 7);
-        assert_eq!(off.len(), 6);
-        assert!(on.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
-        assert!(!off.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
-        assert!(!on.iter().any(|(k, _)| *k == snip));
+        let both = bindings(&cfg, true, true);
+        let no_lofi = bindings(&cfg, false, true);
+        let no_listen = bindings(&cfg, true, false);
+        let neither = bindings(&cfg, false, false);
+        assert_eq!(both.len(), 8);
+        assert_eq!(no_lofi.len(), 7);
+        assert_eq!(no_listen.len(), 7);
+        assert_eq!(neither.len(), 6);
+        assert!(both.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
+        assert!(both.iter().any(|(_, a)| *a == HotkeyAction::ListenToggle));
+        assert!(!no_lofi.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
+        assert!(no_lofi.iter().any(|(_, a)| *a == HotkeyAction::ListenToggle));
+        assert!(no_listen.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
+        assert!(!no_listen.iter().any(|(_, a)| *a == HotkeyAction::ListenToggle));
+        assert!(!neither.iter().any(|(_, a)| *a == HotkeyAction::LofiToggle));
+        assert!(!neither.iter().any(|(_, a)| *a == HotkeyAction::ListenToggle));
+        assert!(!both.iter().any(|(k, _)| *k == snip));
     }
 }

@@ -56,7 +56,7 @@ pub enum PauseMode {
     Until(NaiveDateTime),
 }
 
-/// Events sent from the Listen worker/upload threads to the UI thread.
+/// Events sent from the Listen worker/upload threads or the Listen hotkey to the UI thread.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ListenEvent {
     Status(ListenStatus),
@@ -64,6 +64,8 @@ pub enum ListenEvent {
     TranscriptUpdated(Vec<TranscriptLine>),
     AutoResumed,
     Error(&'static str),
+    /// Global Listen hotkey toggled capture on or off.
+    ToggleEnabled,
 }
 
 /// Local date-time for "8:00 tomorrow" relative to `now`.
