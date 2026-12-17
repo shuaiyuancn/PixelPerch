@@ -431,7 +431,10 @@ both `panel_ids` and Settings.
   left = mic / "Me", right = loopback / "Others"), runs the 30 ms frame RMS/ZCR
   VAD and 60 s sliding window with 3 s overlap (`listen/vad.rs`), and dispatches
   speech windows to Gemini `v1beta` (`listen/gemini.rs`) on bounded `net::spawn`
-  upload threads.
+  upload threads. Switching Listen off or pausing drains and closes both
+  streams immediately and flushes any buffered partial window with new speech
+  after the already-sent overlap (`Segmenter::flush`), without counting against
+  `MAX_PENDING_UPLOADS`.
 - Diarized turns are attributed to `Me`, `Others`, `Others (spk:N)` or
   `Speaker N` from channel RMS energy and appended in Buddy's Markdown format to
   `%USERPROFILE%\.pixelperch\transcripts\YYYY-MM-DD.md` (`listen/transcript.rs`),

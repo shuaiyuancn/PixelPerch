@@ -431,6 +431,72 @@ fn cap_tail(buf: &mut Vec<f32>, max_samples: usize) {
     }
 }
 
+/// Caps stale backlog, takes buffered mic/speaker chunks, and mixes them into
+/// standardized 16 kHz stereo. When `pad_silence` is true and both buffers are
+/// empty, pads 1 second of silence so the sliding window advances.
+fn mix_step(
+    step_mic: &mut Vec<f32>,
+    mic_sr: u32,
+    step_spk: &mut Vec<f32>,
+    spk_sr: u32,
+    pad_silence: bool,
+) -> Vec<[f32; 2]> {
+    cap_tail(step_mic, mic_sr as usize * MAX_STEP_SEC);
+    cap_tail(step_spk, spk_sr as usize * MAX_STEP_SEC);
+
+    let mut mic_chunk = std::mem::take(step_mic);
+    let spk_chunk = std::mem::take(step_spk);
+    if mic_chunk.is_empty() && spk_chunk.is_empty() {
+        if pad_silence {
+            mic_chunk.resize(TARGET_SAMPLE_RATE as usize, 0.0);
+        } else {
+            return Vec::new();
+        }
+    }
+
+    mixer::mix_and_standardize(&mic_chunk, mic_sr, &spk_chunk, spk_sr, TARGET_SAMPLE_RATE)
+}
+
+/// Final drain when switching off or pausing: drains any sub-second WASAPI
+/// samples, closes both streams immediately, mixes without padding silence,
+/// uploads any completed windows and the partial buffer if it has new speech,
+/// and leaves buffers/segmenter reset. Sends no `ListenStatus`.
+#[allow(clippy::too_many_arguments)]
+fn flush_and_stop(
+    mic: &mut Option<WasapiStream>,
+    spk: &mut Option<WasapiStream>,
+    step_mic: &mut Vec<f32>,
+    step_spk: &mut Vec<f32>,
+    segmenter: &mut Segmenter,
+    shared: &Arc<Shared>,
+    api_key: &str,
+    model: &str,
+    tx: &EventSender,
+) {
+    let mic_sr = mic.as_ref().map_or(TARGET_SAMPLE_RATE, |m| m.fmt.sample_rate);
+    let spk_sr = spk.as_ref().map_or(48_000, |s| s.fmt.sample_rate);
+    if let Some(m) = mic.as_ref() {
+        let _ = m.drain(step_mic);
+    }
+    if let Some(s) = spk.as_ref() {
+        let _ = s.drain(step_spk);
+    }
+    // Drop streams before encoding/uploading so the microphone closes promptly.
+    *mic = None;
+    *spk = None;
+
+    let mixed = mix_step(step_mic, mic_sr, step_spk, spk_sr, false);
+    if !mixed.is_empty() {
+        let outcome = segmenter.feed(&mixed);
+        for window in outcome.segments {
+            dispatch_upload(shared, api_key, model, window, tx, true);
+        }
+    }
+    if let Some(tail) = segmenter.flush() {
+        dispatch_upload(shared, api_key, model, tail, tx, true);
+    }
+}
+
 fn worker_main(shared: Arc<Shared>, tx: EventSender) {
     let Ok(enumerator) = (unsafe { CoCreateInstance::<_, IMMDeviceEnumerator>(&MMDeviceEnumerator, None, CLSCTX_ALL) }) else {
         tx.send(AppEvent::Listen(ListenEvent::Status(ListenStatus::NoMicrophone)));
@@ -476,11 +542,17 @@ fn worker_main(shared: Arc<Shared>, tx: EventSender) {
         // Check pause / scheduled auto-resume at 8:00 tomorrow.
         match cfg_now.pause {
             PauseMode::Indefinite => {
-                mic = None;
-                spk = None;
-                step_mic.clear();
-                step_spk.clear();
-                segmenter.reset();
+                flush_and_stop(
+                    &mut mic,
+                    &mut spk,
+                    &mut step_mic,
+                    &mut step_spk,
+                    &mut segmenter,
+                    &shared,
+                    &api_key,
+                    &cfg_now.model,
+                    &tx,
+                );
                 send_status(ListenStatus::Paused);
                 shared.wake.wait_ms(INFINITE);
                 last_tick = Instant::now();
@@ -490,11 +562,17 @@ fn worker_main(shared: Arc<Shared>, tx: EventSender) {
             PauseMode::Until(resume_at) => {
                 let now_local = Local::now().naive_local();
                 if now_local < resume_at {
-                    mic = None;
-                    spk = None;
-                    step_mic.clear();
-                    step_spk.clear();
-                    segmenter.reset();
+                    flush_and_stop(
+                        &mut mic,
+                        &mut spk,
+                        &mut step_mic,
+                        &mut step_spk,
+                        &mut segmenter,
+                        &shared,
+                        &api_key,
+                        &cfg_now.model,
+                        &tx,
+                    );
                     send_status(ListenStatus::PausedUntil);
                     let remaining_ms = (resume_at - now_local)
                         .num_milliseconds()
@@ -595,22 +673,7 @@ fn worker_main(shared: Arc<Shared>, tx: EventSender) {
             let mic_sr = mic.as_ref().map_or(TARGET_SAMPLE_RATE, |m| m.fmt.sample_rate);
             let spk_sr = spk.as_ref().map_or(48_000, |s| s.fmt.sample_rate);
 
-            cap_tail(&mut step_mic, mic_sr as usize * MAX_STEP_SEC);
-            cap_tail(&mut step_spk, spk_sr as usize * MAX_STEP_SEC);
-
-            let mut mic_chunk = std::mem::take(&mut step_mic);
-            let spk_chunk = std::mem::take(&mut step_spk);
-            if mic_chunk.is_empty() && spk_chunk.is_empty() {
-                mic_chunk.resize(TARGET_SAMPLE_RATE as usize, 0.0);
-            }
-
-            let mixed = mixer::mix_and_standardize(
-                &mic_chunk,
-                mic_sr,
-                &spk_chunk,
-                spk_sr,
-                TARGET_SAMPLE_RATE,
-            );
+            let mixed = mix_step(&mut step_mic, mic_sr, &mut step_spk, spk_sr, true);
             let outcome = segmenter.feed(&mixed);
             send_status(if outcome.speech_active {
                 ListenStatus::SpeechHeard
@@ -619,11 +682,27 @@ fn worker_main(shared: Arc<Shared>, tx: EventSender) {
             });
 
             for window in outcome.segments {
-                dispatch_upload(&shared, &api_key, &cfg_now.model, window, &tx);
+                dispatch_upload(&shared, &api_key, &cfg_now.model, window, &tx, false);
             }
         }
 
         shared.wake.wait_ms(POLL_INTERVAL_MS);
+    }
+
+    // Flush any speech still waiting in the buffer when switched off.
+    if let Some(api_key) = gemini::api_key() {
+        let model = lock_cfg(&shared).model.clone();
+        flush_and_stop(
+            &mut mic,
+            &mut spk,
+            &mut step_mic,
+            &mut step_spk,
+            &mut segmenter,
+            &shared,
+            &api_key,
+            &model,
+            &tx,
+        );
     }
     // `mic` and `spk` stop and close cleanly on drop.
 }
@@ -634,9 +713,10 @@ fn dispatch_upload(
     model: &str,
     stereo_pcm: Vec<[f32; 2]>,
     tx: &EventSender,
+    force: bool,
 ) {
     let prev = shared.pending_uploads.fetch_add(1, Ordering::AcqRel);
-    if prev >= MAX_PENDING_UPLOADS {
+    if !force && prev >= MAX_PENDING_UPLOADS {
         shared.pending_uploads.fetch_sub(1, Ordering::AcqRel);
         log::debug("listen: too many transcriptions in flight; skipping segment");
         return;

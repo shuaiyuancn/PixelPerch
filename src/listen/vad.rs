@@ -132,6 +132,8 @@ pub struct Segmenter {
     hangover_steps: u32,
     vad: VoiceActivityDetector,
     buffer: Vec<[f32; 2]>,
+    /// Leading samples in `buffer` that were already uploaded as the overlap of the previous window.
+    sent_prefix: usize,
     speech_active: bool,
     hangover_left: u32,
 }
@@ -148,6 +150,7 @@ impl Segmenter {
             hangover_steps: DEFAULT_HANGOVER_STEPS,
             vad,
             buffer: Vec::new(),
+            sent_prefix: 0,
             speech_active: false,
             hangover_left: 0,
         }
@@ -165,8 +168,22 @@ impl Segmenter {
     /// Discards buffered audio and resets live speech state (used on pause/resume/stall).
     pub fn reset(&mut self) {
         self.buffer.clear();
+        self.sent_prefix = 0;
         self.speech_active = false;
         self.hangover_left = 0;
+    }
+
+    /// Returns any buffered partial window that contains speech after the
+    /// already-sent overlap, and leaves the segmenter reset.
+    pub fn flush(&mut self) -> Option<Vec<[f32; 2]>> {
+        let buf = std::mem::take(&mut self.buffer);
+        let sent = self.sent_prefix.min(buf.len());
+        self.reset();
+        let new_part = &buf[sent..];
+        if new_part.is_empty() || !self.vad.is_speech_present_stereo(new_part, self.sample_rate) {
+            return None;
+        }
+        Some(buf)
     }
 
     /// Appends a standardized stereo chunk, updates the live speech indicator,
@@ -191,7 +208,10 @@ impl Segmenter {
             let advance = (self.window_samples - self.overlap_samples).max(1);
             self.buffer.drain(..advance);
             if self.vad.is_speech_present_stereo(&window, self.sample_rate) {
+                self.sent_prefix = self.window_samples - advance;
                 segments.push(window);
+            } else {
+                self.sent_prefix = self.sent_prefix.saturating_sub(advance);
             }
         }
 
@@ -298,5 +318,54 @@ mod tests {
             assert!(seg.feed(&silent_sec).speech_active);
         }
         assert!(!seg.feed(&silent_sec).speech_active);
+    }
+
+    #[test]
+    fn flush_returns_partial_window_with_speech_and_drops_silence() {
+        let silent_sec = vec![[0.0f32; 2]; 16_000];
+        let speech_sec: Vec<[f32; 2]> = sine_wave(440.0, 1.0, 16_000, 0.3)
+            .into_iter()
+            .map(|s| [s, 0.0])
+            .collect();
+
+        let mut seg = Segmenter::new(16_000, 5, 1, VoiceActivityDetector::default());
+        seg.feed(&silent_sec);
+        seg.feed(&speech_sec);
+        let flushed = seg.flush().expect("partial window with speech is returned");
+        assert_eq!(flushed.len(), 2 * 16_000);
+        assert_eq!(seg.flush(), None, "a second flush gives None");
+
+        // Silence-only partial window gives None.
+        seg.feed(&silent_sec);
+        seg.feed(&silent_sec);
+        assert_eq!(seg.flush(), None);
+    }
+
+    #[test]
+    fn flush_skips_already_sent_overlap_but_includes_it_when_new_speech_follows() {
+        let silent_sec = vec![[0.0f32; 2]; 16_000];
+        let speech_sec: Vec<[f32; 2]> = sine_wave(440.0, 1.0, 16_000, 0.3)
+            .into_iter()
+            .map(|s| [s, 0.0])
+            .collect();
+
+        // 3 s window, 1 s overlap: feed [silence, silence, speech] -> emitted, 1 s speech remains as sent overlap.
+        let mut seg = Segmenter::new(16_000, 3, 1, VoiceActivityDetector::default());
+        seg.feed(&silent_sec);
+        seg.feed(&silent_sec);
+        assert_eq!(seg.feed(&speech_sec).segments.len(), 1);
+        // Only silence after the already-sent overlap -> flush returns None.
+        seg.feed(&silent_sec);
+        assert_eq!(seg.flush(), None);
+
+        // Same setup, but new speech arrives after the overlap -> flush returns overlap + new speech.
+        let mut seg = Segmenter::new(16_000, 3, 1, VoiceActivityDetector::default());
+        seg.feed(&silent_sec);
+        seg.feed(&silent_sec);
+        assert_eq!(seg.feed(&speech_sec).segments.len(), 1);
+        seg.feed(&speech_sec);
+        let flushed = seg.flush().expect("new speech after overlap triggers flush");
+        assert_eq!(flushed.len(), 2 * 16_000, "flushed buffer includes the overlap");
+        assert_eq!(seg.flush(), None, "second flush after reset gives None");
     }
 }
