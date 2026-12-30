@@ -885,9 +885,7 @@ impl App {
         self.keep_room();
         self.update_volume_keys();
         self.update_line_glow();
-        if size != SizeClass::Expanded {
-            self.update_display_awake(false);
-        }
+        self.update_display_awake();
         Ok(())
     }
 
@@ -1142,17 +1140,11 @@ impl App {
         self.redraw();
         self.look_at_wallpaper(false);
         let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
-        let inside = self.cursor_inside();
-        if inside {
-            self.track_leave();
-        }
-        self.update_display_awake(inside);
     }
 
     fn collapse(&mut self) {
         self.collapse_pending = false;
         self.held_until = None;
-        self.update_display_awake(false);
         if self.size != SizeClass::Expanded {
             return;
         }
@@ -1519,16 +1511,14 @@ impl App {
             p.on_visibility(show);
         }
         self.update_line_glow();
-        if !show {
-            self.update_display_awake(false);
-        }
+        self.update_display_awake();
     }
 
-    /// Keeps the monitor awake only while the island is open, visible and under
-    /// the pointer; calls Windows only on a state change.
-    fn update_display_awake(&mut self, pointer_inside: bool) {
+    /// Keeps the monitor awake while the island is open and visible, with or
+    /// without the pointer; calls Windows only on a state change.
+    fn update_display_awake(&mut self) {
         let visible = !self.paused && self.presence != Presence::Hidden;
-        let want = keeps_display_on(self.size, visible, pointer_inside);
+        let want = keeps_display_on(self.size, visible);
         if want == self.display_awake {
             return;
         }
@@ -1626,8 +1616,6 @@ impl App {
             self.dwell.update(inside, now, delay);
             if inside {
                 self.held_until = None;
-            } else {
-                self.update_display_awake(false);
             }
             if !inside && !self.collapse_pending && !held_open(self.held_until, now) && !self.panels[self.active].holds_open() {
                 self.schedule_collapse();
@@ -1846,7 +1834,6 @@ impl App {
                 if self.size == SizeClass::Expanded && self.dragging.is_none() && !self.pressed_in && touch::from_finger() {
                     self.press = None;
                     self.touch = Some(TouchDrag::new(x, y, y < TAB_ROW_HEIGHT));
-                    self.update_display_awake(false);
                     unsafe {
                         SetCapture(self.hwnd());
                     }
@@ -2002,9 +1989,6 @@ impl App {
                 self.press = None;
                 // A finger kept the island open; with it gone, close as a
                 // pointer that left would.
-                if !self.cursor_inside() {
-                    self.update_display_awake(false);
-                }
                 if self.touch.take().is_some() && !self.cursor_inside() {
                     self.schedule_collapse();
                 }
@@ -2013,9 +1997,6 @@ impl App {
             WM_MOUSEMOVE if self.tab_drag.is_some() => {
                 let (x, _) = self.dip_from_lparam(lparam);
                 self.drag_tab(x);
-                if !self.cursor_inside() {
-                    self.update_display_awake(false);
-                }
                 Some(LRESULT(0))
             }
             WM_MOUSEMOVE if self.pressed_in => {
@@ -2035,12 +2016,10 @@ impl App {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
                 }
                 self.track_leave();
-                self.update_display_awake(!touch::from_finger());
                 Some(LRESULT(0))
             }
             WM_MOUSELEAVE => {
                 self.tracking_leave = false;
-                self.update_display_awake(false);
                 self.schedule_collapse();
                 Some(LRESULT(0))
             }
@@ -2227,7 +2206,9 @@ impl App {
 
 impl Drop for App {
     fn drop(&mut self) {
-        self.update_display_awake(false);
+        if std::mem::take(&mut self.display_awake) {
+            set_display_awake(false);
+        }
         taskbar::shutdown();
         foreground::stop();
         popup::osd::stop();

@@ -127,10 +127,10 @@ impl HoverDwell {
     }
 }
 
-/// Whether the island should keep the monitor awake: only while it is visible,
-/// open (`SizeClass::Expanded`) and the mouse pointer is over it.
-pub fn keeps_display_on(size: SizeClass, visible: bool, pointer_inside: bool) -> bool {
-    visible && size == SizeClass::Expanded && pointer_inside
+/// Whether the island should keep the monitor awake: while it is visible and
+/// open (`SizeClass::Expanded`), wherever the pointer is.
+pub fn keeps_display_on(size: SizeClass, visible: bool) -> bool {
+    visible && size == SizeClass::Expanded
 }
 
 /// The area that counts as "on the island" while it is open: its window
@@ -309,17 +309,13 @@ mod tests {
     }
 
     #[test]
-    fn display_stays_on_only_when_open_visible_and_pointed_at() {
-        assert!(keeps_display_on(SizeClass::Expanded, true, true));
-        // Open without the pointer (e.g. holds_open, finger, tab drag) does not hold the display.
-        assert!(!keeps_display_on(SizeClass::Expanded, true, false));
+    fn display_stays_on_while_the_island_is_open_and_visible() {
+        assert!(keeps_display_on(SizeClass::Expanded, true));
         // Hidden or paused never holds the display.
-        assert!(!keeps_display_on(SizeClass::Expanded, false, true));
-        assert!(!keeps_display_on(SizeClass::Expanded, false, false));
-        // Closed sizes and popups never hold the display, even under the pointer.
+        assert!(!keeps_display_on(SizeClass::Expanded, false));
+        // Closed sizes and popups never hold the display.
         for other in [SizeClass::Slim, SizeClass::Idle, SizeClass::Collapsed, SizeClass::Music, SizeClass::Level, SizeClass::Popup] {
-            assert!(!keeps_display_on(other, true, true), "{other:?}");
-            assert!(!keeps_display_on(other, true, false), "{other:?}");
+            assert!(!keeps_display_on(other, true), "{other:?}");
         }
     }
 }

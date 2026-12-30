@@ -128,9 +128,8 @@ turn, it pulses faster in orange (`#FF9500`), taking priority over Listen. All t
 with `[island] line_colour`, `line_listening_colour` and `line_waiting_colour`
 (`#RRGGBB`).
 
-**Stay awake**: while the island is open and the mouse pointer is over it,
-Windows will not turn the monitor off. Move the pointer away or close the
-island and the normal display timeout applies again.
+**Stay awake**: while the island is open, Windows will not turn the monitor
+off. Once it closes, the normal display timeout applies again.
 
 *The pictures are drawn by the app itself with made-up content.*
 
