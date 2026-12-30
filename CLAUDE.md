@@ -62,6 +62,16 @@ are configured via `[island] line_colour` (unset keeps the theme),
 `line_listening_colour` (`#FF3B30`) and `line_waiting_colour` (`#FF9500`), and
 exposed as swatch rows in Settings, Appearance.
 
+**Keeping the display awake.** While the island is visible, expanded
+(`SizeClass::Expanded`) and the mouse pointer is over it, `App` holds the
+monitor on by calling `SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED)`
+on the UI thread, and releases it with `SetThreadExecutionState(ES_CONTINUOUS)`
+as soon as the pointer leaves, or on collapse, pause, hide or quit.
+`presence::keeps_display_on` decides the state and `App::display_awake` keeps
+the Win32 call to state changes only. Islands held open without the pointer
+(a panel's `holds_open`, a finger or a tab drag outside the island) do not hold
+the display on.
+
 **Panels.** Each tab implements `Panel` (`src/panels/mod.rs`): `draw`,
 `on_open`, `on_close`, `on_action`, `on_event`, and more with defaults
 (`on_press` and `on_press_move` for selecting text, `on_hover` for what the

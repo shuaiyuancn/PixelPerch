@@ -11,6 +11,7 @@ use std::sync::mpsc::Receiver;
 
 use windows::Foundation::Numerics::Vector2;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows::Win32::System::Power::{ES_CONTINUOUS, ES_DISPLAY_REQUIRED, SetThreadExecutionState};
 use windows::Win32::System::SystemInformation::GetTickCount64;
 use windows::Win32::UI::Input::Ime::{GCS_COMPSTR, GCS_RESULTSTR, IME_COMPOSITION_STRING, ISC_SHOWUICOMPOSITIONWINDOW, ImmGetCompositionStringW, ImmGetContext, ImmReleaseContext};
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VIRTUAL_KEY, VK_BACK, VK_LWIN};
@@ -39,7 +40,7 @@ use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::setup::identity::Outcome;
 use crate::popups::{self as popup, PopupKind, PopupQueue};
 use crate::preview::{Preview, Signal};
-use crate::presence::{HoverDwell, LineState, Presence, catch_zone, hover_zone, line_look, line_state, presence, rest_size};
+use crate::presence::{HoverDwell, LineState, Presence, catch_zone, hover_zone, keeps_display_on, line_look, line_state, presence, rest_size};
 use crate::render::device::RenderDevice;
 use crate::render::image::decode_art;
 use crate::render::island::IslandVisual;
@@ -145,6 +146,8 @@ pub struct App {
     polling: bool,
     tracking_leave: bool,
     collapse_pending: bool,
+    /// Whether this thread is currently asking Windows to keep the display on.
+    display_awake: bool,
     panels: Vec<Box<dyn Panel>>,
     active: usize,
     hits: Vec<HitRegion>,
@@ -452,6 +455,7 @@ impl App {
             polling: false,
             tracking_leave: false,
             collapse_pending: false,
+            display_awake: false,
             panels,
             active: 0,
             hits: Vec::new(),
@@ -881,6 +885,9 @@ impl App {
         self.keep_room();
         self.update_volume_keys();
         self.update_line_glow();
+        if size != SizeClass::Expanded {
+            self.update_display_awake(false);
+        }
         Ok(())
     }
 
@@ -1135,11 +1142,17 @@ impl App {
         self.redraw();
         self.look_at_wallpaper(false);
         let _ = self.visual.fade_content(1.0, FADE_IN_MS, FADE_IN_DELAY_MS);
+        let inside = self.cursor_inside();
+        if inside {
+            self.track_leave();
+        }
+        self.update_display_awake(inside);
     }
 
     fn collapse(&mut self) {
         self.collapse_pending = false;
         self.held_until = None;
+        self.update_display_awake(false);
         if self.size != SizeClass::Expanded {
             return;
         }
@@ -1506,6 +1519,21 @@ impl App {
             p.on_visibility(show);
         }
         self.update_line_glow();
+        if !show {
+            self.update_display_awake(false);
+        }
+    }
+
+    /// Keeps the monitor awake only while the island is open, visible and under
+    /// the pointer; calls Windows only on a state change.
+    fn update_display_awake(&mut self, pointer_inside: bool) {
+        let visible = !self.paused && self.presence != Presence::Hidden;
+        let want = keeps_display_on(self.size, visible, pointer_inside);
+        if want == self.display_awake {
+            return;
+        }
+        self.display_awake = want;
+        set_display_awake(want);
     }
 
     fn set_polling(&mut self, on: bool) {
@@ -1598,6 +1626,8 @@ impl App {
             self.dwell.update(inside, now, delay);
             if inside {
                 self.held_until = None;
+            } else {
+                self.update_display_awake(false);
             }
             if !inside && !self.collapse_pending && !held_open(self.held_until, now) && !self.panels[self.active].holds_open() {
                 self.schedule_collapse();
@@ -1816,6 +1846,7 @@ impl App {
                 if self.size == SizeClass::Expanded && self.dragging.is_none() && !self.pressed_in && touch::from_finger() {
                     self.press = None;
                     self.touch = Some(TouchDrag::new(x, y, y < TAB_ROW_HEIGHT));
+                    self.update_display_awake(false);
                     unsafe {
                         SetCapture(self.hwnd());
                     }
@@ -1971,6 +2002,9 @@ impl App {
                 self.press = None;
                 // A finger kept the island open; with it gone, close as a
                 // pointer that left would.
+                if !self.cursor_inside() {
+                    self.update_display_awake(false);
+                }
                 if self.touch.take().is_some() && !self.cursor_inside() {
                     self.schedule_collapse();
                 }
@@ -1979,6 +2013,9 @@ impl App {
             WM_MOUSEMOVE if self.tab_drag.is_some() => {
                 let (x, _) = self.dip_from_lparam(lparam);
                 self.drag_tab(x);
+                if !self.cursor_inside() {
+                    self.update_display_awake(false);
+                }
                 Some(LRESULT(0))
             }
             WM_MOUSEMOVE if self.pressed_in => {
@@ -1998,10 +2035,12 @@ impl App {
                     let _ = KillTimer(Some(self.hwnd()), TIMER_COLLAPSE);
                 }
                 self.track_leave();
+                self.update_display_awake(!touch::from_finger());
                 Some(LRESULT(0))
             }
             WM_MOUSELEAVE => {
                 self.tracking_leave = false;
+                self.update_display_awake(false);
                 self.schedule_collapse();
                 Some(LRESULT(0))
             }
@@ -2188,6 +2227,7 @@ impl App {
 
 impl Drop for App {
     fn drop(&mut self) {
+        self.update_display_awake(false);
         taskbar::shutdown();
         foreground::stop();
         popup::osd::stop();
@@ -2199,6 +2239,15 @@ impl Drop for App {
                 let _ = CloseHandle(self.mutex);
             }
         }
+    }
+}
+
+/// Asks Windows to keep the display on (`true`) or return to its normal
+/// timeout (`false`) for the UI thread.
+fn set_display_awake(on: bool) {
+    let flags = if on { ES_CONTINUOUS | ES_DISPLAY_REQUIRED } else { ES_CONTINUOUS };
+    if unsafe { SetThreadExecutionState(flags) }.0 == 0 {
+        log::debug("SetThreadExecutionState failed");
     }
 }
 
